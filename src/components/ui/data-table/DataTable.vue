@@ -103,7 +103,7 @@ const colCount = computed(() => {
         <template v-if="pending && !rows.length">
           <TableRow>
             <TableCell :colspan="colCount" class="p-0">
-              <ListLoading />
+              <ListLoading class="sticky left-0 w-[100cqi]" />
             </TableCell>
           </TableRow>
         </template>
@@ -126,8 +126,12 @@ const colCount = computed(() => {
           </TableRow>
         </template>
         <TableRow v-else>
-          <TableCell :colspan="colCount" class="h-24 text-center text-muted-foreground">
-            <slot name="empty">{{ emptyText }}</slot>
+          <TableCell :colspan="colCount" class="p-0">
+            <div
+              class="sticky left-0 flex h-24 w-[100cqi] items-center justify-center text-center text-muted-foreground"
+            >
+              <slot name="empty">{{ emptyText }}</slot>
+            </div>
           </TableCell>
         </TableRow>
       </TableBody>
