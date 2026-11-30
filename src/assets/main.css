@@ -149,6 +149,11 @@
     -moz-appearance: textfield;
     appearance: textfield;
   }
+  /* A one-column grid sizes its track to max-content, so a wide table
+     stretches the page or dialog and the scrollbar leaves the table. */
+  .grid:not([class*='grid-cols-']):has([data-slot='table-container']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @keyframes route-progress {

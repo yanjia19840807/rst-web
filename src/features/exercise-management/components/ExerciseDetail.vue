@@ -580,8 +580,8 @@ watch(
           </DialogDescription>
         </DialogHeader>
         <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <div v-if="selectedScenario" class="rounded-lg border bg-card p-4">
-            <DetailTable
+          <DetailTable
+            v-if="selectedScenario"
               :rows="[
                 { label: 'Scenario', value: selectedScenario.name },
                 { label: withUnit('Actual size', FieldUnit.hc), value: actualSize.toFixed(2) },
@@ -611,8 +611,7 @@ watch(
                   {{ row.value || '—' }}
                 </span>
               </template>
-            </DetailTable>
-          </div>
+          </DetailTable>
         </div>
         <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
           <Button variant="outline" :disabled="officialPending" @click="officialOpen = false">

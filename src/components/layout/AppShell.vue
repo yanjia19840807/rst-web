@@ -97,7 +97,7 @@ const copyrightYear = new Date().getFullYear()
 <template>
   <div
     class="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground"
-    :class="compactWorkspace ? undefined : 'lg:grid lg:grid-cols-[240px_1fr]'"
+    :class="compactWorkspace ? undefined : 'lg:grid lg:grid-cols-[240px_minmax(0,1fr)]'"
   >
     <div
       v-if="busy"

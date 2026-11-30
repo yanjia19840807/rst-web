@@ -53,7 +53,7 @@ function backToList() {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
-      class="flex max-h-[calc(100vh-2rem)] w-[min(1440px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-[calc(100vw-2rem)]"
+      class="flex max-h-[calc(100vh-2rem)] w-[min(1440px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(100vw-2rem)]"
     >
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-6 py-4">
         <DialogTitle>
@@ -75,9 +75,11 @@ function backToList() {
           }}
         </DialogDescription>
       </DialogHeader>
-      <div class="min-w-0 px-5 py-4">
-        <div class="min-w-0 rounded-lg border bg-card p-4">
-          <div class="all-sessions-list min-w-0" :class="{ hidden: !showingList }">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col px-5 py-4">
+          <div
+            class="all-sessions-list flex min-h-0 min-w-0 flex-1 flex-col"
+            :class="{ hidden: !showingList }"
+          >
             <TmsSessionsList
               v-if="open"
               embedded
@@ -85,7 +87,7 @@ function backToList() {
               @toolkit-info="openToolkitInfo"
             />
           </div>
-          <div v-if="selectedSessionId" class="grid gap-4">
+          <div v-if="selectedSessionId" class="grid min-h-0 flex-1 gap-4 overflow-y-auto">
             <Button
               variant="link"
               class="h-auto w-fit px-0 font-semibold"
@@ -95,7 +97,7 @@ function backToList() {
             </Button>
             <TmsSessionDetail embedded :session-id="selectedSessionId" />
           </div>
-          <div v-else-if="selectedToolkitId" class="grid gap-4">
+          <div v-else-if="selectedToolkitId" class="grid min-h-0 flex-1 gap-4 overflow-y-auto">
             <Button
               variant="link"
               class="h-auto w-fit px-0 font-semibold"
@@ -121,7 +123,6 @@ function backToList() {
               :alignment="toolkitQuery.data.value?.alignment"
             />
           </div>
-        </div>
       </div>
     </DialogContent>
   </Dialog>

@@ -923,7 +923,7 @@ async function saveIdentity(payload: { name: string; description: string | null 
       :alignment="exercise.timesheetAlignment"
     />
 
-    <div class="grid min-w-0 items-start gap-3.5 lg:grid-cols-[minmax(0,3fr)_minmax(240px,1fr)]">
+    <div class="grid min-w-0 grid-cols-1 items-start gap-3.5 lg:grid-cols-[minmax(0,3fr)_minmax(240px,1fr)]">
       <ScenarioAssumptionsSection
         :exercise-id="exerciseId"
         :sizing-month="exercise.sizingMonth"

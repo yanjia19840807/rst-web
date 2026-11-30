@@ -14,6 +14,7 @@ const props = withDefaults(
     showStatus?: boolean
     showToolkitInfo?: boolean
     canToggleEnabled?: boolean
+    fill?: boolean
   }>(),
   {
     showStatus: true,
@@ -57,6 +58,7 @@ const columnVisibility = computed(() => ({
     :pending="pending"
     empty-text="No sessions found."
     table-class="min-w-[2280px]"
+    :fill="fill"
     :get-row-id="(row) => row.id"
     :column-visibility="columnVisibility"
   />

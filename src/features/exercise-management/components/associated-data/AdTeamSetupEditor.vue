@@ -296,7 +296,7 @@ defineExpose({ toRequest })
       />
     </div>
 
-    <div v-if="readOnly" class="grid gap-4 lg:grid-cols-2">
+    <div v-if="readOnly" class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section class="rounded-lg border bg-card p-4">
         <h3 class="mb-3 text-sm font-bold">Basic Info And Headcount</h3>
         <DetailTable :rows="headcountRows" />
@@ -311,7 +311,7 @@ defineExpose({ toRequest })
       </section>
     </div>
 
-    <div v-else class="grid gap-4 lg:grid-cols-2">
+    <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section class="rounded-lg border bg-card p-4">
         <h3 class="mb-3 text-sm font-bold">Basic Info And Headcount</h3>
         <div class="grid gap-3 sm:grid-cols-2">

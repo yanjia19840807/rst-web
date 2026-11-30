@@ -148,7 +148,6 @@ async function confirmDiscard() {
       </DialogHeader>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <div class="rounded-lg border bg-card p-4">
           <div class="grid gap-4">
             <Input v-model="queryInput" placeholder="Session No / Reference" />
 
@@ -175,7 +174,6 @@ async function confirmDiscard() {
               "
             />
           </div>
-        </div>
       </div>
     </DialogContent>
   </Dialog>

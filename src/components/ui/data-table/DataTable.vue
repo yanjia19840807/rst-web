@@ -2,8 +2,10 @@
 import type { ColumnDef, VisibilityState } from '@tanstack/vue-table'
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table'
 import { computed } from 'vue'
+import type { HTMLAttributes } from 'vue'
 
 import ListLoading from '@/components/ListLoading.vue'
+import { cn } from '@/lib/utils'
 import {
   Table,
   TableBody,
@@ -23,6 +25,9 @@ const props = withDefaults(
     pending?: boolean
     emptyText?: string
     tableClass?: string
+    containerClass?: HTMLAttributes['class']
+    class?: HTMLAttributes['class']
+    fill?: boolean
     getRowId?: (row: TData, index: number) => string
     columnVisibility?: VisibilityState
   }>(),
@@ -69,8 +74,16 @@ const colCount = computed(() => {
 </script>
 
 <template>
-  <div class="w-0 min-w-full overflow-x-auto rounded-md border">
-    <Table :class="tableClass">
+  <div
+    :class="
+      cn(
+        'w-full min-w-0 rounded-md border bg-card',
+        fill ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'overflow-x-auto',
+        props.class,
+      )
+    "
+  >
+    <Table :class="tableClass" :container-class="cn(fill && 'min-h-0 flex-1', containerClass)">
       <TableHeader>
         <TableRow v-for="headerGroup in headerGroups" :key="headerGroup.id">
           <TableHead

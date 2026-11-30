@@ -189,7 +189,7 @@ function selectTab(tab: TabKey) {
 
     <div
       v-if="activeTab === 'granted' && session.canViewDelegation"
-      class="grid items-start gap-4"
+      class="grid grid-cols-1 items-start gap-4"
       :class="session.canManageDelegation ? 'lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]' : ''"
     >
       <Card v-if="session.canManageDelegation">

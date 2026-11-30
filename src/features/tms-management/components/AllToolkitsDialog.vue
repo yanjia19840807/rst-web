@@ -154,7 +154,7 @@ function clearFilters() {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
-      class="flex max-h-[calc(100vh-2rem)] w-[min(1440px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-[calc(100vw-2rem)]"
+      class="flex max-h-[calc(100vh-2rem)] w-[min(1440px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[calc(100vw-2rem)]"
     >
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-6 py-4">
         <DialogTitle>{{ selectedToolkitId ? 'Toolkit Info' : 'Team toolkits' }}</DialogTitle>
@@ -166,10 +166,9 @@ function clearFilters() {
           }}
         </DialogDescription>
       </DialogHeader>
-      <div class="min-w-0 px-5 py-4">
-        <div class="min-w-0 rounded-lg border bg-card p-4">
-          <div v-show="!selectedToolkitId" class="grid gap-3">
-            <QueryPanel @search="applySearch" @clear="clearFilters">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col px-5 py-4">
+          <div v-show="!selectedToolkitId" class="flex min-h-0 flex-1 flex-col gap-3">
+            <QueryPanel class="shrink-0" @search="applySearch" @clear="clearFilters">
               <label class="grid gap-1.5 text-xs text-muted-foreground">
                 Toolkit
                 <Input
@@ -268,6 +267,7 @@ function clearFilters() {
             </QueryPanel>
 
             <DataTable
+              fill
               :columns="columns"
               :data="paged"
               :pending="pending"
@@ -277,6 +277,7 @@ function clearFilters() {
             />
 
             <TablePager
+              class="shrink-0"
               :total="total"
               :page="page"
               :page-size="pageSize"
@@ -291,7 +292,7 @@ function clearFilters() {
             />
           </div>
 
-          <div v-if="selectedToolkitId" class="grid gap-4">
+          <div v-if="selectedToolkitId" class="grid min-h-0 flex-1 gap-4 overflow-y-auto">
             <Button
               variant="link"
               class="h-auto w-fit px-0 font-semibold"
@@ -317,7 +318,6 @@ function clearFilters() {
               :alignment="detailQuery.data.value?.alignment"
             />
           </div>
-        </div>
       </div>
     </DialogContent>
   </Dialog>

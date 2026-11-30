@@ -179,10 +179,19 @@ function openDetail(id: string) {
 </script>
 
 <template>
-  <div>
-    <Card :class="embedded ? 'overflow-visible bg-transparent py-0 ring-0' : undefined">
-      <CardContent :class="embedded ? 'grid gap-3 px-0' : 'grid gap-4'">
+  <div :class="embedded ? 'flex min-h-0 min-w-0 flex-1 flex-col' : undefined">
+    <Card
+      :class="
+        embedded
+          ? 'min-h-0 flex-1 overflow-visible bg-transparent py-0 ring-0'
+          : undefined
+      "
+    >
+      <CardContent
+        :class="embedded ? 'flex min-h-0 flex-1 flex-col gap-3 px-0' : 'grid gap-4'"
+      >
         <TmsSessionFilters
+          class="shrink-0"
           :show-team-filters="isSupervisor"
           :show-export="true"
           :exporting="exporting"
@@ -199,12 +208,14 @@ function openDetail(id: string) {
           :toggling-id="togglingId"
           :show-toolkit-info="true"
           :can-toggle-enabled="isSupervisor"
+          :fill="embedded"
           @toggle-enabled="openToggle"
           @open="openDetail"
           @toolkit-info="openToolkitInfo"
         />
 
         <TablePager
+          class="shrink-0"
           :total="sessionsQuery.data.value?.total ?? 0"
           :page="pagination.page"
           :page-size="pagination.pageSize"

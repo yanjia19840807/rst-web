@@ -131,7 +131,7 @@ async function onRevoke() {
 
 <template>
   <ListLoading v-if="loading" />
-  <div v-else class="grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+  <div v-else class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
     <Card>
       <CardHeader>
         <CardTitle>Delegate a position</CardTitle>

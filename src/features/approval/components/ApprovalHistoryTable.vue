@@ -24,7 +24,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="w-0 min-w-full overflow-x-auto rounded-lg border">
+  <div class="w-full min-w-0 overflow-x-auto rounded-lg border">
     <Table>
       <TableHeader>
         <TableRow>
