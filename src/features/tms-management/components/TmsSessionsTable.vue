@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { DataTable } from '@/components/ui/data-table'
 
 import type { TmsSession } from '../types'
+import { type SessionSort } from './sessionSort'
 import { createTmsSessionColumns } from './tmsSessionColumns'
 
 const props = withDefaults(
@@ -15,6 +16,9 @@ const props = withDefaults(
     showToolkitInfo?: boolean
     canToggleEnabled?: boolean
     fill?: boolean
+    resizable?: boolean
+    columnLayoutKey?: string
+    sort?: SessionSort
   }>(),
   {
     showStatus: true,
@@ -27,6 +31,7 @@ const emit = defineEmits<{
   toggleEnabled: [id: string]
   open: [id: string]
   toolkitInfo: [session: TmsSession]
+  sort: [id: string]
 }>()
 
 const columns = computed(() =>
@@ -37,6 +42,8 @@ const columns = computed(() =>
     togglingId: props.togglingId,
     onOpen: (id) => emit('open', id),
     onToggleEnabled: (id) => emit('toggleEnabled', id),
+    sort: props.sort,
+    onSort: (id) => emit('sort', id),
     onToolkitInfo: props.showToolkitInfo
       ? (row) => {
           const session = props.sessions.find((item) => item.id === row.id)
@@ -59,6 +66,8 @@ const columnVisibility = computed(() => ({
     empty-text="No sessions found."
     table-class="min-w-[2280px]"
     :fill="fill"
+    :resizable="resizable"
+    :column-layout-key="columnLayoutKey"
     :get-row-id="(row) => row.id"
     :column-visibility="columnVisibility"
   />

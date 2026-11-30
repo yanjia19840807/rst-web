@@ -46,6 +46,8 @@ export type TimesheetSyncOverviewQuery = {
   dateTo?: string
   page: number
   pageSize: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type TimesheetSyncOverview = {

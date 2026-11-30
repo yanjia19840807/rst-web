@@ -30,6 +30,8 @@ function queueQuery(params?: ApprovalQueueQuery) {
     if (params.completedFrom) search.set('completedFrom', params.completedFrom)
     if (params.completedTo) search.set('completedTo', params.completedTo)
     if (params.decision) search.set('decision', params.decision)
+    if (params.sort) search.set('sort', params.sort)
+    if (params.direction) search.set('direction', params.direction)
   }
   search.set('page', String(params?.page ?? 1))
   search.set('pageSize', String(params?.pageSize ?? 10))

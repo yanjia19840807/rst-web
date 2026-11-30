@@ -9,6 +9,8 @@ import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
@@ -25,7 +27,7 @@ import { useBenchmarkingQuery } from '../api/queries'
 import { formatCapacity, formatPct, formatSeconds } from '../reportFormat'
 import type { BenchmarkingQuery } from '../types'
 import BenchmarkingCenterCharts from './BenchmarkingCenterCharts.vue'
-import { createBenchmarkingColumns } from './benchmarkingColumns'
+import { BENCHMARK_TEXT_SORT_COLUMNS, createBenchmarkingColumns } from './benchmarkingColumns'
 import FilterField from './FilterField.vue'
 import MetricCard from './MetricCard.vue'
 
@@ -48,6 +50,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 const exportOpen = ref(false)
 const exporting = ref(false)
 const fieldClass = 'w-[220px]'
@@ -67,7 +70,14 @@ const listQuery = computed<BenchmarkingQuery>(() => ({
   validatedTo: applied.validatedTo || undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value?.id,
+  direction: sort.value?.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, BENCHMARK_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const benchmarkingQuery = useBenchmarkingQuery(listQuery)
 const data = computed(() => benchmarkingQuery.data.value)
@@ -116,7 +126,12 @@ const pl3Options = computed(() => {
     .sort((a, b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code))
 })
 
-const columns = createBenchmarkingColumns()
+const columns = computed(() =>
+  createBenchmarkingColumns({
+    sort: sort.value,
+    onSort: toggleSort,
+  }),
+)
 
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right))
@@ -374,6 +389,8 @@ watch(
         </CardHeader>
         <CardContent class="space-y-3">
           <DataTable
+            resizable
+            :column-layout-key="COLUMN_LAYOUT.benchmarking"
             :columns="columns"
             :data="rows"
             table-class="min-w-[1800px]"

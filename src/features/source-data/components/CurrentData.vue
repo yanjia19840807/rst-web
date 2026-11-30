@@ -7,6 +7,7 @@ import ListLoading from '@/components/ListLoading.vue'
 import TabStrip from '@/components/TabStrip.vue'
 import TablePager from '@/components/TablePager.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { DataTable } from '@/components/ui/data-table'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -304,6 +305,8 @@ async function download(file: SourceFile) {
       <template v-if="isTimesheet">
         <DataTable
           v-if="tab === 'people'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceTimesheetPeople"
           :columns="personColumns"
           :data="timesheetPeople.data.value?.items ?? []"
           :pending="pending"
@@ -311,6 +314,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'positions'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceTimesheetPositions"
           :columns="positionColumns"
           :data="timesheetPositions.data.value?.items ?? []"
           :pending="pending"
@@ -318,6 +323,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'seats'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceTimesheetSeats"
           :columns="seatColumns"
           :data="timesheetSeats.data.value?.items ?? []"
           :pending="pending"
@@ -325,6 +332,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'process'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceTimesheetProcess"
           :columns="scopeColumns"
           :data="timesheetScopes.data.value?.items ?? []"
           :pending="pending"
@@ -332,6 +341,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceTimesheetHc"
           :columns="kpiColumns"
           :data="timesheetKpis.data.value?.items ?? []"
           :pending="pending"
@@ -341,6 +352,8 @@ async function download(file: SourceFile) {
       <template v-else-if="isInterim">
         <DataTable
           v-if="tab === 'people'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceInterimPeople"
           :columns="interimPersonColumns"
           :data="interimPeople.data.value?.items ?? []"
           :pending="pending"
@@ -348,6 +361,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'positions'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceInterimPositions"
           :columns="interimPositionColumns"
           :data="interimPositions.data.value?.items ?? []"
           :pending="pending"
@@ -355,6 +370,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'seats'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceInterimSeats"
           :columns="interimSeatColumns"
           :data="interimSeats.data.value?.items ?? []"
           :pending="pending"
@@ -362,6 +379,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else-if="tab === 'process'"
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceInterimProcess"
           :columns="interimProcessColumns"
           :data="interimProcesses.data.value?.items ?? []"
           :pending="pending"
@@ -369,6 +388,8 @@ async function download(file: SourceFile) {
         />
         <DataTable
           v-else
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.sourceInterimHc"
           :columns="interimHcColumns"
           :data="interimHc.data.value?.items ?? []"
           :pending="pending"

@@ -80,6 +80,8 @@ export interface ApprovalQueueQuery {
   decision?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export interface ScopeView {

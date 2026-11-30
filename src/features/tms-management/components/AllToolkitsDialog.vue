@@ -5,6 +5,8 @@ import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
+import { compareSorted, nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import {
   Dialog,
   DialogContent,
@@ -21,7 +23,7 @@ import { useToolkitQuery } from '@/features/toolkit-management/api/queries'
 import { distinctCommaTokens } from '@/lib/commaTokens'
 
 import type { Toolkit } from '../types'
-import { createAgentToolkitColumns } from './agentToolkitColumns'
+import { AGENT_TOOLKIT_TEXT_SORT_COLUMNS, createAgentToolkitColumns } from './agentToolkitColumns'
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -48,8 +50,20 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 
-const columns = computed(() => createAgentToolkitColumns((id) => (selectedToolkitId.value = id)))
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, AGENT_TOOLKIT_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
+
+const columns = computed(() =>
+  createAgentToolkitColumns({
+    onView: (id) => (selectedToolkitId.value = id),
+    sort: sort.value,
+    onSort: toggleSort,
+  }),
+)
 
 const sourceToolkits = computed(() => props.toolkits)
 
@@ -114,11 +128,46 @@ function matchesKpi(toolkit: Toolkit, carrier: string, site: string, customerCou
   })
 }
 
-const total = computed(() => filtered.value.length)
+function toolkitSortValue(toolkit: Toolkit, id: string) {
+  switch (id) {
+    case 'name':
+      return toolkit.name
+    case 'center':
+      return toolkit.center
+    case 'domain':
+      return toolkit.domain
+    case 'pl1':
+      return toolkit.pl1
+    case 'pl2':
+      return toolkit.pl2
+    case 'pl3':
+      return toolkit.pl3Name
+    case 'combineSubtasksTime':
+      return toolkit.combineSubtasksTime
+    case 'subtasks':
+      return toolkit.subtasks.filter((item) => !item.isDeleted && item.enabled !== false).length
+    case 'createdAt':
+      return toolkit.createdAt
+    case 'enabled':
+      return toolkit.enabled !== false
+    default:
+      return null
+  }
+}
+
+const sorted = computed(() => {
+  const current = sort.value
+  if (!current) return filtered.value
+  return [...filtered.value].sort((left, right) =>
+    compareSorted(toolkitSortValue(left, current.id), toolkitSortValue(right, current.id), current.direction),
+  )
+})
+
+const total = computed(() => sorted.value.length)
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value) || 1))
 const paged = computed(() => {
   const start = (page.value - 1) * pageSize.value
-  return filtered.value.slice(start, start + pageSize.value)
+  return sorted.value.slice(start, start + pageSize.value)
 })
 
 const detailQuery = useToolkitQuery(selectedToolkitId)
@@ -268,6 +317,8 @@ function clearFilters() {
 
             <DataTable
               fill
+              resizable
+              :column-layout-key="COLUMN_LAYOUT.agentToolkits"
               :columns="columns"
               :data="paged"
               :pending="pending"

@@ -8,6 +8,8 @@ import ListLoading from '@/components/ListLoading.vue'
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -29,6 +31,7 @@ import type { SupportRepositoryQuery, SupportRow } from '../types'
 import FilterField from './FilterField.vue'
 import MetricCard from './MetricCard.vue'
 import {
+  SUPPORT_TEXT_SORT_COLUMNS,
   createSupportCategoryColumns,
   createSupportRowColumns,
 } from './supportRepositoryColumns'
@@ -52,6 +55,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 useListMemory('support-repository', { draft, applied, page, pageSize })
 const exportOpen = ref(false)
 const exporting = ref(false)
@@ -75,7 +79,14 @@ const listQuery = computed<SupportRepositoryQuery>(() => ({
   categoryId: applied.category || undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value?.id,
+  direction: sort.value?.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, SUPPORT_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const supportQuery = useSupportRepositoryQuery(listQuery)
 const data = computed(() => supportQuery.data.value)
@@ -97,6 +108,8 @@ const loading = computed(() => supportQuery.isPending.value && !supportQuery.dat
 const categoryColumns = createSupportCategoryColumns()
 const rowColumns = computed(() =>
   createSupportRowColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     onToolkitInfo: onToolkitClick,
   }),
 )
@@ -286,6 +299,8 @@ watch(
         </CardHeader>
         <CardContent>
           <DataTable
+            resizable
+            :column-layout-key="COLUMN_LAYOUT.supportCategorySummary"
             :columns="categoryColumns"
             :data="categorySummaries"
             empty-text="No support categories found."
@@ -308,6 +323,8 @@ watch(
         </CardHeader>
         <CardContent>
           <DataTable
+            resizable
+            :column-layout-key="COLUMN_LAYOUT.supportRepository"
             :columns="rowColumns"
             :data="rows"
             empty-text="No support rows found."

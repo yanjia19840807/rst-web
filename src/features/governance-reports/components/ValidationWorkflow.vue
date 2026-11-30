@@ -6,6 +6,8 @@ import { toast } from 'vue-sonner'
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Card, CardContent } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
@@ -22,7 +24,10 @@ import { governanceQueryKeys, useValidationWorkflowQuery } from '../api/queries'
 import type { ValidationWorkflowQuery, ValidationWorkflowRow } from '../types'
 import CurrentOwnerPicker from './CurrentOwnerPicker.vue'
 import FilterField from './FilterField.vue'
-import { createValidationWorkflowColumns } from './validationWorkflowColumns'
+import {
+  VALIDATION_TEXT_SORT_COLUMNS,
+  createValidationWorkflowColumns,
+} from './validationWorkflowColumns'
 
 const emptyFilters = () => ({
   exerciseCode: '',
@@ -50,6 +55,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 useListMemory('validation-workflow', { draft, applied, page, pageSize })
 const queryClient = useQueryClient()
 const toolkitInfoOpen = ref(false)
@@ -73,7 +79,14 @@ const listQuery = computed<ValidationWorkflowQuery>(() => ({
   submittedTo: applied.submittedTo || undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value?.id,
+  direction: sort.value?.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, VALIDATION_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const workflowQuery = useValidationWorkflowQuery(listQuery)
 const rows = computed(() => workflowQuery.data.value?.items ?? [])
@@ -95,6 +108,8 @@ const loading = computed(() => workflowQuery.isPending.value && !workflowQuery.d
 
 const columns = computed(() =>
   createValidationWorkflowColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     onToolkitInfo: onToolkitClick,
   }),
 )
@@ -259,6 +274,8 @@ watch(
     <Card>
       <CardContent>
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.validationWorkflow"
           :columns="columns"
           :data="rows"
           :pending="loading"

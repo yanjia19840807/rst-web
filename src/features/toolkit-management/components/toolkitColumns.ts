@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import CreatedByText from '@/components/CreatedByText.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import '@/components/ui/data-table/types'
@@ -12,12 +14,38 @@ import { formatInstantForCenter } from '@/lib/datetime'
 import type { SupervisorToolkit } from '../types'
 import ToolkitRowActions from './ToolkitRowActions.vue'
 
+export const TOOLKIT_SORT_COLUMNS = new Set([
+  'name',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'combineSubtasksTime',
+  'subtasks',
+  'createdAt',
+  'enabled',
+])
+
+export const TOOLKIT_TEXT_SORT_COLUMNS = new Set([
+  'name',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'combineSubtasksTime',
+  'enabled',
+])
+
 export type ToolkitColumnOptions = {
   exportingId?: string | null
   onCreate?: (toolkit: SupervisorToolkit) => void
   onEdit?: (id: string) => void
   onExport?: (toolkit: SupervisorToolkit) => void
   onToolkitInfo?: (toolkit: SupervisorToolkit) => void
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const columnHelper = createColumnHelper<SupervisorToolkit>()
@@ -51,10 +79,11 @@ function joined(values: string[]) {
 export function createToolkitColumns(
   options: ToolkitColumnOptions = {},
 ): ColumnDef<SupervisorToolkit>[] {
+  const header = bindColumnSort(options, TOOLKIT_SORT_COLUMNS)
   return [
     columnHelper.display({
       id: 'name',
-      header: 'Toolkit',
+      header: header('Toolkit', 'name'),
       cell: ({ row }) =>
         h('span', { class: 'inline-flex flex-wrap items-center gap-1.5' }, [
           h(ToolkitNameCell, {
@@ -67,23 +96,23 @@ export function createToolkitColumns(
     }),
     columnHelper.accessor((row) => row.center || '—', {
       id: 'center',
-      header: 'GBS Center',
+      header: header('GBS Center', 'center'),
     }),
     columnHelper.accessor((row) => row.domain || '—', {
       id: 'domain',
-      header: 'Domain',
+      header: header('Domain', 'domain'),
     }),
     columnHelper.accessor((row) => row.pl1 || '—', {
       id: 'pl1',
-      header: 'PL1',
+      header: header('PL1', 'pl1'),
     }),
     columnHelper.accessor((row) => row.pl2 || '—', {
       id: 'pl2',
-      header: 'PL2',
+      header: header('PL2', 'pl2'),
     }),
     columnHelper.accessor((row) => row.pl3Name || '—', {
       id: 'pl3',
-      header: 'PL3',
+      header: header('PL3', 'pl3'),
     }),
     columnHelper.accessor(
       (row) => joined(distinctValues((row.sharedKpiSelections ?? []).map((item) => item.carrier))),
@@ -108,11 +137,11 @@ export function createToolkitColumns(
     ),
     columnHelper.accessor((row) => (row.combineSubtasksTime ? 'Yes' : 'No'), {
       id: 'combineSubtasksTime',
-      header: 'Combine Subtask Time',
+      header: header('Combine Subtask Time', 'combineSubtasksTime'),
     }),
     columnHelper.accessor((row) => activeSubtaskNames(row), {
       id: 'subtasks',
-      header: 'Subtasks',
+      header: header('Subtasks', 'subtasks'),
       meta: { cellClass: 'w-64 max-w-64 align-top' },
       cell: ({ getValue }) => {
         const text = String(getValue() ?? '—')
@@ -126,11 +155,11 @@ export function createToolkitColumns(
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.createdAt, row.center), {
       id: 'createdAt',
-      header: 'Created at',
+      header: header('Created at', 'createdAt'),
     }),
     columnHelper.accessor((row) => (row.enabled === false ? 'Disabled' : 'Enabled'), {
       id: 'enabled',
-      header: 'Status',
+      header: header('Status', 'enabled'),
       meta: { headerClass: 'min-w-[5.75rem]', cellClass: 'min-w-[5.75rem]' },
       cell: ({ row }) =>
         h(StatusBadge, { status: row.original.enabled === false ? 'Disabled' : 'Enabled' }),
@@ -139,6 +168,7 @@ export function createToolkitColumns(
       id: 'actions',
       enableHiding: false,
       header: () => h('div', { class: 'text-right' }, 'Action'),
+      enableResizing: false,
       cell: ({ row }) =>
         h(ToolkitRowActions, {
           exporting: options.exportingId === row.original.id,

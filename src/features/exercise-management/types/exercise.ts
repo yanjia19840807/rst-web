@@ -109,6 +109,8 @@ export interface ExerciseListQuery {
   archivedTo?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export interface ExerciseReviewerOption {

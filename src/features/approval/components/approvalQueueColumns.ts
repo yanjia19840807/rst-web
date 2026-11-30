@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import AgingBadge from '@/components/AgingBadge.vue'
 import CreatedByText from '@/components/CreatedByText.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
@@ -29,9 +31,41 @@ import ApprovalDecisionBadge from './ApprovalDecisionBadge.vue'
 
 export type { ApprovalQueueTab }
 
+export const APPROVAL_SORT_COLUMNS = new Set([
+  'exerciseCode',
+  'toolkitName',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3Name',
+  'deliveryHc',
+  'rightSizingHc',
+  'productionSupport',
+  'capacityCreation',
+  'submittedAt',
+  'previousStepAt',
+  'myCompletedAt',
+  'aging',
+])
+
+export const APPROVAL_TEXT_SORT_COLUMNS = new Set([
+  'exerciseCode',
+  'toolkitName',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3Name',
+])
+
 export type ApprovalQueueColumnOptions = {
   tab: ApprovalQueueTab
   onToolkitInfo?: (item: ApprovalQueueItem) => void
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const columnHelper = createColumnHelper<ApprovalQueueItem>()
@@ -62,9 +96,10 @@ function distinctJoined(values: string[] | null | undefined) {
 export function createApprovalQueueColumns(
   options: ApprovalQueueColumnOptions,
 ): ColumnDef<ApprovalQueueItem>[] {
+  const header = bindColumnSort(options, APPROVAL_SORT_COLUMNS)
   return [
     columnHelper.accessor('exerciseCode', {
-      header: 'Exercise No',
+      header: header('Exercise No', 'exerciseCode'),
       cell: ({ row }) => {
         const code = row.original.exerciseCode
         const reviewing = options.tab === AWAITING_REVIEW_TAB
@@ -87,7 +122,7 @@ export function createApprovalQueueColumns(
     }),
     columnHelper.display({
       id: 'toolkitName',
-      header: 'Toolkit',
+      header: header('Toolkit', 'toolkitName'),
       cell: ({ row }) =>
         h(ToolkitNameCell, {
           name: row.original.toolkitName || '—',
@@ -97,35 +132,35 @@ export function createApprovalQueueColumns(
     }),
     columnHelper.accessor((row) => formatMonth(row.sizingMonth), {
       id: 'sizingMonth',
-      header: 'Sizing Month',
+      header: header('Sizing Month', 'sizingMonth'),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.submittedAt, row.center), {
       id: 'submittedAt',
-      header: 'Submitted at',
+      header: header('Submitted at', 'submittedAt'),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.myCompletedAt, row.center), {
       id: 'myCompletedAt',
-      header: 'Completed at',
+      header: header('Completed at', 'myCompletedAt'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.center), {
       id: 'center',
-      header: 'GBS Center',
+      header: header('GBS Center', 'center'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.domain), {
       id: 'domain',
-      header: 'Domain',
+      header: header('Domain', 'domain'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.pl1), {
       id: 'pl1',
-      header: 'PL1',
+      header: header('PL1', 'pl1'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.pl2), {
       id: 'pl2',
-      header: 'PL2',
+      header: header('PL2', 'pl2'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.pl3Name), {
       id: 'pl3Name',
-      header: 'PL3',
+      header: header('PL3', 'pl3Name'),
     }),
     columnHelper.accessor((row) => distinctJoined(row.carriers), {
       id: 'carriers',
@@ -145,19 +180,19 @@ export function createApprovalQueueColumns(
     }),
     columnHelper.accessor((row) => formatHc(row.deliveryHc), {
       id: 'deliveryHc',
-      header: 'Delivery HC',
+      header: header('Delivery HC', 'deliveryHc'),
     }),
     columnHelper.accessor((row) => formatMeasuredHc(row.rightSizingHc), {
       id: 'rightSizingHc',
-      header: 'Right Sizing HC',
+      header: header('Right Sizing HC', 'rightSizingHc'),
     }),
     columnHelper.accessor((row) => formatHc(row.productionSupport), {
       id: 'productionSupport',
-      header: 'Production Support (FTE)',
+      header: header('Production Support (FTE)', 'productionSupport'),
     }),
     columnHelper.accessor((row) => formatMeasuredCapacity(row.rightSizingHc, row.capacityCreation), {
       id: 'capacityCreation',
-      header: 'Capacity Creation (HC)',
+      header: header('Capacity Creation (HC)', 'capacityCreation'),
       cell: ({ row }) =>
         h(
           'span',
@@ -181,11 +216,11 @@ export function createApprovalQueueColumns(
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.previousStepAt, row.center), {
       id: 'previousStepAt',
-      header: 'Previous Step At',
+      header: header('Previous Step At', 'previousStepAt'),
     }),
     columnHelper.display({
       id: 'aging',
-      header: withUnit('Aging', FieldUnit.days),
+      header: header(withUnit('Aging', FieldUnit.days), 'aging'),
       cell: ({ row }) => h(AgingBadge, { days: row.original.agingDays, fallbackZero: true }),
     }),
     columnHelper.display({

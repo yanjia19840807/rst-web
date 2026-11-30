@@ -23,6 +23,8 @@ function sessionExportQuery(filters: SessionFilters & { status: 'paused' | 'comp
   if (filters.customerCountry) params.set('customerCountry', filters.customerCountry)
   if (filters.enabled === true) params.set('enabled', 'true')
   if (filters.enabled === false) params.set('enabled', 'false')
+  if (filters.sort) params.set('sort', filters.sort)
+  if (filters.direction) params.set('direction', filters.direction)
   return params.toString()
 }
 

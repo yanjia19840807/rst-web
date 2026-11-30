@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import TablePager from '@/components/TablePager.vue'
 import { Card, CardContent } from '@/components/ui/card'
 import { triggerDownload } from '@/features/exercise-management/downloadBlob'
@@ -27,6 +28,7 @@ import type { TmsListMode, TmsSession } from '../types'
 import TmsSessionFilters, {
   type TmsSessionFilterValues,
 } from './TmsSessionFilters.vue'
+import { nextSessionSort, SESSION_SORT_DEFAULT } from './sessionSort'
 import TmsSessionsTable from './TmsSessionsTable.vue'
 
 const props = withDefaults(
@@ -67,6 +69,7 @@ const pagination = reactive({
   page: 1,
   pageSize: 10,
 })
+const sort = ref({ ...SESSION_SORT_DEFAULT })
 
 const queryFilters = computed(() => ({
   status: 'completed' as const,
@@ -75,7 +78,14 @@ const queryFilters = computed(() => ({
     applied.enabled === 'true' ? true : applied.enabled === 'false' ? false : undefined,
   page: pagination.page,
   pageSize: pagination.pageSize,
+  sort: sort.value.id,
+  direction: sort.value.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextSessionSort(sort.value, id)
+  pagination.page = 1
+}
 
 const sessionsQuery = useTmsSessionsQuery(queryFilters, () => props.mode)
 const teamAgentsQuery = useTeamAgentsQuery(isSupervisor)
@@ -209,6 +219,14 @@ function openDetail(id: string) {
           :show-toolkit-info="true"
           :can-toggle-enabled="isSupervisor"
           :fill="embedded"
+          resizable
+          :column-layout-key="
+            isSupervisor
+              ? COLUMN_LAYOUT.supervisorCompletedSessions
+              : COLUMN_LAYOUT.agentCompletedSessions
+          "
+          :sort="sort"
+          @sort="toggleSort"
           @toggle-enabled="openToggle"
           @open="openDetail"
           @toolkit-info="openToolkitInfo"

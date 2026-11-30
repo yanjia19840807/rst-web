@@ -121,6 +121,8 @@ function exerciseListQuery(params?: ExerciseListQuery) {
     if (params.submittedTo) search.set('submittedTo', params.submittedTo)
     if (params.archivedFrom) search.set('archivedFrom', params.archivedFrom)
     if (params.archivedTo) search.set('archivedTo', params.archivedTo)
+    if (params.sort) search.set('sort', params.sort)
+    if (params.direction) search.set('direction', params.direction)
   }
   search.set('page', String(params?.page ?? 1))
   search.set('pageSize', String(params?.pageSize ?? 10))
@@ -303,11 +305,19 @@ export const exerciseApi = {
     }
     return response.json() as Promise<CycleTimeBaselineFile>
   },
-  listExerciseTmsSessions: (exerciseId: string, page = 1, pageSize = 10) => {
+  listExerciseTmsSessions: (
+    exerciseId: string,
+    page = 1,
+    pageSize = 10,
+    sort?: string,
+    direction?: 'asc' | 'desc',
+  ) => {
     const params = new URLSearchParams({
       page: String(page),
       pageSize: String(pageSize),
     })
+    if (sort) params.set('sort', sort)
+    if (direction) params.set('direction', direction)
     return apiRequest<PageResult<ExerciseTmsSession>>(
       `${exercisePath(exerciseId, '/cycle-time/sessions')}?${params}`,
     )

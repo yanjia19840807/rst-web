@@ -38,8 +38,14 @@ export const exerciseQueryKeys = {
     [...exerciseQueryKeys.all, 'cycleTime', 'chart', exerciseId] as const,
   tmsSessionsPrefix: (exerciseId: string) =>
     [...exerciseQueryKeys.all, 'tmsSessions', exerciseId] as const,
-  tmsSessions: (exerciseId: string, page: number, pageSize: number) =>
-    [...exerciseQueryKeys.all, 'tmsSessions', exerciseId, page, pageSize] as const,
+  tmsSessions: (
+    exerciseId: string,
+    page: number,
+    pageSize: number,
+    sort?: string,
+    direction?: string,
+  ) =>
+    [...exerciseQueryKeys.all, 'tmsSessions', exerciseId, page, pageSize, sort ?? '', direction ?? ''] as const,
   simPrefix: (exerciseId: string, scenarioId?: string) =>
     scenarioId
       ? ([...exerciseQueryKeys.all, 'sim', exerciseId, scenarioId] as const)
@@ -217,16 +223,30 @@ export function useExerciseTmsSessionsQuery(
   exerciseId: MaybeRefOrGetter<string | undefined>,
   page: MaybeRefOrGetter<number>,
   pageSize: MaybeRefOrGetter<number>,
+  sort: MaybeRefOrGetter<{ id: string; direction: 'asc' | 'desc' } | null> = null,
 ) {
   const id = computed(() => toValue(exerciseId))
   const resolvedPage = computed(() => toValue(page))
   const resolvedPageSize = computed(() => toValue(pageSize))
+  const resolvedSort = computed(() => toValue(sort))
   return useQuery({
     queryKey: computed(() =>
-      exerciseQueryKeys.tmsSessions(id.value ?? '', resolvedPage.value, resolvedPageSize.value),
+      exerciseQueryKeys.tmsSessions(
+        id.value ?? '',
+        resolvedPage.value,
+        resolvedPageSize.value,
+        resolvedSort.value?.id,
+        resolvedSort.value?.direction,
+      ),
     ),
     queryFn: () =>
-      exerciseApi.listExerciseTmsSessions(id.value!, resolvedPage.value, resolvedPageSize.value),
+      exerciseApi.listExerciseTmsSessions(
+        id.value!,
+        resolvedPage.value,
+        resolvedPageSize.value,
+        resolvedSort.value?.id,
+        resolvedSort.value?.direction,
+      ),
     enabled: computed(() => Boolean(id.value)),
     placeholderData: keepPreviousData,
   })

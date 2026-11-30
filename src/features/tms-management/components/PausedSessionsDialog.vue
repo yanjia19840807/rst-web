@@ -13,12 +13,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { DataTable } from '@/components/ui/data-table'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { Input } from '@/components/ui/input'
 
 import { useTmsSessionMutations } from '../api/mutations'
 import { useTmsSessionsQuery } from '../api/queries'
 import type { SessionFilters } from '../types'
 import { createPausedSessionColumns } from './pausedSessionColumns'
+import { nextSessionSort, SESSION_SORT_DEFAULT } from './sessionSort'
 
 const props = defineProps<{
   open: boolean
@@ -33,13 +35,21 @@ const queryInput = ref('')
 const appliedQuery = ref('')
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref({ ...SESSION_SORT_DEFAULT })
 
 const listQuery = computed<SessionFilters & { status: 'paused' }>(() => ({
   status: 'paused',
   query: appliedQuery.value || undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value.id,
+  direction: sort.value.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextSessionSort(sort.value, id)
+  page.value = 1
+}
 
 const pausedQuery = useTmsSessionsQuery(listQuery, 'agent', () => props.open)
 const { resume, discard } = useTmsSessionMutations()
@@ -59,6 +69,8 @@ const columns = computed(() =>
       void resumeSession(id)
     },
     onDiscard: openDiscard,
+    sort: sort.value,
+    onSort: toggleSort,
   }),
 )
 
@@ -152,6 +164,8 @@ async function confirmDiscard() {
             <Input v-model="queryInput" placeholder="Session No / Reference" />
 
             <DataTable
+              resizable
+              :column-layout-key="COLUMN_LAYOUT.agentPausedSessions"
               :columns="columns"
               :data="items"
               :pending="loading"

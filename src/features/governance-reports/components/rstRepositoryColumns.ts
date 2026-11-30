@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import '@/components/ui/data-table/types'
 
 import { formatCivilDateTime, formatMonth } from '@/lib/datetime'
@@ -12,8 +14,45 @@ import { formatHc } from '../reportFormat'
 import type { RepositoryRow } from '../types'
 import CapacityCell from './CapacityCell.vue'
 
+export const REPOSITORY_SORT_COLUMNS = new Set([
+  'exerciseId',
+  'toolkit',
+  'sizingMonth',
+  'country',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'carrier',
+  'site',
+  'kpi',
+  'deliveryHc',
+  'rsHc',
+  'support',
+  'capacityCreation',
+  'capacityPct',
+  'volumeYoY',
+  'validatedDate',
+])
+
+export const REPOSITORY_TEXT_SORT_COLUMNS = new Set([
+  'exerciseId',
+  'toolkit',
+  'sizingMonth',
+  'country',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'carrier',
+  'site',
+  'kpi',
+])
+
 export type RstRepositoryColumnOptions = {
   onToolkitInfo?: (row: RepositoryRow) => void
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const columnHelper = createColumnHelper<RepositoryRow>()
@@ -21,15 +60,16 @@ const columnHelper = createColumnHelper<RepositoryRow>()
 export function createRstRepositoryColumns(
   options: RstRepositoryColumnOptions = {},
 ): ColumnDef<RepositoryRow>[] {
+  const header = bindColumnSort(options, REPOSITORY_SORT_COLUMNS)
   return [
     columnHelper.accessor('exerciseId', {
-      header: 'Exercise No',
+      header: header('Exercise No', 'exerciseId'),
       cell: ({ row }) =>
         exerciseNoLink('repository', row.original.exerciseId, row.original.submissionId),
     }),
     columnHelper.display({
       id: 'toolkit',
-      header: 'Toolkit',
+      header: header('Toolkit', 'toolkit'),
       cell: ({ row }) =>
         h(ToolkitNameCell, {
           name: row.original.toolkit || '—',
@@ -39,45 +79,45 @@ export function createRstRepositoryColumns(
     }),
     columnHelper.accessor((row) => formatMonth(row.sizingMonth), {
       id: 'sizingMonth',
-      header: 'Sizing Month',
+      header: header('Sizing Month', 'sizingMonth'),
     }),
-    columnHelper.accessor('country', { header: 'GBS Center' }),
-    columnHelper.accessor('domain', { header: 'Domain' }),
-    columnHelper.accessor('pl1', { header: 'PL1' }),
-    columnHelper.accessor('pl2', { header: 'PL2' }),
-    columnHelper.accessor('pl3', { header: 'PL3' }),
-    columnHelper.accessor('carrier', { header: 'Carrier' }),
-    columnHelper.accessor('site', { header: 'GBS Site' }),
-    columnHelper.accessor('kpi', { header: 'Customer Country' }),
+    columnHelper.accessor('country', { header: header('GBS Center', 'country') }),
+    columnHelper.accessor('domain', { header: header('Domain', 'domain') }),
+    columnHelper.accessor('pl1', { header: header('PL1', 'pl1') }),
+    columnHelper.accessor('pl2', { header: header('PL2', 'pl2') }),
+    columnHelper.accessor('pl3', { header: header('PL3', 'pl3') }),
+    columnHelper.accessor('carrier', { header: header('Carrier', 'carrier') }),
+    columnHelper.accessor('site', { header: header('GBS Site', 'site') }),
+    columnHelper.accessor('kpi', { header: header('Customer Country', 'kpi') }),
     columnHelper.accessor((row) => formatHc(row.deliveryHc), {
       id: 'deliveryHc',
-      header: 'Delivery HC',
+      header: header('Delivery HC', 'deliveryHc'),
     }),
     columnHelper.accessor((row) => formatHc(Number(row.rsHc) > 0 ? row.rsHc : null), {
       id: 'rsHc',
-      header: 'Right Sizing HC',
+      header: header('Right Sizing HC', 'rsHc'),
     }),
     columnHelper.accessor((row) => formatHc(row.support), {
       id: 'support',
-      header: withUnit('Production Support', FieldUnit.fte),
+      header: header(withUnit('Production Support', FieldUnit.fte), 'support'),
     }),
     columnHelper.display({
       id: 'capacityCreation',
-      header: withUnit('Capacity Creation', FieldUnit.hc),
+      header: header(withUnit('Capacity Creation', FieldUnit.hc), 'capacityCreation'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityCreation }),
     }),
     columnHelper.display({
       id: 'capacityPct',
-      header: withUnit('Capacity Creation', FieldUnit.percent),
+      header: header(withUnit('Capacity Creation', FieldUnit.percent), 'capacityPct'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityPct, percent: true }),
     }),
     columnHelper.accessor((row) => row.volumeYoY || '—', {
       id: 'volumeYoY',
-      header: withUnit('Volume Increase YoY', FieldUnit.percent),
+      header: header(withUnit('Volume Increase YoY', FieldUnit.percent), 'volumeYoY'),
     }),
     columnHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',
-      header: 'Validated at',
+      header: header('Validated at', 'validatedDate'),
     }),
   ] as ColumnDef<RepositoryRow>[]
 }

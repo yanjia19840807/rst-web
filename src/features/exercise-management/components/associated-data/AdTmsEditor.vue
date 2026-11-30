@@ -6,6 +6,8 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DetailTable from '@/components/DetailTable.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/label'
@@ -13,6 +15,7 @@ import {
   createTmsSessionColumns,
   type TmsSessionTableRow,
 } from '@/features/tms-management/components/tmsSessionColumns'
+import { EMBEDDED_TMS_SORT_COLUMNS } from '@/features/tms-management/components/sessionSort'
 import { showOperationNotices } from '@/composables/useOperationNotices'
 import { formatCivilDate } from '@/lib/datetime'
 
@@ -46,6 +49,14 @@ const confirmClearPeriodOpen = ref(false)
 const busyAction = ref<'period' | 'clear-period' | null>(null)
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
+
+const EMBEDDED_TEXT_SORT_COLUMNS = new Set(['id', 'toolkitName', 'subtaskName', 'reference'])
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, EMBEDDED_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 const localCycleTime = ref<CycleTimeBaseline | null>(props.cycleTime)
 
 watch(
@@ -71,6 +82,7 @@ const sessionsQuery = useExerciseTmsSessionsQuery(
   () => props.exerciseId,
   page,
   pageSize,
+  sort,
 )
 const sessions = computed(() => sessionsQuery.data.value?.items ?? [])
 const total = computed(() => sessionsQuery.data.value?.total ?? 0)
@@ -106,6 +118,9 @@ const columns = computed(() =>
     showActions: false,
     cycleTimeHeader: withUnit('Cycle Time', FieldUnit.seconds),
     cycleTimeWithUnit: false,
+    sortableIds: EMBEDDED_TMS_SORT_COLUMNS,
+    sort: sort.value,
+    onSort: toggleSort,
   }),
 )
 
@@ -296,6 +311,8 @@ async function clearPeriod() {
       <h3 class="mb-3 text-sm font-bold">TMS Sessions</h3>
 
       <DataTable
+        resizable
+        :column-layout-key="COLUMN_LAYOUT.exerciseTmsSessions"
         :columns="columns"
         :data="rows"
         :pending="loading"

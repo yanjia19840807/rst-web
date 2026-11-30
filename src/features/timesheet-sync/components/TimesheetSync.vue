@@ -8,6 +8,8 @@ import TablePager from '@/components/TablePager.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { useCenterCatalogStore } from '@/catalog/centerCatalog'
 import { PERMISSIONS } from '@/auth/permissions'
@@ -28,7 +30,11 @@ import {
 import TimesheetSyncAlertDialog from './TimesheetSyncAlertDialog.vue'
 import TimesheetSyncFilterFields from './TimesheetSyncFilterFields.vue'
 import TimesheetSyncIssuesDialog from './TimesheetSyncIssuesDialog.vue'
-import { createTimesheetActiveColumns, createTimesheetRunColumns } from './timesheetSyncColumns'
+import {
+  UPLOAD_TEXT_SORT_COLUMNS,
+  createTimesheetActiveColumns,
+  createTimesheetRunColumns,
+} from './timesheetSyncColumns'
 
 const props = withDefaults(
   defineProps<{
@@ -64,6 +70,7 @@ const appliedRuns = reactive(emptyTimesheetSyncFilters())
 
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 
 const listQuery = computed<TimesheetSyncOverviewQuery>(() => {
   const dates = toSyncDateRange(appliedRuns)
@@ -76,8 +83,15 @@ const listQuery = computed<TimesheetSyncOverviewQuery>(() => {
     dateTo: dates.dateTo,
     page: page.value,
     pageSize: pageSize.value,
+    sort: sort.value?.id,
+    direction: sort.value?.direction,
   }
 })
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, UPLOAD_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const session = useSessionStore()
 const overviewQuery = useTimesheetSyncOverviewQuery(listQuery)
@@ -182,6 +196,8 @@ const activeColumns = computed(() =>
 )
 const runColumns = computed(() =>
   createTimesheetRunColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     onViewIssues: openIssues,
     onDownload: downloadRun,
     downloadingIds: downloadingIds.value,
@@ -339,6 +355,8 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
           <TimesheetSyncFilterFields :draft="draftActive" :center-options="centerOptions" />
         </QueryPanel>
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.timesheetActiveSnapshots"
           :columns="activeColumns"
           :data="snapshots"
           :pending="loading"
@@ -367,6 +385,8 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
         </QueryPanel>
 
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.timesheetRecentUploads"
           :columns="runColumns"
           :data="runs"
           :pending="loading"

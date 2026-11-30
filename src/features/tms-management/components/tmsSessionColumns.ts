@@ -10,6 +10,7 @@ import { joinCommaTokens } from '@/lib/commaTokens'
 import { formatInstantForCenter } from '@/lib/datetime'
 
 import { formatDuration } from '../composables/useTmsTimer'
+import { COMPLETED_SESSION_SORT_COLUMNS, sessionColumnHeader, type SessionSort } from './sessionSort'
 import TmsSessionRowActions from './TmsSessionRowActions.vue'
 
 export type TmsSessionTableRow = {
@@ -48,6 +49,9 @@ export type TmsSessionColumnOptions = {
   onOpen?: (id: string) => void
   onToggleEnabled?: (id: string) => void
   onToolkitInfo?: (row: TmsSessionTableRow) => void
+  sort?: SessionSort | null
+  onSort?: (id: string) => void
+  sortableIds?: ReadonlySet<string>
 }
 
 function joined(values: string[] | null | undefined) {
@@ -60,6 +64,14 @@ function joinedCountries(values: string[] | null | undefined) {
 }
 
 const columnHelper = createColumnHelper<TmsSessionTableRow>()
+
+function columnHeader(label: string, columnId: string, options: TmsSessionColumnOptions) {
+  return sessionColumnHeader(label, columnId, {
+    sort: options.sort,
+    onSort: options.onSort,
+    sortableIds: options.sortableIds ?? COMPLETED_SESSION_SORT_COLUMNS,
+  })
+}
 
 export function formatSessionVolume(processedVolume: number | null | undefined) {
   if (processedVolume == null) return '—'
@@ -85,7 +97,7 @@ export function createTmsSessionColumns(
 ): ColumnDef<TmsSessionTableRow>[] {
   const columns = [
     columnHelper.accessor('id', {
-      header: 'Session No',
+      header: columnHeader('Session No', 'id', options),
       cell: ({ row }) => {
         const id = row.original.id
         if (!options.onOpen) return h('span', { class: 'font-mono' }, id)
@@ -113,7 +125,7 @@ export function createTmsSessionColumns(
     }),
     columnHelper.display({
       id: 'toolkitName',
-      header: 'Toolkit',
+      header: columnHeader('Toolkit', 'toolkitName', options),
       cell: ({ row }) =>
         h(ToolkitNameCell, {
           name: row.original.toolkitName || '—',
@@ -126,23 +138,23 @@ export function createTmsSessionColumns(
     columns.push(
       columnHelper.accessor((row) => row.center || '—', {
         id: 'center',
-        header: 'GBS Center',
+        header: columnHeader('GBS Center', 'center', options),
       }),
       columnHelper.accessor((row) => row.domain || '—', {
         id: 'domain',
-        header: 'Domain',
+        header: columnHeader('Domain', 'domain', options),
       }),
       columnHelper.accessor((row) => row.pl1 || '—', {
         id: 'pl1',
-        header: 'PL1',
+        header: columnHeader('PL1', 'pl1', options),
       }),
       columnHelper.accessor((row) => row.pl2 || '—', {
         id: 'pl2',
-        header: 'PL2',
+        header: columnHeader('PL2', 'pl2', options),
       }),
       columnHelper.accessor((row) => row.pl3 || '—', {
         id: 'pl3',
-        header: 'PL3',
+        header: columnHeader('PL3', 'pl3', options),
       }),
       columnHelper.accessor((row) => joined(row.carriers), {
         id: 'carriers',
@@ -161,35 +173,35 @@ export function createTmsSessionColumns(
   columns.push(
     columnHelper.accessor((row) => row.subtaskName || '—', {
       id: 'subtaskName',
-      header: 'Subtask',
+      header: columnHeader('Subtask', 'subtaskName', options),
       meta: { cellClass: 'max-w-xs whitespace-normal align-top break-words' },
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.startedAt, row.center), {
       id: 'startedAt',
-      header: 'Start',
+      header: columnHeader('Start', 'startedAt', options),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.endedAt, row.center), {
       id: 'endedAt',
-      header: 'End',
+      header: columnHeader('End', 'endedAt', options),
     }),
     columnHelper.accessor((row) => formatDuration(row.netDurationSeconds), {
       id: 'duration',
-      header: 'Duration',
+      header: columnHeader('Duration', 'duration', options),
     }),
     columnHelper.accessor((row) => cycleTime(row, options.cycleTimeWithUnit ?? true), {
       id: 'cycleTime',
-      header: options.cycleTimeHeader ?? 'Cycle Time',
+      header: columnHeader(options.cycleTimeHeader ?? 'Cycle Time', 'cycleTime', options),
     }),
     columnHelper.accessor((row) => row.reference || '—', {
       id: 'reference',
-      header: 'Reference',
+      header: columnHeader('Reference', 'reference', options),
       meta: { cellClass: 'max-w-sm whitespace-normal align-top break-words' },
     }),
     columnHelper.accessor((row) =>
       formatSessionVolume(row.processedVolume),
     {
       id: 'volume',
-      header: 'Volume',
+      header: columnHeader('Volume', 'volume', options),
     }),
     columnHelper.accessor((row) => row.remarks || '—', {
       id: 'remarks',
@@ -223,6 +235,7 @@ export function createTmsSessionColumns(
       id: 'actions',
       header: () => h('div', { class: 'text-right' }, 'Action'),
       enableHiding: false,
+      enableResizing: false,
       cell: ({ row }) =>
         h(TmsSessionRowActions, {
           enabled: row.original.enabled !== false,

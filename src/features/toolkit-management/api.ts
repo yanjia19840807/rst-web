@@ -31,6 +31,8 @@ export const toolkitApi = {
     if (query?.customerCountry) params.set('customerCountry', query.customerCountry)
     if (query?.enabled === true) params.set('enabled', 'true')
     if (query?.enabled === false) params.set('enabled', 'false')
+    if (query?.sort) params.set('sort', query.sort)
+    if (query?.direction) params.set('direction', query.direction)
     params.set('page', String(query?.page ?? 1))
     params.set('pageSize', String(query?.pageSize ?? 10))
     return apiRequest<ToolkitListView>(`${toolkits}/managed?${params.toString()}`)

@@ -7,11 +7,14 @@ import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { triggerDownload } from '@/features/exercise-management/downloadBlob'
 import TimesheetSyncFilterFields from '@/features/timesheet-sync/components/TimesheetSyncFilterFields.vue'
 import TimesheetSyncIssuesDialog from '@/features/timesheet-sync/components/TimesheetSyncIssuesDialog.vue'
 import {
+  UPLOAD_TEXT_SORT_COLUMNS,
   createInterimActiveColumns,
   createInterimUploadColumns,
 } from '@/features/timesheet-sync/components/timesheetSyncColumns'
@@ -38,6 +41,7 @@ const draft = reactive(emptyTimesheetSyncFilters())
 const applied = reactive(emptyTimesheetSyncFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 const uploading = ref<'myhr' | 'skpi' | null>(null)
 const siteOpen = ref(false)
 const issuesOpen = ref(false)
@@ -65,8 +69,15 @@ const listQuery = computed<TimesheetSyncOverviewQuery>(() => {
     dateTo: dates.dateTo,
     page: page.value,
     pageSize: pageSize.value,
+    sort: sort.value?.id,
+    direction: sort.value?.direction,
   }
 })
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, UPLOAD_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 const runsQuery = useTimesheetSyncOverviewQuery(listQuery)
 const activeRows = computed(() => activeQueries.flatMap((query) => query.data.value?.runs.items ?? []))
 const runs = computed(() => runsQuery.data.value?.runs.items ?? [])
@@ -87,6 +98,8 @@ const activeColumns = computed(() =>
 )
 const uploadColumns = computed(() =>
   createInterimUploadColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     onViewIssues: openIssues,
     onDownload: (row) => downloadRun(row),
     downloadingIds: downloadingIds.value,
@@ -186,6 +199,8 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
       </CardHeader>
       <CardContent class="space-y-3">
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.interimActiveSnapshots"
           :columns="activeColumns"
           :data="activeRows"
           :pending="activeLoading"
@@ -217,6 +232,8 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
           />
         </QueryPanel>
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.interimRecentUploads"
           :columns="uploadColumns"
           :data="runs"
           :pending="runsLoading"

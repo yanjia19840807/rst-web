@@ -8,6 +8,8 @@ import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import TabStrip from '@/components/TabStrip.vue'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
@@ -30,6 +32,7 @@ import {
 import { useApprovalQueueQuery } from '../api/queries'
 import type { ApprovalQueueItem, ApprovalQueueQuery } from '../types'
 import {
+  APPROVAL_TEXT_SORT_COLUMNS,
   approvalQueueVisibility,
   createApprovalQueueColumns,
 } from './approvalQueueColumns'
@@ -60,6 +63,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 const toolkitInfoOpen = ref(false)
 const toolkitSnapshot = ref<Exercise['snapshot'] | null>(null)
 const toolkitAlignment = ref<TimesheetAlignmentView | null>(null)
@@ -70,6 +74,8 @@ const tabs: ApprovalQueueTab[] = [AWAITING_REVIEW_TAB, COMPLETED_TASK_TAB]
 const columns = computed(() =>
   createApprovalQueueColumns({
     tab: activeTab.value,
+    sort: sort.value,
+    onSort: toggleSort,
     onToolkitInfo: (item) => {
       void openToolkit(item)
     },
@@ -99,8 +105,15 @@ const listQuery = computed<ApprovalQueueQuery>(() => {
     decision: !completed || !applied.decision ? undefined : applied.decision,
     page: page.value,
     pageSize: pageSize.value,
+    sort: sort.value?.id,
+    direction: sort.value?.direction,
   }
 })
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, APPROVAL_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const queueQuery = useApprovalQueueQuery(listQuery)
 const items = computed(() => queueQuery.data.value?.items ?? [])
@@ -407,6 +420,8 @@ watch(
         </QueryPanel>
 
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.approvalQueue"
           :columns="columns"
           :data="items"
           :pending="loading"

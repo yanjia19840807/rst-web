@@ -7,6 +7,7 @@ import { formatInstantForCenter } from '@/lib/datetime'
 
 import type { TmsSession } from '../types'
 import PausedSessionRowActions from './PausedSessionRowActions.vue'
+import { PAUSED_SESSION_SORT_COLUMNS, sessionColumnHeader, type SessionSort } from './sessionSort'
 
 export type PausedSessionColumnOptions = {
   hasRunningSession?: boolean
@@ -14,6 +15,16 @@ export type PausedSessionColumnOptions = {
   discardPending?: boolean
   onResume?: (id: string) => void
   onDiscard?: (id: string) => void
+  sort?: SessionSort
+  onSort?: (id: string) => void
+}
+
+function columnHeader(label: string, columnId: string, options: PausedSessionColumnOptions) {
+  return sessionColumnHeader(label, columnId, {
+    sort: options.sort,
+    onSort: options.onSort,
+    sortableIds: PAUSED_SESSION_SORT_COLUMNS,
+  })
 }
 
 const columnHelper = createColumnHelper<TmsSession>()
@@ -23,7 +34,7 @@ export function createPausedSessionColumns(
 ): ColumnDef<TmsSession>[] {
   return [
     columnHelper.accessor('id', {
-      header: 'Session No',
+      header: columnHeader('Session No', 'id', options),
       cell: ({ row }) => h('span', { class: 'font-mono text-xs' }, row.original.id),
     }),
     columnHelper.display({
@@ -39,19 +50,20 @@ export function createPausedSessionColumns(
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.startedAt, row.center), {
       id: 'startedAt',
-      header: 'Start',
+      header: columnHeader('Start', 'startedAt', options),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.pausedAt, row.center), {
       id: 'pausedAt',
-      header: 'Pause',
+      header: columnHeader('Pause', 'pausedAt', options),
     }),
     columnHelper.accessor((row) => row.reference || '—', {
       id: 'reference',
-      header: 'Reference',
+      header: columnHeader('Reference', 'reference', options),
     }),
     columnHelper.display({
       id: 'actions',
       enableHiding: false,
+      enableResizing: false,
       header: () => h('div', { class: 'text-right' }, 'Action'),
       cell: ({ row }) =>
         h(PausedSessionRowActions, {

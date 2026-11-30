@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import PageActions from '@/components/PageActions.vue'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import TabStrip from '@/components/TabStrip.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import {
   type ExerciseListFilterValues,
 } from './exerciseListFilters'
 import ExerciseListTable from './ExerciseListTable.vue'
+import { EXERCISE_TEXT_SORT_COLUMNS } from './exerciseListColumns'
 
 type TabKey = typeof IN_PROGRESS_TAB | typeof VALIDATED_TAB
 
@@ -40,6 +42,7 @@ const toolkitExercise = ref<Exercise | null>(null)
 const applied = reactive(emptyExerciseListFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 
 const tabs: TabKey[] = [IN_PROGRESS_TAB, VALIDATED_TAB]
 
@@ -64,8 +67,15 @@ const listQuery = computed<ExerciseListQuery>(() => {
     archivedTo: inProgress ? undefined : applied.archivedTo || undefined,
     page: page.value,
     pageSize: pageSize.value,
+    sort: sort.value?.id,
+    direction: sort.value?.direction,
   }
 })
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, EXERCISE_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const exercisesQuery = useExercisesQuery(listQuery)
 const toolkitsQuery = useManagedToolkitsQuery({ page: 1, pageSize: 100 })
@@ -215,6 +225,8 @@ watch(
           :active-tab="activeTab"
           :rows="exercises"
           :loading="loading"
+          :sort="sort"
+          @sort="toggleSort"
           @open="openExercise"
           @toolkit-info="openToolkitInfo"
         />

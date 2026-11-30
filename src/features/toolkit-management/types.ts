@@ -94,6 +94,8 @@ export interface ToolkitListQuery {
   enabled?: boolean
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type ToolkitPl3Option = {

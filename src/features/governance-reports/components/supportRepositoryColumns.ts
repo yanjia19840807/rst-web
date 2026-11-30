@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import '@/components/ui/data-table/types'
 
 import { formatCivilDateTime, formatMonth } from '@/lib/datetime'
@@ -13,8 +15,43 @@ import { exerciseNoLink } from '../reportSubmission'
 import { displayOrDash, formatHc, formatVolume } from '../reportFormat'
 import type { SupportCategorySummary, SupportRow } from '../types'
 
+export const SUPPORT_SORT_COLUMNS = new Set([
+  'exerciseNo',
+  'toolkit',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'standardCategory',
+  'activity',
+  'frequency',
+  'volume',
+  'uom',
+  'fte',
+  'validatedDate',
+])
+
+export const SUPPORT_TEXT_SORT_COLUMNS = new Set([
+  'exerciseNo',
+  'toolkit',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'standardCategory',
+  'activity',
+  'frequency',
+  'uom',
+])
+
 export type SupportRowColumnOptions = {
   onToolkitInfo?: (row: SupportRow) => void
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const categoryHelper = createColumnHelper<SupportCategorySummary>()
@@ -45,15 +82,16 @@ export function createSupportCategoryColumns(): ColumnDef<SupportCategorySummary
 export function createSupportRowColumns(
   options: SupportRowColumnOptions = {},
 ): ColumnDef<SupportRow>[] {
+  const header = bindColumnSort(options, SUPPORT_SORT_COLUMNS)
   return [
     rowHelper.accessor('exerciseNo', {
-      header: 'Exercise No',
+      header: header('Exercise No', 'exerciseNo'),
       cell: ({ row }) =>
         exerciseNoLink('support', row.original.exerciseNo, row.original.submissionId),
     }),
     rowHelper.display({
       id: 'toolkit',
-      header: 'Toolkit',
+      header: header('Toolkit', 'toolkit'),
       cell: ({ row }) =>
         h(ToolkitNameCell, {
           name: row.original.toolkit || '—',
@@ -63,30 +101,30 @@ export function createSupportRowColumns(
     }),
     rowHelper.accessor((row) => formatMonth(row.sizingMonth), {
       id: 'sizingMonth',
-      header: 'Sizing Month',
+      header: header('Sizing Month', 'sizingMonth'),
     }),
-    rowHelper.accessor('center', { header: 'GBS Center' }),
-    rowHelper.accessor('domain', { header: 'Domain' }),
-    rowHelper.accessor('pl1', { header: 'PL1' }),
-    rowHelper.accessor('pl2', { header: 'PL2' }),
-    rowHelper.accessor('pl3', { header: 'PL3' }),
+    rowHelper.accessor('center', { header: header('GBS Center', 'center') }),
+    rowHelper.accessor('domain', { header: header('Domain', 'domain') }),
+    rowHelper.accessor('pl1', { header: header('PL1', 'pl1') }),
+    rowHelper.accessor('pl2', { header: header('PL2', 'pl2') }),
+    rowHelper.accessor('pl3', { header: header('PL3', 'pl3') }),
     rowHelper.accessor((row) => joined(row.carriers), { id: 'carriers', header: 'Carrier' }),
     rowHelper.accessor((row) => joined(row.sites), { id: 'sites', header: 'GBS Site' }),
     rowHelper.accessor((row) => joinedCountries(row.customerCountries), {
       id: 'customerCountries',
       header: 'Customer Country',
     }),
-    rowHelper.accessor('standardCategory', { header: 'Standard Category' }),
-    rowHelper.accessor('activity', { header: 'Activity' }),
-    rowHelper.accessor('frequency', { header: 'Frequency' }),
+    rowHelper.accessor('standardCategory', { header: header('Standard Category', 'standardCategory') }),
+    rowHelper.accessor('activity', { header: header('Activity', 'activity') }),
+    rowHelper.accessor('frequency', { header: header('Frequency', 'frequency') }),
     rowHelper.accessor((row) => formatVolume(row.volume), {
       id: 'volume',
-      header: withUnit('Volume', FieldUnit.transactions),
+      header: header(withUnit('Volume', FieldUnit.transactions), 'volume'),
     }),
-    rowHelper.accessor('uom', { header: 'UOM' }),
+    rowHelper.accessor('uom', { header: header('UOM', 'uom') }),
     rowHelper.accessor((row) => formatHc(row.fte), {
       id: 'fte',
-      header: withUnit('Support', FieldUnit.fte),
+      header: header(withUnit('Support', FieldUnit.fte), 'fte'),
     }),
     rowHelper.accessor((row) => row.comments || '—', {
       id: 'comments',
@@ -95,7 +133,7 @@ export function createSupportRowColumns(
     }),
     rowHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',
-      header: 'Validated at',
+      header: header('Validated at', 'validatedDate'),
     }),
   ] as ColumnDef<SupportRow>[]
 }

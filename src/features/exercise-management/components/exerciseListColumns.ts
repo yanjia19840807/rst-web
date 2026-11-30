@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import AgingBadge from '@/components/AgingBadge.vue'
 import '@/components/ui/data-table/types'
 import { joinCommaTokens } from '@/lib/commaTokens'
@@ -22,9 +24,41 @@ import { currentStepLabel, isReturned } from '../workflowLabels'
 import ExerciseCurrentStepCell from './ExerciseCurrentStepCell.vue'
 import ToolkitNameCell from './ToolkitNameCell.vue'
 
+export const EXERCISE_SORT_COLUMNS = new Set([
+  'exerciseCode',
+  'toolkitName',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+  'deliveryHc',
+  'rightSizingHc',
+  'productionSupport',
+  'capacityCreation',
+  'createdAt',
+  'submittedAt',
+  'archivedAt',
+  'aging',
+])
+
+export const EXERCISE_TEXT_SORT_COLUMNS = new Set([
+  'exerciseCode',
+  'toolkitName',
+  'sizingMonth',
+  'center',
+  'domain',
+  'pl1',
+  'pl2',
+  'pl3',
+])
+
 export type ExerciseListColumnOptions = {
   onOpen?: (exercise: Exercise) => void
   onToolkitInfo?: (exercise: Exercise) => void
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const columnHelper = createColumnHelper<Exercise>()
@@ -67,9 +101,10 @@ function kpiValues(exercise: Exercise, getter: (line: Exercise['snapshot']['shar
 export function createExerciseListColumns(
   options: ExerciseListColumnOptions = {},
 ): ColumnDef<Exercise>[] {
+  const header = bindColumnSort(options, EXERCISE_SORT_COLUMNS)
   return [
     columnHelper.accessor('exerciseCode', {
-      header: 'Exercise No',
+      header: header('Exercise No', 'exerciseCode'),
       cell: ({ row }) =>
         h('span', { class: 'inline-flex flex-wrap items-center gap-1.5' }, [
           h(
@@ -85,7 +120,7 @@ export function createExerciseListColumns(
     }),
     columnHelper.display({
       id: 'toolkitName',
-      header: 'Toolkit',
+      header: header('Toolkit', 'toolkitName'),
       cell: ({ row }) =>
         h(ToolkitNameCell, {
           name: row.original.snapshot.toolkit.name || '—',
@@ -95,27 +130,27 @@ export function createExerciseListColumns(
     }),
     columnHelper.accessor((row) => formatMonth(row.sizingMonth), {
       id: 'sizingMonth',
-      header: 'Sizing Month',
+      header: header('Sizing Month', 'sizingMonth'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.snapshot.toolkit.center), {
       id: 'center',
-      header: 'GBS Center',
+      header: header('GBS Center', 'center'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.snapshot.toolkit.domain), {
       id: 'domain',
-      header: 'Domain',
+      header: header('Domain', 'domain'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.snapshot.toolkit.pl1), {
       id: 'pl1',
-      header: 'PL1',
+      header: header('PL1', 'pl1'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.snapshot.toolkit.pl2), {
       id: 'pl2',
-      header: 'PL2',
+      header: header('PL2', 'pl2'),
     }),
     columnHelper.accessor((row) => displayOrDash(row.snapshot.toolkit.pl3Name), {
       id: 'pl3',
-      header: 'PL3',
+      header: header('PL3', 'pl3'),
     }),
     columnHelper.accessor((row) => distinctJoined(kpiValues(row, (line) => line.carrier)), {
       id: 'carriers',
@@ -131,19 +166,19 @@ export function createExerciseListColumns(
     }),
     columnHelper.accessor((row) => deliveryHc(row), {
       id: 'deliveryHc',
-      header: 'Delivery HC',
+      header: header('Delivery HC', 'deliveryHc'),
     }),
     columnHelper.accessor((row) => formatMeasuredHc(row.rightSizingHc), {
       id: 'rightSizingHc',
-      header: 'Right Sizing HC',
+      header: header('Right Sizing HC', 'rightSizingHc'),
     }),
     columnHelper.accessor((row) => formatHc(row.productionSupport), {
       id: 'productionSupport',
-      header: 'Production Support (FTE)',
+      header: header('Production Support (FTE)', 'productionSupport'),
     }),
     columnHelper.accessor((row) => formatMeasuredCapacity(row.rightSizingHc, row.capacityCreation), {
       id: 'capacityCreation',
-      header: 'Capacity Creation (HC)',
+      header: header('Capacity Creation (HC)', 'capacityCreation'),
       cell: ({ row }) =>
         h(
           'span',
@@ -158,15 +193,15 @@ export function createExerciseListColumns(
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.createdAt, row.snapshot.toolkit.center), {
       id: 'createdAt',
-      header: 'Created at',
+      header: header('Created at', 'createdAt'),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.submittedAt, row.snapshot.toolkit.center), {
       id: 'submittedAt',
-      header: 'Submitted at',
+      header: header('Submitted at', 'submittedAt'),
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.archivedAt, row.snapshot.toolkit.center), {
       id: 'archivedAt',
-      header: 'Validated at',
+      header: header('Validated at', 'archivedAt'),
     }),
     columnHelper.display({
       id: 'currentStep',
@@ -188,7 +223,7 @@ export function createExerciseListColumns(
     }),
     columnHelper.display({
       id: 'aging',
-      header: withUnit('Aging', FieldUnit.days),
+      header: header(withUnit('Aging', FieldUnit.days), 'aging'),
       cell: ({ row }) => h(AgingBadge, { days: row.original.agingDays }),
     }),
   ] as ColumnDef<Exercise>[]

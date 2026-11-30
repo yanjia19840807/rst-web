@@ -7,6 +7,8 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Card, CardContent } from '@/components/ui/card'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { TableCell, TableRow } from '@/components/ui/table'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -27,7 +29,7 @@ import { formatHc } from '../reportFormat'
 import type { RepositoryListQuery, RepositoryRow } from '../types'
 import CapacityCell from './CapacityCell.vue'
 import FilterField from './FilterField.vue'
-import { createRstRepositoryColumns } from './rstRepositoryColumns'
+import { REPOSITORY_TEXT_SORT_COLUMNS, createRstRepositoryColumns } from './rstRepositoryColumns'
 
 const emptyFilters = () => ({
   exerciseCode: '',
@@ -49,6 +51,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 useListMemory('rst-repository', { draft, applied, page, pageSize })
 const exportOpen = ref(false)
 const exporting = ref(false)
@@ -73,7 +76,14 @@ const listQuery = computed<RepositoryListQuery>(() => ({
   validatedTo: applied.validatedTo || undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value?.id,
+  direction: sort.value?.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, REPOSITORY_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const repositoryQuery = useRepositoryQuery(listQuery)
 const rows = computed(() => repositoryQuery.data.value?.items ?? [])
@@ -94,6 +104,8 @@ const loading = computed(() => repositoryQuery.isPending.value && !repositoryQue
 
 const columns = computed(() =>
   createRstRepositoryColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     onToolkitInfo: onToolkitClick,
   }),
 )
@@ -310,6 +322,8 @@ watch(
     <Card>
       <CardContent>
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.rstRepository"
           :columns="columns"
           :data="rows"
           :pending="loading"

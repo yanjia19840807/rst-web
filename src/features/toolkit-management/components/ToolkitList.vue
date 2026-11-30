@@ -8,6 +8,8 @@ import PageActions from '@/components/PageActions.vue'
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
+import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
+import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -22,7 +24,7 @@ import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/type
 import { toolkitApi } from '../api'
 import { useManagedToolkitsQuery } from '../api/queries'
 import type { SupervisorToolkit, ToolkitListQuery } from '../types'
-import { createToolkitColumns } from './toolkitColumns'
+import { createToolkitColumns, TOOLKIT_TEXT_SORT_COLUMNS } from './toolkitColumns'
 
 const router = useRouter()
 
@@ -41,6 +43,7 @@ const draft = reactive(emptyFilters())
 const applied = reactive(emptyFilters())
 const page = ref(1)
 const pageSize = ref(10)
+const sort = ref<ColumnSort | null>(null)
 const fieldClass = 'w-[220px]'
 
 const listQuery = computed<ToolkitListQuery>(() => ({
@@ -55,7 +58,14 @@ const listQuery = computed<ToolkitListQuery>(() => ({
     applied.enabled === 'true' ? true : applied.enabled === 'false' ? false : undefined,
   page: page.value,
   pageSize: pageSize.value,
+  sort: sort.value?.id,
+  direction: sort.value?.direction,
 }))
+
+function toggleSort(id: string) {
+  sort.value = nextColumnSort(sort.value, id, TOOLKIT_TEXT_SORT_COLUMNS)
+  page.value = 1
+}
 
 const toolkitsQuery = useManagedToolkitsQuery(listQuery)
 const toolkits = computed(() => toolkitsQuery.data.value?.items ?? [])
@@ -115,6 +125,8 @@ watch(
 
 const columns = computed(() =>
   createToolkitColumns({
+    sort: sort.value,
+    onSort: toggleSort,
     exportingId: exportingId.value,
     onCreate: createExercise,
     onExport: requestExport,
@@ -278,6 +290,8 @@ async function confirmExport() {
         </QueryPanel>
 
         <DataTable
+          resizable
+          :column-layout-key="COLUMN_LAYOUT.supervisorToolkits"
           :columns="columns"
           :data="toolkits"
           :pending="loading"

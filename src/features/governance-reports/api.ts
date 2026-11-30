@@ -21,6 +21,12 @@ function appendPaging(search: URLSearchParams, params?: { page?: number; pageSiz
   search.set('pageSize', String(params?.pageSize ?? 10))
 }
 
+function appendSort(search: URLSearchParams, params?: { sort?: string; direction?: 'asc' | 'desc' }) {
+  if (!params?.sort) return
+  search.set('sort', params.sort)
+  if (params.direction) search.set('direction', params.direction)
+}
+
 function repositoryFilters(params?: RepositoryListQuery) {
   const search = new URLSearchParams()
   if (params) {
@@ -44,6 +50,7 @@ function repositoryFilters(params?: RepositoryListQuery) {
     if (params.sizingMonth) search.set('sizingMonth', params.sizingMonth)
     if (params.validatedFrom) search.set('validatedFrom', params.validatedFrom)
     if (params.validatedTo) search.set('validatedTo', params.validatedTo)
+    appendSort(search, params)
   }
   return search
 }
@@ -70,6 +77,7 @@ function supportRepositoryFilters(params?: SupportRepositoryQuery) {
     if (params.sizingMonth) search.set('sizingMonth', params.sizingMonth)
     if (params.validatedFrom) search.set('validatedFrom', params.validatedFrom)
     if (params.validatedTo) search.set('validatedTo', params.validatedTo)
+    appendSort(search, params)
   }
   return search
 }
@@ -98,6 +106,7 @@ function validationWorkflowQuery(params?: ValidationWorkflowQuery) {
     if (params.agingMinDays != null) search.set('agingMinDays', String(params.agingMinDays))
     if (params.submittedFrom) search.set('submittedFrom', params.submittedFrom)
     if (params.submittedTo) search.set('submittedTo', params.submittedTo)
+    appendSort(search, params)
   }
   appendPaging(search, params)
   return `?${search.toString()}`
@@ -118,6 +127,7 @@ function benchmarkingFilters(params?: BenchmarkingQuery) {
     if (params.sizingMonth) search.set('sizingMonth', params.sizingMonth)
     if (params.validatedFrom) search.set('validatedFrom', params.validatedFrom)
     if (params.validatedTo) search.set('validatedTo', params.validatedTo)
+    appendSort(search, params)
   }
   return search
 }

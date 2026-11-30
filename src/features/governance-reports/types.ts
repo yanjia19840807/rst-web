@@ -70,6 +70,8 @@ export type RepositoryListQuery = {
   validatedTo?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type RepositoryListView = {
@@ -141,6 +143,8 @@ export type SupportRepositoryQuery = {
   validatedTo?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type SupportRepositoryResponse = {
@@ -204,6 +208,8 @@ export type ValidationWorkflowQuery = {
   submittedTo?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type ValidationWorkflowView = {
@@ -272,6 +278,8 @@ export type BenchmarkingQuery = {
   validatedTo?: string
   page?: number
   pageSize?: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export type BenchmarkCenterComparison = {

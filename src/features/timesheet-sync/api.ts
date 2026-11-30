@@ -35,6 +35,8 @@ export const timesheetSyncApi = {
     if (query.sourceType) params.set('sourceType', query.sourceType)
     if (query.dateFrom) params.set('dateFrom', query.dateFrom)
     if (query.dateTo) params.set('dateTo', query.dateTo)
+    if (query.sort) params.set('sort', query.sort)
+    if (query.direction) params.set('direction', query.direction)
     params.set('page', String(query.page))
     params.set('pageSize', String(query.pageSize))
     return apiRequest<TimesheetSyncOverview>(`${base}?${params.toString()}`)

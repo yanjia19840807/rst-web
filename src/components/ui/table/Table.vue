@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
+import type { CSSProperties, HTMLAttributes } from 'vue'
 import { cn } from '@/lib/utils'
 
 const props = defineProps<{
   class?: HTMLAttributes['class']
   containerClass?: HTMLAttributes['class']
+  style?: CSSProperties
 }>()
 </script>
 
@@ -13,7 +14,11 @@ const props = defineProps<{
     data-slot="table-container"
     :class="cn('@container relative w-full min-w-0 overflow-x-auto', props.containerClass)"
   >
-    <table data-slot="table" :class="cn('w-full caption-bottom text-sm', props.class)">
+    <table
+      data-slot="table"
+      :class="cn('w-full caption-bottom text-sm', props.class)"
+      :style="props.style"
+    >
       <slot />
     </table>
   </div>

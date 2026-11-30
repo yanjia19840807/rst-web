@@ -21,6 +21,8 @@ export const toolkitQueryKeys = {
       query.enabled === true ? 'true' : query.enabled === false ? 'false' : '',
       query.page ?? 1,
       query.pageSize ?? 10,
+      query.sort ?? '',
+      query.direction ?? '',
     ] as const,
   detail: (id: string) => [...toolkitQueryKeys.all, 'detail', id] as const,
   hierarchy: () => [...toolkitQueryKeys.all, 'hierarchy'] as const,

@@ -1,6 +1,8 @@
 import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
+import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+
 import CreatedByText from '@/components/CreatedByText.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
@@ -19,10 +21,40 @@ export type TimesheetActiveColumnOptions = {
   downloadingIds?: readonly string[]
 }
 
+export const TIMESHEET_UPLOAD_SORT_COLUMNS = new Set([
+  'center',
+  'kind',
+  'status',
+  'syncDate',
+  'sourceType',
+  'sourceFileName',
+  'startedAt',
+  'completedAt',
+])
+
+export const INTERIM_UPLOAD_SORT_COLUMNS = new Set([
+  'kind',
+  'status',
+  'syncDate',
+  'sourceFileName',
+  'startedAt',
+  'completedAt',
+])
+
+export const UPLOAD_TEXT_SORT_COLUMNS = new Set([
+  'center',
+  'kind',
+  'status',
+  'sourceType',
+  'sourceFileName',
+])
+
 export type TimesheetSyncColumnOptions = {
   onViewIssues?: (row: TimesheetSyncRunHeader) => void
   onDownload?: (row: TimesheetSyncRunHeader) => void
   downloadingIds?: readonly string[]
+  sort?: ColumnSort | null
+  onSort?: (id: string) => void
 }
 
 const activeHelper = createColumnHelper<TimesheetActiveRow>()
@@ -133,30 +165,31 @@ export function createTimesheetActiveColumns(
 export function createTimesheetRunColumns(
   options: TimesheetSyncColumnOptions = {},
 ): ColumnDef<TimesheetSyncRunHeader>[] {
+  const header = bindColumnSort(options, TIMESHEET_UPLOAD_SORT_COLUMNS)
   return [
     runHelper.accessor((row) => dash(row.center), {
       id: 'center',
-      header: 'Center',
+      header: header('Center', 'center'),
     }),
     runHelper.accessor('kind', {
-      header: 'Kind',
+      header: header('Kind', 'kind'),
       cell: ({ row }) => h('span', { class: 'font-medium' }, row.original.kind),
     }),
     runHelper.accessor('status', {
-      header: 'Status',
+      header: header('Status', 'status'),
       cell: ({ row }) => h(StatusBadge, { status: row.original.status }),
     }),
     runHelper.accessor((row) => syncDateLabel(row.kind, row.syncDate), {
       id: 'syncDate',
-      header: 'Sync date',
+      header: header('Sync date', 'syncDate'),
     }),
     runHelper.accessor((row) => sourceLabel(row.sourceType), {
       id: 'sourceType',
-      header: 'Source',
+      header: header('Source', 'sourceType'),
     }),
     runHelper.display({
       id: 'sourceFileName',
-      header: 'File',
+      header: header('File', 'sourceFileName'),
       cell: ({ row }) => fileCell(row.original, options.onDownload, options.downloadingIds),
     }),
     runHelper.display({
@@ -166,15 +199,16 @@ export function createTimesheetRunColumns(
     }),
     runHelper.accessor((row) => formatInstantForCenter(row.startedAt, row.center, { seconds: true }), {
       id: 'startedAt',
-      header: 'Started at',
+      header: header('Started at', 'startedAt'),
     }),
     runHelper.accessor((row) => formatInstantForCenter(row.completedAt, row.center, { seconds: true }), {
       id: 'completedAt',
-      header: 'Completed at',
+      header: header('Completed at', 'completedAt'),
     }),
     runHelper.display({
       id: 'actions',
       header: 'Action',
+      enableResizing: false,
       meta: { headerClass: 'text-right', cellClass: 'text-right' },
       cell: ({ row }) => viewIssuesButton(row.original, options.onViewIssues),
     }),
@@ -219,6 +253,7 @@ export function createInterimActiveColumns(
     runHelper.display({
       id: 'actions',
       header: 'Action',
+      enableResizing: false,
       meta: { headerClass: 'text-right', cellClass: 'text-right' },
       cell: ({ row }) => viewIssuesButton(row.original, options.onViewIssues),
     }),
@@ -228,23 +263,24 @@ export function createInterimActiveColumns(
 export function createInterimUploadColumns(
   options: TimesheetSyncColumnOptions = {},
 ): ColumnDef<TimesheetSyncRunHeader>[] {
+  const header = bindColumnSort(options, INTERIM_UPLOAD_SORT_COLUMNS)
   return [
     runHelper.accessor((row) => interimKindLabelOf(row.kind), {
       id: 'kind',
-      header: 'Kind',
+      header: header('Kind', 'kind'),
       cell: ({ row }) => h('span', { class: 'font-medium' }, interimKindLabelOf(row.original.kind)),
     }),
     runHelper.accessor('status', {
-      header: 'Status',
+      header: header('Status', 'status'),
       cell: ({ row }) => h(StatusBadge, { status: row.original.status }),
     }),
     runHelper.accessor((row) => syncDateLabel(row.kind, row.syncDate), {
       id: 'syncDate',
-      header: 'Sync date',
+      header: header('Sync date', 'syncDate'),
     }),
     runHelper.display({
       id: 'sourceFileName',
-      header: 'File',
+      header: header('File', 'sourceFileName'),
       cell: ({ row }) => fileCell(row.original, options.onDownload, options.downloadingIds),
     }),
     runHelper.display({
@@ -254,15 +290,16 @@ export function createInterimUploadColumns(
     }),
     runHelper.accessor((row) => formatInstantForCenter(row.startedAt, row.center, { seconds: true }), {
       id: 'startedAt',
-      header: 'Started at',
+      header: header('Started at', 'startedAt'),
     }),
     runHelper.accessor((row) => formatInstantForCenter(row.completedAt, row.center, { seconds: true }), {
       id: 'completedAt',
-      header: 'Completed at',
+      header: header('Completed at', 'completedAt'),
     }),
     runHelper.display({
       id: 'actions',
       header: 'Action',
+      enableResizing: false,
       meta: { headerClass: 'text-right', cellClass: 'text-right' },
       cell: ({ row }) => viewIssuesButton(row.original, options.onViewIssues),
     }),

@@ -120,12 +120,16 @@ export function useTmsSessionsQuery(
         enabled,
         page,
         pageSize,
+        sort,
+        direction,
       } = resolvedFilters.value
       const params = new URLSearchParams({
         status,
         page: String(page),
         pageSize: String(pageSize),
       })
+      if (sort) params.set('sort', sort)
+      if (direction) params.set('direction', direction)
       const sessionNoValue = sessionNo?.trim()
       const referenceValue = reference?.trim()
       const queryValue = query?.trim()

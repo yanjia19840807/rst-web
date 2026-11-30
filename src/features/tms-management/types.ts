@@ -99,6 +99,8 @@ export interface SessionFilters {
   enabled?: boolean
   page: number
   pageSize: number
+  sort?: string
+  direction?: 'asc' | 'desc'
 }
 
 export interface SessionDetailsInput {
