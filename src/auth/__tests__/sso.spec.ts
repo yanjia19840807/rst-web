@@ -54,7 +54,10 @@ describe('SSO helpers', () => {
 
   it('maps callback error codes to readable text', () => {
     expect(ssoErrorMessage('sso-timesheet-missing')).toBe(
-      'CCGID is not in the ACTIVE Daily Timesheet.',
+      'CCGID is not in the active organization data.',
+    )
+    expect(ssoErrorMessage('sso-timesheet-role')).toBe(
+      'Organization role is not AGENT, SUPERVISOR, SR_MANAGER, or DOMAIN_HEAD, and Center Roles has no CDH/LTH assignment.',
     )
     expect(ssoErrorMessage('sso-env-mismatch')).toBe('SSO role does not match this environment.')
   })

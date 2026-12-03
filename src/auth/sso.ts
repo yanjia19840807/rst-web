@@ -29,8 +29,9 @@ const SSO_ERROR_MESSAGES: Record<string, string> = {
   'sso-role-invalid': 'SSO role is not a RST application role.',
   'sso-env-unconfigured': 'SSO environment is not configured.',
   'sso-env-mismatch': 'SSO role does not match this environment.',
-  'sso-timesheet-missing': 'CCGID is not in the ACTIVE Daily Timesheet.',
-  'sso-timesheet-role': 'Timesheet role is not AGENT, SUPERVISOR, SR_MANAGER, or DOMAIN_HEAD.',
+  'sso-timesheet-missing': 'CCGID is not in the active organization data.',
+  'sso-timesheet-role':
+    'Organization role is not AGENT, SUPERVISOR, SR_MANAGER, or DOMAIN_HEAD, and Center Roles has no CDH/LTH assignment.',
   'sso-center-invalid': 'Center is missing or is not a known GBS Center.',
   'sso-token-exchange': 'Could not complete sign-in with Azure AD.',
   'sso-id-token-missing': 'Azure AD did not return an ID token.',
