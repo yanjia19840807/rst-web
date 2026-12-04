@@ -13,10 +13,15 @@ export type DevIdentity = {
   center?: string
 }
 
+const SSO_ROLE_ALIASES: Record<string, string> = {
+  LTH: 'LOCAL_TRANSFORMATION_HEAD',
+  USER: 'USER',
+}
+
 function productRole(role?: string) {
   if (!role) return undefined
   const normalized = role.trim().toUpperCase()
-  return isAppRole(normalized) ? normalized : undefined
+  return SSO_ROLE_ALIASES[normalized] ?? (isAppRole(normalized) ? normalized : undefined)
 }
 
 /** Used whenever the override switch is on and the tab has not picked another person. */

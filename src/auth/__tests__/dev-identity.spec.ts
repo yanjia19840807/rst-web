@@ -80,15 +80,25 @@ describe('dev identity override', () => {
     expect(headers.get(DEV_CENTER_HEADER)).toBeNull()
   })
 
-  it('drops stored roles that are not product codes', () => {
-    sessionStorage.setItem(DEV_IDENTITY_STORAGE_KEY, JSON.stringify({ ccgid: 'LTH001', role: 'LTH' }))
+  it('maps an SSO LTH query onto the product role', () => {
+    expect(captureDevIdentityFromQuery({ ccgid: 'S00683842', role: 'LTH' })).toBe(true)
 
-    expect(resolveDevIdentity()).toEqual({ ccgid: 'LTH001' })
-    expect(readDevIdentity()?.role).toBeUndefined()
+    expect(readDevIdentity()).toEqual({
+      ccgid: 'S00683842',
+      role: 'LOCAL_TRANSFORMATION_HEAD',
+    })
 
     const headers = new Headers()
     applyDevIdentityHeaders(headers)
-    expect(headers.get(DEV_ROLE_HEADER)).toBeNull()
+    expect(headers.get(DEV_ROLE_HEADER)).toBe('LOCAL_TRANSFORMATION_HEAD')
+  })
+
+  it('sends USER so the API expands the organization seat', () => {
+    expect(captureDevIdentityFromQuery({ ccgid: 'S00813982', role: 'USER' })).toBe(true)
+
+    const headers = new Headers()
+    applyDevIdentityHeaders(headers)
+    expect(headers.get(DEV_ROLE_HEADER)).toBe('USER')
   })
 
   it('clears a pinned role when the query names only a CCGID', () => {
