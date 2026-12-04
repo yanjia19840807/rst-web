@@ -30,7 +30,7 @@ describe('session test login', () => {
     expect(session.resolvesOwnSeat).toBe(true)
   })
 
-  it('keeps an SSO Local Transformation Head off the organization seat', () => {
+  it('lets an SSO Local Transformation Head grant the seat they hold', () => {
     setActivePinia(createPinia())
     writeDevIdentity({ ccgid: 'S00683842', role: 'LOCAL_TRANSFORMATION_HEAD' })
 
@@ -40,7 +40,7 @@ describe('session test login', () => {
     expect(session.roles).toEqual(['LOCAL_TRANSFORMATION_HEAD'])
     expect(session.canManageDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(true)
-    expect(session.resolvesOwnSeat).toBe(false)
+    expect(session.resolvesOwnSeat).toBe(true)
   })
 
   it('hides delegation management when the caller is only an Agent', () => {

@@ -153,7 +153,9 @@ export const useSessionStore = defineStore('session', () => {
   )
 
   const resolvesOwnSeat = computed(() =>
-    roles.value.some((role) => ORGANIZATION_SEAT_ROLES.includes(role)),
+    roles.value.some(
+      (role) => ORGANIZATION_SEAT_ROLES.includes(role) || role === 'LOCAL_TRANSFORMATION_HEAD',
+    ),
   )
 
   const canViewDelegation = computed(
