@@ -27,6 +27,20 @@ describe('session test login', () => {
     expect(session.canManageDelegation).toBe(true)
     expect(session.canViewDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(true)
+    expect(session.resolvesOwnSeat).toBe(true)
+  })
+
+  it('keeps an SSO Local Transformation Head off the organization seat', () => {
+    setActivePinia(createPinia())
+    writeDevIdentity({ ccgid: 'S00683842', role: 'LOCAL_TRANSFORMATION_HEAD' })
+
+    const session = useSessionStore()
+    session.applyLocalIdentity()
+
+    expect(session.roles).toEqual(['LOCAL_TRANSFORMATION_HEAD'])
+    expect(session.canManageDelegation).toBe(true)
+    expect(session.canManageTeamDelegation).toBe(true)
+    expect(session.resolvesOwnSeat).toBe(false)
   })
 
   it('hides delegation management when the caller is only an Agent', () => {
@@ -40,6 +54,7 @@ describe('session test login', () => {
     expect(session.canManageDelegation).toBe(false)
     expect(session.canViewDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(false)
+    expect(session.resolvesOwnSeat).toBe(true)
   })
 
   it('defaults to Admin when no person is specified', () => {

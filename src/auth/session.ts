@@ -51,6 +51,14 @@ const GRANTABLE_ROLES: readonly AppRole[] = [
   'LOCAL_TRANSFORMATION_HEAD',
 ]
 
+/** Login roles that were expanded from USER or an empty SSO token. */
+const ORGANIZATION_SEAT_ROLES: readonly AppRole[] = [
+  'AGENT',
+  'SUPERVISOR',
+  'SR_MANAGER',
+  'DOMAIN_HEAD',
+]
+
 const TEAM_DELEGATION_ROLES: readonly AppRole[] = [
   'SUPERVISOR',
   'SR_MANAGER',
@@ -142,6 +150,10 @@ export const useSessionStore = defineStore('session', () => {
 
   const canManageDelegation = computed(
     () => !actingAs.value && roles.value.some((role) => GRANTABLE_ROLES.includes(role)),
+  )
+
+  const resolvesOwnSeat = computed(() =>
+    roles.value.some((role) => ORGANIZATION_SEAT_ROLES.includes(role)),
   )
 
   const canViewDelegation = computed(
@@ -320,6 +332,7 @@ export const useSessionStore = defineStore('session', () => {
     actorDisplayName,
     delegationId,
     canManageDelegation,
+    resolvesOwnSeat,
     canViewDelegation,
     canManageTeamDelegation,
     canManageMailPreferences,
