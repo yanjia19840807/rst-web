@@ -32,6 +32,7 @@ import { useExerciseAssociatedDataMutations } from '../../api/mutations'
 import { useToolkitVolumePointsQuery } from '../../api/queries'
 import { triggerDownload } from '../../downloadBlob'
 import { useBeforeAssociatedDataWrite } from '../../composables/useAssociatedDataSaveGuard'
+import { formErrorText } from '../../formErrorText'
 import {
   addDaysIso,
   dailyTrainDates,
@@ -130,8 +131,8 @@ const slotDrafts = ref<SlotVolumeRequest[]>([])
 const editKey = ref<string | null>(null)
 const slotEditingIndex = ref<number | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
-const draftSlotStartDate = ref('')
-const draftSlotWeeks = ref<number | ''>('')
+const draftSlotStartDate = ref(props.slotStartDate ?? '')
+const draftSlotWeeks = ref<number | ''>(props.slotWeeks ?? '')
 const confirmPeriodOpen = ref(false)
 const confirmClearPeriodOpen = ref(false)
 const confirmSlotImportOpen = ref(false)
@@ -150,15 +151,6 @@ const slotWeeksLabel = computed(() => {
   const weeks = props.slotWeeks
   return weeks != null && weeks >= 1 ? String(weeks) : '—'
 })
-
-watch(
-  () => [props.slotStartDate, props.slotWeeks] as const,
-  ([start, weeks]) => {
-    draftSlotStartDate.value = start ?? ''
-    draftSlotWeeks.value = weeks ?? ''
-  },
-  { immediate: true },
-)
 
 const monthlyForm = useForm<MonthlyVolumeRowValues>({
   validationSchema: toTypedSchema(monthlyVolumeRowSchema),
@@ -506,12 +498,6 @@ async function clearPeriod() {
   }
 }
 
-function firstFormError(bag: Record<string, unknown>): string | undefined {
-  for (const value of Object.values(bag)) {
-    if (typeof value === 'string' && value.trim()) return value
-  }
-}
-
 function startEditMonth(row: DraftMonthly) {
   if (props.readOnly || busy.value) return
   monthlyForm.resetForm({
@@ -570,7 +556,8 @@ async function confirmEdit() {
   if (tab.value === 'monthly') {
     const result = await monthlyForm.validate()
     if (!result.valid) {
-      toast.warning(firstFormError(monthlyForm.errors.value) ?? 'Check the highlighted fields.')
+      const message = formErrorText(result.errors)
+      if (message) toast.warning(message)
       return
     }
     const nextMonth = String(monthlyForm.values.month).trim()
@@ -608,7 +595,8 @@ async function confirmEdit() {
 
   const result = await dailyForm.validate()
   if (!result.valid) {
-    toast.warning(firstFormError(dailyForm.errors.value) ?? 'Check the highlighted fields.')
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
     return
   }
   const nextDate = String(dailyForm.values.volumeDate).trim()
@@ -649,7 +637,8 @@ async function confirmSlotEdit() {
   const idx = slotEditingIndex.value
   const result = await slotForm.validate()
   if (!result.valid) {
-    toast.warning(firstFormError(slotForm.errors.value) ?? 'Check the highlighted fields.')
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
     return
   }
   if (!(await beforeAssociatedDataWrite('SLOT', 'Saving Per-slot Volume'))) return

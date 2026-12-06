@@ -53,13 +53,19 @@ watch(comments, (value) => {
 const approveOpen = ref(false)
 const returnOpen = ref(false)
 const selectedHandler = ref('')
+const handlerError = ref('')
 
 const nextHandlers = computed(() => props.workspace.nextHandlers ?? [])
 const mustPickHandler = computed(() => mustChooseHandler(nextHandlers.value))
 
 watch(approveOpen, (isOpen) => {
+  handlerError.value = ''
   if (!isOpen) return
   selectedHandler.value = ''
+})
+
+watch(selectedHandler, (value) => {
+  if (value) handlerError.value = ''
 })
 
 function askApprove() {
@@ -80,7 +86,11 @@ function askReturn() {
 
 function confirmApprove() {
   const nextPositionId = chosenNextPositionId(nextHandlers.value, selectedHandler.value)
-  if (mustPickHandler.value && !nextPositionId) return
+  if (mustPickHandler.value && !nextPositionId) {
+    handlerError.value = 'Select a handler.'
+    return
+  }
+  handlerError.value = ''
   approveOpen.value = false
   emit('approve', nextPositionId)
 }
@@ -172,7 +182,6 @@ const approveRows = computed(() => {
       confirm-variant="default"
       :rows="approveRows"
       :pending="pending"
-      :confirm-disabled="mustPickHandler && !selectedHandler"
       @confirm="confirmApprove"
     >
       <div v-if="mustPickHandler" class="grid gap-1.5 text-left">
@@ -183,6 +192,7 @@ const approveRows = computed(() => {
           class="w-full"
           placeholder="Select a handler"
           :disabled="pending"
+          :aria-invalid="Boolean(handlerError)"
         >
           <option
             v-for="handler in nextHandlers"
@@ -195,6 +205,7 @@ const approveRows = computed(() => {
         <p class="text-xs text-muted-foreground">
           This step has more than one handler. Select one before approving.
         </p>
+        <p v-if="handlerError" class="text-xs text-destructive">{{ handlerError }}</p>
       </div>
     </ConfirmDialog>
 

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { NumberFieldControl } from '@/components/ui/number-field'
 import { Label } from '@/components/ui/label'
 import { FieldUnit, withUnit } from '../../fieldUnits'
+import { formErrorText } from '../../formErrorText'
 import {
   Table,
   TableBody,
@@ -100,7 +101,11 @@ function removeFile(id: string) {
 
 async function toRequest(): Promise<ManualBaselineRequest | null> {
   const result = await validate()
-  if (!result.valid) return null
+  if (!result.valid) {
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
+    return null
+  }
   return {
     medianSeconds: Number(values.medianSeconds),
     manualReason: String(values.reason).trim(),

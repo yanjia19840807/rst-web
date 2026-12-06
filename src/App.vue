@@ -10,6 +10,7 @@ import { useTheme } from '@/composables/useTheme'
 import 'vue-sonner/style.css'
 
 const route = useRoute()
+const routeReady = computed(() => route.matched.length > 0)
 const bareLayout = computed(() => route.meta.layout === 'bare')
 const { theme } = useTheme()
 const { routeLoading } = useRouteLoading()
@@ -17,7 +18,7 @@ const { routeLoading } = useRouteLoading()
 
 <template>
   <RouterView v-if="bareLayout" />
-  <AppShell v-else :busy="routeLoading">
+  <AppShell v-else-if="routeReady" :busy="routeLoading">
     <RouterView />
   </AppShell>
   <OperationNoticesDialog />

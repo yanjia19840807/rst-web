@@ -19,6 +19,7 @@ const receivedQuery = useReceivedDelegationsQuery(() => Boolean(session.user))
 
 const details = computed(() => [
   { label: 'CCGID', value: session.ccgid || '—' },
+  { label: 'Position ID', value: session.positionIds || '—' },
   { label: 'Email', value: session.email || '—' },
   { label: 'Role', value: session.rolesLabel || '—' },
   { label: 'Job role', value: session.jobRole || '—' },

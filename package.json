@@ -5,8 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:sso": "vite",
-    "dev:local": "VITE_SSO_ENABLED=false vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "build:dev": "vite build --mode dev",
     "build:uat": "vite build --mode uat",
@@ -31,7 +29,6 @@
     "package": "cd dist && zip -r dist.zip . "
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.17.3",
     "@internationalized/date": "^3.12.3",
     "@lucide/vue": "^1.28.0",
     "@tanstack/vue-query": "^5.101.4",

@@ -11,7 +11,7 @@ import { useCenterCatalogStore } from '@/catalog/centerCatalog'
 import { isSsoEnabled } from '@/auth/sso'
 import AppBreadcrumb from '@/components/AppBreadcrumb.vue'
 import { PAGE_ACTIONS_TARGET_ID } from '@/components/page-actions'
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { breadcrumbsForRoute, withHomeCrumb } from '@/navigation/breadcrumbs'
 import { isAgentWorkspace, isMenuItemActive, menuItems } from '@/navigation/menu'
@@ -244,15 +244,20 @@ const copyrightYear = new Date().getFullYear()
           v-if="session.delegationBanner"
           variant="info"
           role="status"
-          class="rounded-none border-x-0 border-b-0 px-4 py-2.5 sm:px-6"
+          class="rounded-none border-x-0 border-b-0 px-4 py-1.5 sm:px-6"
         >
           <Info />
-          <AlertTitle>{{ session.delegationBanner }}</AlertTitle>
-          <AlertAction>
-            <Button type="button" size="sm" variant="outline" @click="stopActing">
+          <AlertTitle class="font-normal leading-5">
+            {{ session.delegationBanner }}
+            <Button
+              type="button"
+              variant="link"
+              class="ml-2 h-auto px-0 py-0 align-baseline font-medium"
+              @click="stopActing"
+            >
               Stop this delegation
             </Button>
-          </AlertAction>
+          </AlertTitle>
         </Alert>
       </header>
 

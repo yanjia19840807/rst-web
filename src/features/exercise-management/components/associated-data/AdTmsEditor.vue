@@ -66,13 +66,6 @@ watch(
   },
 )
 
-watch(
-  () => [props.tmsFrom, props.tmsTo] as const,
-  ([from, to]) => {
-    draftTmsFrom.value = from ?? ''
-    draftTmsTo.value = to ?? ''
-  },
-)
 
 const periodSet = computed(() => Boolean(props.tmsFrom && props.tmsTo))
 const periodReady = computed(() => Boolean(draftTmsFrom.value && draftTmsTo.value))

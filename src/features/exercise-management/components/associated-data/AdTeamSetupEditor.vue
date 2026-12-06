@@ -3,6 +3,7 @@ import { Info } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { computed, watch } from 'vue'
 import { useForm } from 'vee-validate'
+import { toast } from 'vue-sonner'
 
 import ReadOnlyField from '@/components/ReadOnlyField.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -20,6 +21,7 @@ import {
 import { formatClock } from '@/components/ui/time-picker/clock'
 import { TimePicker } from '@/components/ui/time-picker'
 
+import { formErrorText } from '../../formErrorText'
 import {
   emptyTeamSetupForm,
   teamSetupFormSchema,
@@ -257,7 +259,11 @@ const capacityRows = computed(() => [
 
 async function toRequest(): Promise<TeamSetupRequest | null> {
   const result = await validate()
-  if (!result.valid) return null
+  if (!result.valid) {
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
+    return null
+  }
   return toTeamSetupRequest(values)
 }
 

@@ -56,8 +56,8 @@ describe('SSO helpers', () => {
     expect(ssoErrorMessage('sso-timesheet-missing')).toBe(
       'CCGID is not in the active organization data.',
     )
-    expect(ssoErrorMessage('sso-timesheet-role')).toBe(
-      'Organization role is not AGENT, SUPERVISOR, SR_MANAGER, or DOMAIN_HEAD, and Center Roles has no CDH/LTH assignment.',
+    expect(ssoErrorMessage('sso-center-invalid')).toBe(
+      'Center is missing or is not a known GBS Center.',
     )
     expect(ssoErrorMessage('sso-env-mismatch')).toBe('SSO role does not match this environment.')
   })

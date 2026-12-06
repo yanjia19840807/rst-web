@@ -49,6 +49,8 @@ const usesAdminPicker = computed(
 )
 
 const selectedCenter = ref('')
+const centerError = ref('')
+const saveError = ref('')
 const pendingCenter = ref<string | null>(null)
 const drafts = ref<Record<string, string[]>>({})
 const lthDraft = ref<string | null>(null)
@@ -142,9 +144,19 @@ watch(
   { immediate: true },
 )
 
+watch(center, (value) => {
+  if (value) centerError.value = ''
+})
+
+watch(dirty, (value) => {
+  if (value) saveError.value = ''
+})
+
 watch(active, (isOpen) => {
   if (!isOpen) {
     domainFilter.value = ''
+    centerError.value = ''
+    saveError.value = ''
     confirmSaveOpen.value = false
     confirmSwitchOpen.value = false
     pendingCenter.value = null
@@ -222,7 +234,19 @@ function confirmSwitchCenter() {
 }
 
 function askSave() {
-  if (!dirty.value || saveMutation.isPending.value || !center.value) return
+  if (saveMutation.isPending.value) return
+  if (!center.value) {
+    saveError.value = ''
+    centerError.value = usesAdminPicker.value
+      ? 'Select a Center.'
+      : 'Current identity has no Center.'
+    return
+  }
+  if (!dirty.value) {
+    saveError.value = 'No changes to save.'
+    return
+  }
+  saveError.value = ''
   confirmSaveOpen.value = true
 }
 
@@ -274,12 +298,14 @@ async function confirmSave() {
               v-if="usesAdminPicker"
               :model-value="selectedCenter"
               class="w-[240px]"
+              :aria-invalid="Boolean(centerError)"
               @update:model-value="onCenterChange"
             >
               <option value="">Select center</option>
               <option v-for="item in centers" :key="item" :value="item">{{ item }}</option>
             </NativeSelect>
             <div v-else class="font-medium">{{ center || '—' }}</div>
+            <p v-if="centerError" class="text-xs text-destructive">{{ centerError }}</p>
           </div>
           <Input
             v-if="page?.domains.length"
@@ -382,10 +408,10 @@ async function confirmSave() {
         >
           Cancel
         </Button>
+        <p v-if="saveError" class="mr-auto text-xs text-destructive">{{ saveError }}</p>
         <Button
           type="button"
           :loading="saveMutation.isPending.value"
-          :disabled="!dirty || !center"
           @click="askSave"
         >
           {{ saveMutation.isPending.value ? 'Saving…' : 'Save' }}

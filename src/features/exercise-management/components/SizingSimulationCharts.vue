@@ -526,7 +526,7 @@ const slaOption = computed<ChartOption>(() => {
           >
             {{
               dailyOmitted
-                ? 'Daily sizing was not run. No Daily Volume was entered.'
+                ? 'Daily forecast was not run. No Daily Volume was entered, so it cannot be calculated.'
                 : 'No daily simulation data.'
             }}
           </div>
@@ -580,7 +580,7 @@ const slaOption = computed<ChartOption>(() => {
           >
             {{
               dailyOmitted
-                ? 'Daily sizing was not run, so SLA% is unavailable.'
+                ? 'Daily forecast was not run, so SLA% is unavailable.'
                 : 'No daily simulation data for SLA%.'
             }}
           </div>

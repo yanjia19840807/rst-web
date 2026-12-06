@@ -24,12 +24,6 @@ function productRole(role?: string) {
   return SSO_ROLE_ALIASES[normalized] ?? (isAppRole(normalized) ? normalized : undefined)
 }
 
-/** Used whenever the override switch is on and the tab has not picked another person. */
-export const DEFAULT_DEV_IDENTITY = {
-  ccgid: 'ADMIN001',
-  role: 'ADMIN',
-} as const satisfies DevIdentity
-
 export const DEV_DISPLAY_NAMES: Record<string, string> = {
   S00628182: 'YANG Brenda',
   S00661142: 'WU Rongchan',
@@ -146,25 +140,25 @@ export function stripDevIdentityQuery<T extends Record<string, unknown>>(query: 
 }
 
 /**
- * Identity the SPA sends on every API call. Stored query/menu values win;
- * otherwise the frontend default is used. The API only honors this when
- * override-enabled is on.
+ * Identity taken from the page URL. Both CCGID and role must be present.
+ * Otherwise the request stays the signed-in SSO user.
  */
-export function resolveDevIdentity(): DevIdentity {
+export function resolveDevIdentity(): DevIdentity | null {
   const stored = readDevIdentity()
-  const ccgid = stored?.ccgid?.trim() || DEFAULT_DEV_IDENTITY.ccgid
+  const ccgid = stored?.ccgid?.trim()
   const role = productRole(stored?.role)
-  const pinnedRole = role || (stored?.ccgid?.trim() ? undefined : DEFAULT_DEV_IDENTITY.role)
+  if (!ccgid || !role) return null
   return {
     ccgid,
-    ...(pinnedRole ? { role: pinnedRole } : {}),
+    role,
     ...(stored?.center?.trim() ? { center: stored.center.trim() } : {}),
   }
 }
 
 export function applyDevIdentityHeaders(headers: Headers) {
   const identity = resolveDevIdentity()
-  if (identity.ccgid) headers.set(DEV_CCGID_HEADER, identity.ccgid)
-  if (identity.role) headers.set(DEV_ROLE_HEADER, identity.role)
+  if (!identity?.ccgid || !identity.role) return
+  headers.set(DEV_CCGID_HEADER, identity.ccgid)
+  headers.set(DEV_ROLE_HEADER, identity.role)
   if (identity.center) headers.set(DEV_CENTER_HEADER, identity.center)
 }

@@ -4,7 +4,6 @@ import {
   applyDevIdentityHeaders,
   captureDevIdentityFromQuery,
   clearDevIdentity,
-  DEFAULT_DEV_IDENTITY,
   DEV_CCGID_HEADER,
   DEV_CENTER_HEADER,
   DEV_IDENTITY_STORAGE_KEY,
@@ -70,13 +69,13 @@ describe('dev identity override', () => {
     expect(headers.get(DEV_CENTER_HEADER)).toBe('GBS INDIA')
   })
 
-  it('falls back to the frontend default when nothing is stored', () => {
-    expect(resolveDevIdentity()).toEqual(DEFAULT_DEV_IDENTITY)
+  it('sends no identity headers when the URL did not name both ccgid and role', () => {
+    expect(resolveDevIdentity()).toBeNull()
 
     const headers = new Headers()
     applyDevIdentityHeaders(headers)
-    expect(headers.get(DEV_CCGID_HEADER)).toBe(DEFAULT_DEV_IDENTITY.ccgid)
-    expect(headers.get(DEV_ROLE_HEADER)).toBe(DEFAULT_DEV_IDENTITY.role)
+    expect(headers.get(DEV_CCGID_HEADER)).toBeNull()
+    expect(headers.get(DEV_ROLE_HEADER)).toBeNull()
     expect(headers.get(DEV_CENTER_HEADER)).toBeNull()
   })
 
@@ -106,11 +105,11 @@ describe('dev identity override', () => {
     expect(captureDevIdentityFromQuery({ ccgid: 'S00580242' })).toBe(true)
 
     expect(readDevIdentity()).toEqual({ ccgid: 'S00580242' })
-    expect(resolveDevIdentity()).toEqual({ ccgid: 'S00580242' })
+    expect(resolveDevIdentity()).toBeNull()
 
     const headers = new Headers()
     applyDevIdentityHeaders(headers)
-    expect(headers.get(DEV_CCGID_HEADER)).toBe('S00580242')
+    expect(headers.get(DEV_CCGID_HEADER)).toBeNull()
     expect(headers.get(DEV_ROLE_HEADER)).toBeNull()
   })
 
@@ -118,6 +117,6 @@ describe('dev identity override', () => {
     writeDevIdentity({ ccgid: 'ADMIN001', role: 'ADMIN' })
     clearDevIdentity()
     expect(readDevIdentity()).toBeNull()
-    expect(resolveDevIdentity()).toEqual(DEFAULT_DEV_IDENTITY)
+    expect(resolveDevIdentity()).toBeNull()
   })
 })

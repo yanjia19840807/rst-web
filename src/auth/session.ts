@@ -35,6 +35,7 @@ export type CurrentUser = {
   scopes: string[]
   center?: string | null
   jobRole?: string | null
+  positionIds?: string[] | null
   actor?: { ccgid: string; displayName: string } | null
   delegationId?: string | null
   delegatedPositionId?: string | null
@@ -44,22 +45,8 @@ export type CurrentUser = {
   devOverrideEnabled?: boolean | null
 }
 
-const GRANTABLE_ROLES: readonly AppRole[] = [
-  'SUPERVISOR',
-  'SR_MANAGER',
-  'DOMAIN_HEAD',
-  'LOCAL_TRANSFORMATION_HEAD',
-]
-
-/** Login roles that were expanded from USER or an empty SSO token. */
-const ORGANIZATION_SEAT_ROLES: readonly AppRole[] = [
-  'AGENT',
-  'SUPERVISOR',
-  'SR_MANAGER',
-  'DOMAIN_HEAD',
-]
-
-const TEAM_DELEGATION_ROLES: readonly AppRole[] = [
+/** Same membership as rst-api {@code RstRoles.GRANT} and {@code RstRoles.ASSIGN}. */
+const DELEGATION_ROLES: readonly AppRole[] = [
   'SUPERVISOR',
   'SR_MANAGER',
   'DOMAIN_HEAD',
@@ -68,19 +55,21 @@ const TEAM_DELEGATION_ROLES: readonly AppRole[] = [
 
 const MAIL_ROLES: readonly AppRole[] = ['SUPERVISOR', 'SR_MANAGER', 'DOMAIN_HEAD', 'LOCAL_TRANSFORMATION_HEAD', 'ADMIN']
 
-function userFromDevIdentity(): CurrentUser {
+function userFromDevIdentity(): CurrentUser | null {
   const identity = resolveDevIdentity()
-  const ccgid = (identity.ccgid || 'ADMIN001').toUpperCase()
-  const role = identity.role?.toUpperCase()
+  if (!identity?.ccgid || !identity.role) return null
+  const ccgid = identity.ccgid.toUpperCase()
+  const role = identity.role.toUpperCase()
   const displayName = displayNameForCcgid(ccgid)
   return {
     ccgid,
     displayName,
     email: `${ccgid.toLowerCase()}@dev.local`,
-    roles: role ? [role] : [],
+    roles: [role],
     scopes: ['TIMESHEET', 'SELF'],
     center: identity.center ?? null,
     jobRole: null,
+    positionIds: [],
     actor: { ccgid, displayName },
     delegationId: null,
     devOverrideEnabled: true,
@@ -102,6 +91,9 @@ export const useSessionStore = defineStore('session', () => {
   const ccgid = computed(() => user.value?.ccgid ?? '')
   const email = computed(() => user.value?.email ?? '')
   const jobRole = computed(() => user.value?.jobRole ?? '')
+  const positionIds = computed(() =>
+    (user.value?.positionIds ?? []).map((id) => id.trim()).filter(Boolean).join(', '),
+  )
   const roles = computed<AppRole[]>(() =>
     (user.value?.roles ?? []).map((role) => role.toUpperCase()).filter(isAppRole),
   )
@@ -149,13 +141,7 @@ export const useSessionStore = defineStore('session', () => {
   })
 
   const canManageDelegation = computed(
-    () => !actingAs.value && roles.value.some((role) => GRANTABLE_ROLES.includes(role)),
-  )
-
-  const resolvesOwnSeat = computed(() =>
-    roles.value.some(
-      (role) => ORGANIZATION_SEAT_ROLES.includes(role) || role === 'LOCAL_TRANSFORMATION_HEAD',
-    ),
+    () => !actingAs.value && roles.value.some((role) => DELEGATION_ROLES.includes(role)),
   )
 
   const canViewDelegation = computed(
@@ -168,7 +154,7 @@ export const useSessionStore = defineStore('session', () => {
 
   const canManageTeamDelegation = computed(
     () =>
-      !actingAs.value && roles.value.some((role) => TEAM_DELEGATION_ROLES.includes(role)),
+      !actingAs.value && roles.value.some((role) => DELEGATION_ROLES.includes(role)),
   )
 
   const canManageMailPreferences = computed(
@@ -178,6 +164,12 @@ export const useSessionStore = defineStore('session', () => {
   function applyLocalIdentity() {
     user.value = userFromDevIdentity()
     signedOut.value = false
+    error.value = null
+  }
+
+  function resetForIdentityChange() {
+    loadPromise = null
+    user.value = null
     error.value = null
   }
 
@@ -229,16 +221,21 @@ export const useSessionStore = defineStore('session', () => {
       return loadPromise
     }
     applyLocalIdentity()
+    const localIdentity = userFromDevIdentity()
+    if (!localIdentity) {
+      return
+    }
     loading.value = true
     loadPromise = apiRequest<CurrentUser>('/api/v1/me')
       .then((me) => {
-        const local = userFromDevIdentity()
+        const local = localIdentity
         user.value = {
           ...local,
           displayName: me.ccgid === local.ccgid && me.displayName ? me.displayName : local.displayName,
           email: me.ccgid === local.ccgid && me.email ? me.email : local.email,
           center: me.ccgid === local.ccgid && me.center ? me.center : local.center,
           jobRole: me.ccgid === local.ccgid && me.jobRole ? me.jobRole : local.jobRole,
+          positionIds: me.ccgid === local.ccgid ? (me.positionIds ?? []) : local.positionIds,
           roles: me.ccgid === local.ccgid && me.roles?.length ? me.roles : local.roles,
           scopes: me.scopes?.length ? me.scopes : local.scopes,
           actor: me.ccgid === local.ccgid && me.actor ? me.actor : local.actor,
@@ -320,6 +317,7 @@ export const useSessionStore = defineStore('session', () => {
     ccgid,
     email,
     jobRole,
+    positionIds,
     roles,
     permissions,
     rolesLabel,
@@ -334,11 +332,11 @@ export const useSessionStore = defineStore('session', () => {
     actorDisplayName,
     delegationId,
     canManageDelegation,
-    resolvesOwnSeat,
     canViewDelegation,
     canManageTeamDelegation,
     canManageMailPreferences,
     applyLocalIdentity,
+    resetForIdentityChange,
     acknowledgeSignedOut,
     load,
     reload,

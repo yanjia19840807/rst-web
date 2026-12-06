@@ -94,7 +94,7 @@ const customerCountryOptions = computed(() =>
 )
 const loading = computed(() => benchmarkingQuery.isPending.value && !benchmarkingQuery.data.value)
 const pl3Selected = computed(() => Boolean(applied.pl3))
-const pathReady = computed(() => Boolean(draft.pl3))
+const pathError = ref('')
 
 const domainOptions = computed(() => unique(processPaths.value.map((path) => path.domain)))
 const pl1Options = computed(() =>
@@ -137,13 +137,33 @@ function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right))
 }
 
+function missingPathMessage() {
+  if (!draft.domain) return 'Select a Domain.'
+  if (!draft.pl1) return 'Select PL1.'
+  if (!draft.pl2) return 'Select PL2.'
+  if (!draft.pl3) return 'Select PL3.'
+  return ''
+}
+
 function applySearch() {
-  if (!draft.pl3) return
+  const message = missingPathMessage()
+  pathError.value = message
+  if (message) return
   Object.assign(applied, { ...draft })
   page.value = 1
 }
 
+function requestExport() {
+  if (!applied.pl3) {
+    pathError.value = missingPathMessage() || 'Search before exporting.'
+    return
+  }
+  pathError.value = ''
+  exportOpen.value = true
+}
+
 function clearFilters() {
+  pathError.value = ''
   Object.assign(draft, emptyFilters())
   Object.assign(applied, emptyFilters())
   page.value = 1
@@ -220,10 +240,10 @@ watch(
     <QueryPanel
       show-export
       :exporting="exporting"
-      :search-disabled="!pathReady"
+      :error="pathError"
       @search="applySearch"
       @clear="clearFilters"
-      @export="exportOpen = true"
+      @export="requestExport"
     >
       <FilterField label="Domain">
         <NativeSelect

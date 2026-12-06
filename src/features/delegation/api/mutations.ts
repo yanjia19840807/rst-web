@@ -4,32 +4,24 @@ import { delegationApi } from '../api'
 import type { AssignDelegationRequest, CreateDelegationRequest } from '../types'
 import { delegationQueryKeys } from './queries'
 
-export function useCreateDelegation() {
+function useDelegationMutation<TBody, TResult>(mutationFn: (body: TBody) => Promise<TResult>) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: CreateDelegationRequest) => delegationApi.create(body),
+    mutationFn,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: delegationQueryKeys.all })
     },
   })
+}
+
+export function useCreateDelegation() {
+  return useDelegationMutation((body: CreateDelegationRequest) => delegationApi.create(body))
 }
 
 export function useAssignDelegation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (body: AssignDelegationRequest) => delegationApi.assign(body),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: delegationQueryKeys.all })
-    },
-  })
+  return useDelegationMutation((body: AssignDelegationRequest) => delegationApi.assign(body))
 }
 
 export function useRevokeDelegation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => delegationApi.revoke(id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: delegationQueryKeys.all })
-    },
-  })
+  return useDelegationMutation((id: string) => delegationApi.revoke(id))
 }

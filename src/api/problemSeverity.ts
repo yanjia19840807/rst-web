@@ -16,6 +16,7 @@ const MISSING_INPUT_CODES = new Set([
   'sizing-workdays-zero',
   'forecast-sizing-actual-required',
   'forecast-history-empty',
+  'forecast-input-error',
   'forecast-daily-train-end-actual-required',
   'forecast-daily-future-empty',
   'forecast-points-empty',

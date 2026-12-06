@@ -12,15 +12,14 @@ nvm use
 npm install
 ```
 
-Copy `.env.example` to `.env.local`. Test login is query-only
-(`?ccgid=&role=`); `/api` always goes to `rst-api`.
-Default person is Admin.
+Copy `.env.example` to `.env.local`. The browser uses SSO.
+`?ccgid=` and `?role=` together sign in as that person when the API URL switch is on.
+`/api` goes to `rst-api`.
 
 ## Commands
 
 ```sh
-npm run dev             # local real SSO; pair with rst-api/scripts/run-local-sso.sh
-npm run dev:local       # Dev Identity; pair with rst-api/scripts/run-local.sh
+npm run dev             # SSO; pair with the rst-api IDE launch
 npm run build           # type-check and production build (SSO on)
 npm run build:dev       # Vite mode dev
 npm run build:uat       # Vite mode uat
@@ -92,10 +91,11 @@ The first implemented vertical slice follows the Agent workflow from `rst-protot
 - Until login integration is available, route metadata drives the role badge while both Agent and
   Supervisor navigation remain visible for development.
 
-`npm run dev` sends the browser to `/api/sso/auth`, paired with `rst-api/scripts/run-local-sso.sh`.
-`npm run dev:local` uses Dev Identity: `?ccgid=&role=` (optional `&center=GBS%20CHINA%20INDIA`)
-and `X-Dev-*` headers, paired with `rst-api/scripts/run-local.sh`. Default person is `ADMIN001` / `ADMIN`.
-Deployed uat / pre / prod leave `VITE_SSO_ENABLED` unset and also send the browser to `/api/sso/auth`.
+`npm run dev` sends the browser to `/api/sso/auth` when the address has no test
+identity. `?ccgid=&role=` (optional `&center=`) is kept for that browser tab and
+sent as `X-Dev-*` headers, and UAT accepts that without SSO. Both values are
+required. pre and prod ignore them.
+There is no default Admin.
 
 ### Temporary REST contract
 

@@ -33,7 +33,6 @@ const props = withDefaults(
     reasonPlaceholder?: string
     pending?: boolean
     elevated?: boolean
-    confirmDisabled?: boolean
   }>(),
   {
     confirmLabel: 'Confirm',
@@ -41,10 +40,9 @@ const props = withDefaults(
     confirmVariant: 'destructive',
     requireReason: false,
     reasonLabel: 'Reason',
-    reasonPlaceholder: 'Optional note',
+    reasonPlaceholder: 'Enter a reason',
     pending: false,
     elevated: false,
-    confirmDisabled: false,
   },
 )
 
@@ -55,6 +53,7 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 const reason = ref('')
+const reasonError = ref('')
 const submitted = ref(false)
 
 const headerDescription = computed(() => props.description || props.warning || props.title)
@@ -74,17 +73,29 @@ watch(open, (value, previous) => {
     return
   }
   if (value) {
-    if (!previous) submitted.value = false
+    if (!previous) {
+      submitted.value = false
+      reasonError.value = ''
+    }
     return
   }
   reason.value = ''
+  reasonError.value = ''
   if (previous && !submitted.value) emit('cancel')
 })
 
+watch(reason, (value) => {
+  if (value.trim()) reasonError.value = ''
+})
+
 function onConfirm() {
-  if (props.pending || props.confirmDisabled) return
+  if (props.pending) return
   const trimmed = reason.value.trim()
-  if (props.requireReason && !trimmed) return
+  if (props.requireReason && !trimmed) {
+    reasonError.value = 'Enter a reason.'
+    return
+  }
+  reasonError.value = ''
   submitted.value = true
   emit('confirm', trimmed)
 }
@@ -111,14 +122,16 @@ function onConfirm() {
         <p v-if="extraWarning" class="text-sm font-medium text-destructive">{{ extraWarning }}</p>
         <DetailTable v-if="rows?.length" :rows="rows" />
         <div v-if="requireReason" class="grid gap-1.5 text-left">
-          <Label for="confirm-reason">{{ reasonLabel }}</Label>
+          <Label for="confirm-reason">{{ reasonLabel }} *</Label>
           <Textarea
             id="confirm-reason"
             v-model="reason"
             :placeholder="reasonPlaceholder"
             rows="3"
             :disabled="pending"
+            :aria-invalid="Boolean(reasonError)"
           />
+          <p v-if="reasonError" class="text-xs text-destructive">{{ reasonError }}</p>
         </div>
         <slot />
       </div>
@@ -129,7 +142,7 @@ function onConfirm() {
         <Button
           type="button"
           :variant="confirmVariant"
-          :disabled="pending || confirmDisabled || (requireReason && !reason.trim())"
+          :disabled="pending"
           :aria-busy="pending || undefined"
           @click="onConfirm"
         >

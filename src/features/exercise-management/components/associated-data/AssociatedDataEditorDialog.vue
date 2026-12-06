@@ -210,21 +210,17 @@ async function save() {
   if (props.editor === 'team') {
     teamBody = (await teamEditor.value?.toRequest()) ?? null
     if (!teamBody) {
-      toast.warning(
-        teamEditor.value
-          ? 'Check the highlighted fields.'
-          : 'Team Setup form is not ready. Close and open Edit again.',
-      )
+      if (!teamEditor.value) {
+        toast.warning('Team Setup form is not ready. Close and open Edit again.')
+      }
       return
     }
   } else if (isManualTms.value) {
     manualBody = (await manualEditor.value?.toRequest()) ?? null
     if (!manualBody) {
-      toast.warning(
-        manualEditor.value
-          ? 'Check the highlighted fields.'
-          : 'Manual median form is not ready. Close and open Edit again.',
-      )
+      if (!manualEditor.value) {
+        toast.warning('Manual median form is not ready. Close and open Edit again.')
+      }
       return
     }
   } else {

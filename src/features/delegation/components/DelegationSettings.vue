@@ -40,7 +40,7 @@ import DelegateSelect from './DelegateSelect.vue'
 import TeamAssignments from './TeamAssignments.vue'
 
 const session = useSessionStore()
-const showOwnGrant = computed(() => session.canManageDelegation && session.resolvesOwnSeat)
+const showOwnGrant = computed(() => session.canManageDelegation)
 const contextTimeZone = useContextTimeZone()
 const router = useRouter()
 const grantedQuery = useGrantedDelegationsQuery(() => session.canViewDelegation)
@@ -64,6 +64,7 @@ const [validFrom] = defineField('validFrom')
 const [validUntil] = defineField('validUntil')
 const revokeOpen = ref(false)
 const revokeTarget = ref<Delegation | null>(null)
+const seatError = ref('')
 
 const grantedLoading = computed(
   () => grantedQuery.isPending.value && !grantedQuery.data.value,
@@ -73,6 +74,9 @@ const receivedLoading = computed(
 )
 const historyLoading = computed(() => grantedLoading.value || receivedLoading.value)
 
+const seatsLoading = computed(
+  () => seatsQuery.isPending.value && seatsQuery.data.value == null,
+)
 const seatOptions = computed(() =>
   (seatsQuery.data.value ?? []).map((position) => ({
     id: position.positionId,
@@ -104,7 +108,17 @@ const history = computed(() =>
   ),
 )
 
+function seatBlockMessage() {
+  if (seatsQuery.isError.value) return 'Could not load positions.'
+  if (seatsLoading.value) return 'Positions are still loading.'
+  if (!seatOptions.value.length) return 'You have no position to delegate.'
+  return ''
+}
+
 const grant = handleSubmit(async (formValues) => {
+  const blocked = seatBlockMessage()
+  seatError.value = blocked
+  if (blocked) return
   if (!canGrant.value) {
     toast.error('You cannot delegate a position while you are a delegate for someone else.')
     return
@@ -197,8 +211,9 @@ function selectTab(tab: TabKey) {
         <CardHeader>
           <CardTitle>Grant access</CardTitle>
           <CardDescription>
-            Delegate access for one or more positions assigned to you. Delegating a position
-            grants access to all roles associated with that position. Delegated access cannot be
+            Delegate access for one or more positions assigned to you. Choose someone who
+            currently holds a non-Agent position in your Center. Delegating a position grants
+            access to all roles associated with that position. Delegated access cannot be
             delegated again to another user.
           </CardDescription>
         </CardHeader>
@@ -250,10 +265,11 @@ function selectTab(tab: TabKey) {
               </p>
               <p class="text-xs text-muted-foreground">Leave blank for ongoing access.</p>
             </div>
-            <div>
-              <Button type="submit" :loading="createDelegation.isPending.value" :disabled="!seatOptions.length">
+            <div class="grid gap-1.5">
+              <Button type="submit" :loading="createDelegation.isPending.value" @click="seatError = seatBlockMessage()">
                 Grant access
               </Button>
+              <p v-if="seatError" class="text-xs text-destructive">{{ seatError }}</p>
             </div>
           </form>
         </CardContent>

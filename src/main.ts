@@ -11,9 +11,7 @@ import router from './router'
 import './assets/main.css'
 
 async function bootstrap() {
-  if (!isSsoEnabled()) {
-    captureDevIdentityFromLocation()
-  }
+  captureDevIdentityFromLocation()
 
   const app = createApp(App)
   const pinia = createPinia()
@@ -23,6 +21,9 @@ async function bootstrap() {
   }
   app.use(router)
   app.use(VueQueryPlugin, { queryClient })
+  // First paint is the confirmed route. Mounting earlier uses START_LOCATION,
+  // which has no layout and draws the main shell before sign-in.
+  await router.isReady()
   app.mount('#app')
 }
 

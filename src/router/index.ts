@@ -19,6 +19,12 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  if (captureDevIdentityFromQuery(to.query)) {
+    useSessionStore().resetForIdentityChange()
+    queryClient.clear()
+    const query = stripDevIdentityQuery({ ...to.query }) ?? {}
+    return { path: to.path, query, hash: to.hash, replace: true }
+  }
   if (isSsoEnabled()) {
     const session = useSessionStore()
     const returningSignedOut = consumeSignedOutLanding()
@@ -38,16 +44,9 @@ router.beforeEach(async (to) => {
     if (!allowsRoute(to, session.roles) && to.path !== session.homePath) return session.homePath
     return
   }
-  if (captureDevIdentityFromQuery(to.query)) {
-    const session = useSessionStore()
-    session.applyLocalIdentity()
-    queryClient.clear()
-    const query = stripDevIdentityQuery({ ...to.query }) ?? {}
-    return { path: to.path, query, hash: to.hash, replace: true }
-  }
   await useCenterCatalogStore().load()
   const session = useSessionStore()
-  if (resolveDevIdentity().role && !session.user) {
+  if (resolveDevIdentity()?.role && !session.user) {
     session.applyLocalIdentity()
   }
   await session.load()

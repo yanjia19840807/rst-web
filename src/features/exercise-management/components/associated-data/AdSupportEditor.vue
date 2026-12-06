@@ -27,6 +27,7 @@ import { categoriesForSelect } from '@/features/support-category/options'
 import { exerciseApi } from '../../api'
 import { useExerciseAssociatedDataMutations } from '../../api/mutations'
 import { useBeforeAssociatedDataWrite } from '../../composables/useAssociatedDataSaveGuard'
+import { formErrorText } from '../../formErrorText'
 import { triggerDownload } from '../../downloadBlob'
 import {
   emptySupportItemForm,
@@ -146,16 +147,11 @@ function onCategoryChange() {
   categoryName.value = match?.name ?? ''
 }
 
-function firstFormError(bag: Record<string, unknown>): string | undefined {
-  for (const value of Object.values(bag)) {
-    if (typeof value === 'string' && value.trim()) return value
-  }
-}
-
 async function buildRequest() {
   const result = await validate()
   if (!result.valid) {
-    toast.warning(firstFormError(errors.value) ?? 'Check the highlighted fields.')
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
     return null
   }
   return toSupportItemRequest(values)

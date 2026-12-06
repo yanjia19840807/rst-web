@@ -30,11 +30,11 @@ const SSO_ERROR_MESSAGES: Record<string, string> = {
   'sso-env-unconfigured': 'SSO environment is not configured.',
   'sso-env-mismatch': 'SSO role does not match this environment.',
   'sso-timesheet-missing': 'CCGID is not in the active organization data.',
-  'sso-timesheet-role':
-    'Organization role is not AGENT, SUPERVISOR, SR_MANAGER, or DOMAIN_HEAD, and Center Roles has no CDH/LTH assignment.',
   'sso-center-invalid': 'Center is missing or is not a known GBS Center.',
   'sso-token-exchange': 'Could not complete sign-in with Azure AD.',
   'sso-id-token-missing': 'Azure AD did not return an ID token.',
+  'sso-id-token-invalid': 'The sign-in token could not be verified.',
+  'sso-callback-failed': 'Sign-in failed. Try again.',
   'sso-audience-invalid': 'The sign-in token is not for this application.',
   'sso-nonce-invalid': 'The sign-in token nonce does not match.',
   'sso-state-invalid': 'Sign-in session expired. Try again.',

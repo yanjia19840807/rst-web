@@ -27,7 +27,6 @@ describe('session test login', () => {
     expect(session.canManageDelegation).toBe(true)
     expect(session.canViewDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(true)
-    expect(session.resolvesOwnSeat).toBe(true)
   })
 
   it('lets an SSO Local Transformation Head grant the seat they hold', () => {
@@ -40,7 +39,27 @@ describe('session test login', () => {
     expect(session.roles).toEqual(['LOCAL_TRANSFORMATION_HEAD'])
     expect(session.canManageDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(true)
-    expect(session.resolvesOwnSeat).toBe(true)
+  })
+
+  it('hides delegation when the only role is Governance or Admin', () => {
+    setActivePinia(createPinia())
+    writeDevIdentity({ ccgid: 'HO001', role: 'GOVERNANCE' })
+
+    const governance = useSessionStore()
+    governance.applyLocalIdentity()
+
+    expect(governance.roles).toEqual(['GOVERNANCE'])
+    expect(governance.canManageDelegation).toBe(false)
+    expect(governance.canViewDelegation).toBe(false)
+    expect(governance.canManageTeamDelegation).toBe(false)
+
+    writeDevIdentity({ ccgid: 'ADMIN001', role: 'ADMIN' })
+    governance.applyLocalIdentity()
+
+    expect(governance.roles).toEqual(['ADMIN'])
+    expect(governance.canManageDelegation).toBe(false)
+    expect(governance.canViewDelegation).toBe(false)
+    expect(governance.canManageTeamDelegation).toBe(false)
   })
 
   it('hides delegation management when the caller is only an Agent', () => {
@@ -54,20 +73,17 @@ describe('session test login', () => {
     expect(session.canManageDelegation).toBe(false)
     expect(session.canViewDelegation).toBe(true)
     expect(session.canManageTeamDelegation).toBe(false)
-    expect(session.resolvesOwnSeat).toBe(true)
   })
 
-  it('defaults to Admin when no person is specified', () => {
+  it('stays unsigned when the URL did not name both ccgid and role', () => {
     setActivePinia(createPinia())
     const session = useSessionStore()
     session.applyLocalIdentity()
 
-    expect(session.ccgid).toBe('ADMIN001')
-    expect(session.roles).toEqual(['ADMIN'])
-    expect(session.jobRole).toBe('')
-    expect(session.hasPermission('timesheet:sync')).toBe(true)
-    expect(session.hasPermission('exercise:manage')).toBe(false)
-    expect(session.canViewDelegation).toBe(false)
+    expect(session.user).toBeNull()
+    expect(session.ccgid).toBe('')
+    expect(session.roles).toEqual([])
+    expect(session.hasPermission('timesheet:sync')).toBe(false)
   })
 
   it('builds a single-line position delegation banner with the occupant', () => {

@@ -43,7 +43,6 @@ const {
   subtasks,
   sharedKpiSelections,
   selectedKpiRows,
-  hasMissingKpis,
   alignment,
   noTimesheetHierarchy,
   loading,
@@ -88,7 +87,7 @@ const {
       >
         {{ toolkitEnabled ? 'Disable' : 'Enable' }}
       </Button>
-      <Button :loading="busy" :disabled="loading || hasMissingKpis" @click="save">
+      <Button :loading="busy" :disabled="loading" @click="save">
         {{ busy ? 'Saving…' : 'Save Toolkit' }}
       </Button>
     </PageActions>

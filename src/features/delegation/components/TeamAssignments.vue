@@ -56,6 +56,7 @@ const [validFrom] = defineField('validFrom')
 const [validUntil] = defineField('validUntil')
 const revokeOpen = ref(false)
 const revokeTarget = ref<Delegation | null>(null)
+const positionAvailabilityError = ref('')
 
 const loading = computed(() => assignmentsQuery.isPending.value && !assignmentsQuery.data.value)
 const positionOptions = computed(() =>
@@ -110,6 +111,15 @@ const submitAssign = handleSubmit(async (formValues) => {
   }
 })
 
+function onAssignSubmit() {
+  if (!positionOptions.value.length) {
+    positionAvailabilityError.value = 'You have no position to delegate.'
+    return
+  }
+  positionAvailabilityError.value = ''
+  void submitAssign()
+}
+
 function requestRevoke(row: Delegation) {
   revokeTarget.value = row
   revokeOpen.value = true
@@ -141,17 +151,19 @@ async function onRevoke() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form class="grid gap-4" @submit.prevent="submitAssign">
+        <form class="grid gap-4" @submit.prevent="onAssignSubmit">
           <div class="grid gap-1.5">
             <Label>Position</Label>
             <PositionPicker
               v-model="positionId"
               :items="positionOptions"
-              :disabled="!positionOptions.length"
-              :invalid="Boolean(errors.positionId)"
+              :invalid="Boolean(errors.positionId || positionAvailabilityError)"
               empty-text="No positions you can delegate"
             />
-            <p v-if="errors.positionId" class="text-xs text-destructive">{{ errors.positionId }}</p>
+            <p v-if="positionAvailabilityError" class="text-xs text-destructive">
+              {{ positionAvailabilityError }}
+            </p>
+            <p v-else-if="errors.positionId" class="text-xs text-destructive">{{ errors.positionId }}</p>
             <p
               v-else-if="bundledPositions.length > 1 && bundledPositionsLabel"
               class="text-xs text-muted-foreground"
@@ -195,7 +207,7 @@ async function onRevoke() {
             <p class="text-xs text-muted-foreground">Leave blank for ongoing access.</p>
           </div>
           <div>
-            <Button type="submit" :loading="assignDelegation.isPending.value" :disabled="!positionOptions.length">
+            <Button type="submit" :loading="assignDelegation.isPending.value">
               Assign
             </Button>
           </div>

@@ -21,15 +21,21 @@ import type {
 } from '../types'
 import type { AdTab, MedianSourceMode } from '../components/associated-data/adTypes'
 
-function syncRefFromQuery<T>(source: Ref<T | undefined>, target: Ref<T>, fallback: T) {
-  watch(
-    source,
-    (value) => {
-      if (value !== undefined) target.value = value
-      else target.value = fallback
-    },
-    { immediate: true },
-  )
+function syncRefFromQuery<T>(
+  source: Ref<T | undefined>,
+  target: Ref<T>,
+  fallback: T,
+  hold: Ref<boolean>,
+) {
+  const apply = () => {
+    if (hold.value) return
+    const value = source.value
+    target.value = value !== undefined ? value : fallback
+  }
+  watch(source, apply, { immediate: true })
+  watch(hold, (isHeld) => {
+    if (!isHeld) apply()
+  })
 }
 
 export function useAssociatedDataPanel(exerciseId: MaybeRefOrGetter<string>) {
@@ -56,13 +62,22 @@ export function useAssociatedDataPanel(exerciseId: MaybeRefOrGetter<string>) {
   const editor = ref<AdTab | null>(null)
   const medianSource = ref<MedianSourceMode>('system')
 
-  syncRefFromQuery(teamSetupQuery.data, teamSetup, null)
-  syncRefFromQuery(supportQuery.data, support, [])
-  syncRefFromQuery(calendarQuery.data, calendar, null)
-  syncRefFromQuery(monthlyQuery.data, monthly, [])
-  syncRefFromQuery(dailyQuery.data, daily, [])
-  syncRefFromQuery(slotQuery.data, slot, [])
-  syncRefFromQuery(cycleTimeQuery.data, cycleTime, null)
+  function editing(tab: AdTab) {
+    return computed(() => editorOpen.value && editor.value === tab)
+  }
+
+  syncRefFromQuery(teamSetupQuery.data, teamSetup, null, editing('team'))
+  syncRefFromQuery(supportQuery.data, support, [], editing('support'))
+  syncRefFromQuery(calendarQuery.data, calendar, null, editing('calendar'))
+  syncRefFromQuery(monthlyQuery.data, monthly, [], editing('volume'))
+  syncRefFromQuery(dailyQuery.data, daily, [], editing('volume'))
+  syncRefFromQuery(slotQuery.data, slot, [], editing('volume'))
+  syncRefFromQuery(
+    cycleTimeQuery.data,
+    cycleTime,
+    null,
+    computed(() => editorOpen.value && editor.value === 'tms' && medianSource.value === 'manual'),
+  )
 
   const loading = computed(
     () =>

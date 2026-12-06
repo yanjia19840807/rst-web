@@ -20,7 +20,7 @@ defineProps<{
 const findingLabel: Record<ValidationRuleCode, string> = {
   DAILY_VS_MONTHLY: 'Daily total vs monthly total',
   TMS_RATIO: 'TMS ratio vs Daily volume',
-  DAILY_SIZING_OMITTED: 'Daily sizing skipped',
+  DAILY_SIZING_OMITTED: 'Daily forecast not saved',
 }
 
 const reasonLabel: Record<string, string> = {
@@ -36,6 +36,8 @@ const reasonLabel: Record<string, string> = {
   'daily-volume-zero': 'Daily volume in the TMS period sums to 0',
   'no-daily-volume':
     'No Daily Volume was entered. Daily sizing was not run. Monthly sizing was saved.',
+  'daily-forecast-omitted':
+    'Daily forecast was not saved. Monthly sizing was saved.',
 }
 
 function findingDetail(finding: ValidationFinding): string {

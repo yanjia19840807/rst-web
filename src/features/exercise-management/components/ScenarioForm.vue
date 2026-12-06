@@ -18,6 +18,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { capacityEmphasize, measuredRightSizingHc } from '@/lib/hcFormat'
 
 import { useScenarioMutations } from '../api/mutations'
+import { formErrorText } from '../formErrorText'
 import { scenarioFormKey, useExerciseWorkspace } from '../composables/useExerciseWorkspace'
 import {
   useCalendarQuery,
@@ -170,19 +171,6 @@ const shiftSetupLabel = computed(() => {
 function fieldError(path: string) {
   const bag = errors.value as Record<string, string | undefined>
   return bag[path] ?? bag[path.replace(/\.(\d+)\./g, '[$1].')]
-}
-
-function firstFormError(bag: Record<string, unknown>): string | undefined {
-  for (const value of Object.values(bag)) {
-    if (typeof value === 'string' && value.trim()) return value
-    if (Array.isArray(value)) {
-      const nested = firstFormError(Object.assign({}, value))
-      if (nested) return nested
-    } else if (value && typeof value === 'object') {
-      const nested = firstFormError(value as Record<string, unknown>)
-      if (nested) return nested
-    }
-  }
 }
 
 const shiftFieldErrors = computed(() =>
@@ -659,7 +647,7 @@ const hasDailyVolume = computed(() =>
 const sizingConfirmDescription = computed(() =>
   hasDailyVolume.value
     ? 'This replaces saved Monthly and Daily sizing for this scenario.'
-    : 'No Daily Volume was entered. This run saves Monthly sizing only and skips Daily sizing. Saved Daily sizing is cleared. Submit records this in Validation Result and requires remarks.',
+    : 'No Daily Volume was entered, so this run cannot calculate a Daily forecast. It saves Monthly sizing only and clears a saved Daily forecast. Submit warns that Daily forecast was not saved and requires remarks.',
 )
 
 function currentSizingResults(slot: SlotSimulationView | null) {
@@ -684,7 +672,8 @@ async function runSizing() {
     return
   }
   if (!result.valid) {
-    toast.warning(firstFormError(errors.value) ?? 'Check the highlighted fields.')
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
     return
   }
   if (monthlyVolumesQuery.isPending.value || dailyVolumesQuery.isPending.value) {
@@ -749,7 +738,13 @@ async function runSlot() {
   const slot = scenarioSlotSchema.safeParse(values)
   if (!slot.success) {
     applyZodIssues(slot.error.issues)
-    toast.warning(formatSlotIssues(slot.error.issues) || 'Check the highlighted fields.')
+    const message =
+      formatSlotIssues(slot.error.issues) ||
+      slot.error.issues
+        .map((issue) => issue.message)
+        .filter(Boolean)
+        .join(' ')
+    if (message) toast.warning(message)
     return
   }
   clearShiftFieldErrors()

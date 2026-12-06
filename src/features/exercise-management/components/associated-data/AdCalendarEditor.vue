@@ -26,6 +26,7 @@ import {
 import { exerciseApi } from '../../api'
 import { useExerciseAssociatedDataMutations } from '../../api/mutations'
 import { useBeforeAssociatedDataWrite } from '../../composables/useAssociatedDataSaveGuard'
+import { formErrorText } from '../../formErrorText'
 import { triggerDownload } from '../../downloadBlob'
 import {
   calendarDateTakenIssue,
@@ -110,12 +111,6 @@ function fillDraft(row: Holiday) {
   })
 }
 
-function firstFormError(bag: Record<string, unknown>): string | undefined {
-  for (const value of Object.values(bag)) {
-    if (typeof value === 'string' && value.trim()) return value
-  }
-}
-
 function asRequest(row: Holiday): HolidayRequest {
   return {
     holidayDate: row.holidayDate,
@@ -141,7 +136,8 @@ function goToDate(date: string) {
 async function buildRequest(otherDates: string[]) {
   const result = await validate()
   if (!result.valid) {
-    toast.warning(firstFormError(errors.value) ?? 'Check the highlighted fields.')
+    const message = formErrorText(result.errors)
+    if (message) toast.warning(message)
     return null
   }
   const taken = calendarDateTakenIssue(values.holidayDate, otherDates)
