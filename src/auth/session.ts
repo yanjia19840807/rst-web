@@ -109,12 +109,7 @@ export const useSessionStore = defineStore('session', () => {
   )
   const coveringPosition = computed(() => Boolean(user.value?.delegatedPositionId))
   const coveredPositionLabel = computed(() => {
-    const positionId = user.value?.delegatedPositionId
-    if (!positionId) return ''
-    const roles = (user.value?.delegatedPositionRoles ?? [])
-      .map((role) => ROLE_LABELS[role.toUpperCase() as AppRole] ?? role)
-      .filter(Boolean)
-    return roles.length ? `${positionId} · ${roles.join(', ')}` : positionId
+    return user.value?.delegatedPositionId?.trim() || ''
   })
   const coveredOccupantName = computed(() => user.value?.delegatedOccupantName?.trim() || '')
   const delegationBanner = computed(() => {

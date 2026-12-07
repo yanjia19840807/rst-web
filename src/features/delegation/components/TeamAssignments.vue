@@ -66,14 +66,7 @@ const positionOptions = computed(() =>
     occupantName: position.occupantName,
   })),
 )
-const coverageRows = computed(() =>
-  positions.value.flatMap((position) =>
-    position.delegations.map((row) => ({
-      ...row,
-      roles: position.roles,
-    })),
-  ),
-)
+const coverageRows = computed(() => positions.value.flatMap((position) => position.delegations))
 const bundledPositions = computed(() => {
   const selected = positions.value.find((position) => position.positionId === positionId.value)
   if (!selected?.occupantCcgid) return selected ? [selected] : []
@@ -83,17 +76,8 @@ const bundledPositions = computed(() => {
   )
 })
 const bundledPositionsLabel = computed(() =>
-  bundledPositions.value
-    .map((position) => {
-      const roles = position.roles.filter(Boolean).join(', ')
-      return roles ? `${position.positionId} · ${roles}` : position.positionId
-    })
-    .join('; '),
+  bundledPositions.value.map((position) => position.positionId).join('; '),
 )
-
-function roleLabel(roles: string[]) {
-  return roles.filter(Boolean).join(', ') || '—'
-}
 
 function operator(row: Delegation) {
   return row.assignedByName || row.assignedByCcgid || '—'
@@ -240,7 +224,6 @@ async function onRevoke() {
               <TableRow v-for="row in coverageRows" :key="row.id">
                 <TableCell>
                   <div class="font-medium">{{ row.subjectPositionId }}</div>
-                  <div class="text-xs text-muted-foreground">{{ roleLabel(row.roles) }}</div>
                 </TableCell>
                 <TableCell>
                   <div class="font-medium">{{ row.delegateName || row.delegateCcgid }}</div>

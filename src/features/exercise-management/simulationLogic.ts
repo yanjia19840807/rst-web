@@ -245,12 +245,17 @@ const SLOT_RESULTS: LogicSection = {
   nav: 'TAT',
   title: 'TAT on period and Actual vs theoretical',
   group: 'results',
-  note: 'These figures are shown in Results after the Slot simulation runs. Shift Setup is the number of configured shifts. Sizing rows, Right size, Commercial ratio, Daily adjustment, Capacity ratio and the holiday calendar are not used in the Slot calculation.',
+  note: 'These figures are shown in Results after the Slot simulation runs. Shift Setup is the number of configured shifts. Sizing rows, Right size, Commercial ratio, Daily adjustment and the holiday calendar are not used in the Slot calculation.',
   sources: [
     { symbol: 'Raw', source: 'Per-slot Volume', rule: 'Actual volume of the slot.' },
     { symbol: 'Slot Minutes', source: 'Per-slot Volume', rule: 'Length of the slot. Usually 30.' },
     { symbol: 'Automation', source: 'Team Setup', rule: 'Automation ratio.' },
     { symbol: 'Availability', source: 'Team Setup', rule: 'Availability ratio.' },
+    {
+      symbol: 'Capacity',
+      source: 'Team Setup',
+      rule: 'Capacity ratio: max capacity days / working days in the sizing year. Paid leave and other leave reduce it. Holidays are not subtracted.',
+    },
     { symbol: 'Cycle Time', source: 'Cycle Time', rule: 'Active baseline median, in seconds.' },
     {
       symbol: 'Start, Duration',
@@ -275,7 +280,7 @@ const SLOT_RESULTS: LogicSection = {
       'Shift day is determined from the slot start time and the shift Start time. For an overnight shift, slots after midnight remain assigned to the day on which the shift started.',
       "Contribution = Capacity FTE when the shift covers the slot and Shift day is not included in that shift's Team Weekend; otherwise, Contribution = 0.",
       "Shift FTE = sum of each shift's contribution",
-      'Capacity = Shift FTE × Cases per FTE',
+      'Capacity = Shift FTE × Capacity Ratio × Cases per FTE',
       'SLA Slots = max(1, ceil(SLA Turntime / Slot Minutes))',
     ),
     block(
@@ -302,7 +307,7 @@ const SLOT_COVERAGE_CHART: LogicSection = {
   formulas: [
     block(
       undefined,
-      'Theoretical FTE = 0 when Cases per FTE is 0, otherwise Manual Volume / Cases per FTE',
+      'Theoretical FTE = 0 when Cases per FTE × Capacity Ratio is 0, otherwise Manual Volume / (Cases per FTE × Capacity Ratio)',
     ),
   ],
   remarks: [

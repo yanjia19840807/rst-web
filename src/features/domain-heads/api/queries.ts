@@ -7,6 +7,7 @@ export const domainHeadQueryKeys = {
   all: ['center-roles'] as const,
   centers: () => [...domainHeadQueryKeys.all, 'centers'] as const,
   page: (center?: string) => [...domainHeadQueryKeys.all, 'page', center ?? ''] as const,
+  positions: (center?: string) => [...domainHeadQueryKeys.all, 'positions', center ?? ''] as const,
 }
 
 export function useDomainHeadCentersQuery(enabled: () => boolean) {
@@ -14,6 +15,17 @@ export function useDomainHeadCentersQuery(enabled: () => boolean) {
     queryKey: domainHeadQueryKeys.centers(),
     queryFn: () => domainHeadApi.centers(),
     enabled: computed(() => enabled()),
+  })
+}
+
+export function useCenterPositionsQuery(
+  center: MaybeRefOrGetter<string | undefined>,
+  enabled: () => boolean = () => true,
+) {
+  return useQuery({
+    queryKey: computed(() => domainHeadQueryKeys.positions(toValue(center))),
+    queryFn: () => domainHeadApi.positions(toValue(center)),
+    enabled: computed(() => enabled() && Boolean(toValue(center)?.trim())),
   })
 }
 

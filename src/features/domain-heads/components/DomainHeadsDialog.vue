@@ -29,7 +29,7 @@ import { useSessionStore } from '@/auth/session'
 import { useSaveDomainHeads } from '../api/mutations'
 import { useDomainHeadCentersQuery, useDomainHeadsQuery } from '../api/queries'
 import type { DomainHeadStatus } from '../types'
-import ApproverSelect from './ApproverSelect.vue'
+import PositionSelect from './PositionSelect.vue'
 
 const open = defineModel<boolean>('open', { default: false })
 const props = withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false })
@@ -53,7 +53,6 @@ const centerError = ref('')
 const saveError = ref('')
 const pendingCenter = ref<string | null>(null)
 const drafts = ref<Record<string, string[]>>({})
-const lthDraft = ref<string | null>(null)
 const domainFilter = ref('')
 const confirmSaveOpen = ref(false)
 const confirmSwitchOpen = ref(false)
@@ -119,19 +118,20 @@ const dirtyMappings = computed(() => {
     }))
 })
 
-const lthDirty = computed(() => {
-  const current = page.value?.lth?.positionId ?? null
-  return lthDraft.value !== current
-})
+const dirty = computed(() => dirtyMappings.value.length > 0)
 
-const dirty = computed(() => dirtyMappings.value.length > 0 || lthDirty.value)
+const lthLabel = computed(() => {
+  const name = page.value?.lth?.name?.trim()
+  if (name) return name
+  const positionId = page.value?.lth?.positionId?.trim()
+  return positionId || '—'
+})
 
 watch(
   () => page.value,
   (value) => {
     if (!value) {
       drafts.value = {}
-      lthDraft.value = null
       return
     }
     const next: Record<string, string[]> = {}
@@ -139,7 +139,6 @@ watch(
       next[row.domain] = assigneeIds(row)
     }
     drafts.value = next
-    lthDraft.value = value.lth?.positionId ?? null
   },
   { immediate: true },
 )
@@ -254,7 +253,6 @@ async function confirmSave() {
   try {
     const result = await saveMutation.mutateAsync({
       center: usesAdminPicker.value ? center.value : undefined,
-      lthPositionId: lthDirty.value ? (lthDraft.value ?? '') : undefined,
       mappings: dirtyMappings.value,
     })
     confirmSaveOpen.value = false
@@ -284,9 +282,9 @@ async function confirmSave() {
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-5 py-4">
         <DialogTitle>Center Roles</DialogTitle>
         <DialogDescription>
-          Assign one LTH per Center and one or more Domain Heads per Domain. Saving remounts
-          in-flight LTH reviews. Domain Head changes apply the next time a reviewer chooses
-          the handler. A review already on a Domain Head is not affected.
+          Domain Heads are positions in this Center. One Domain can include more than one
+          position. LTH is shown here and is not assigned from this screen. Domain Head changes
+          apply the next time a reviewer chooses the handler.
         </DialogDescription>
       </DialogHeader>
 
@@ -330,22 +328,14 @@ async function confirmSave() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Approver</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead class="w-32">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell>
-                      <ApproverSelect
-                        :model-value="lthDraft"
-                        :center="center"
-                        :fallback-name="page.lth.name"
-                        :fallback-position-id="page.lth.positionId"
-                        size="sm"
-                        trigger-class="w-full"
-                        @update:model-value="lthDraft = $event"
-                      />
+                    <TableCell class="text-sm">
+                      {{ lthLabel }}
                     </TableCell>
                     <TableCell>
                       <StatusBadge :status="statusLabel(page.lth.status)" />
@@ -370,7 +360,7 @@ async function confirmSave() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Domain</TableHead>
-                    <TableHead>Approver</TableHead>
+                    <TableHead>Positions</TableHead>
                     <TableHead class="w-32">Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -378,12 +368,9 @@ async function confirmSave() {
                   <TableRow v-for="row in rows" :key="row.domain">
                     <TableCell class="font-medium">{{ row.domain }}</TableCell>
                     <TableCell>
-                      <ApproverSelect
+                      <PositionSelect
                         v-model:many="drafts[row.domain]"
-                        multiple
                         :center="center"
-                        :fallbacks="row.assignees"
-                        size="sm"
                         trigger-class="w-full"
                       />
                     </TableCell>
@@ -423,7 +410,7 @@ async function confirmSave() {
   <ConfirmDialog
     v-model:open="confirmSaveOpen"
     title="Save Center Roles?"
-    description="A changed LTH moves in-flight LTH reviews to the new approver. Domain Head changes apply the next time a reviewer chooses the handler. A review already on a Domain Head is not affected. Approved steps stay as they are."
+    description="Domain Head changes apply the next time a reviewer chooses the handler. A review already on a Domain Head is not affected. Approved steps stay as they are."
     confirm-label="Save"
     confirm-variant="default"
     :pending="saveMutation.isPending.value"

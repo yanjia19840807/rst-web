@@ -1,3 +1,9 @@
+export type CenterPosition = {
+  id: string
+  roles: string[]
+  occupantName: string | null
+}
+
 export type DomainHeadStatus = 'CONFIGURED' | 'MISSING' | 'STALE'
 
 export type CenterRoleAssignee = {

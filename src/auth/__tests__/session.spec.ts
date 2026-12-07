@@ -103,7 +103,7 @@ describe('session test login', () => {
     }
 
     expect(session.delegationBanner).toBe(
-      'You are a delegate for position 175344 · Supervisor, currently held by WU Rongchan.',
+      'You are a delegate for position 175344, currently held by WU Rongchan.',
     )
   })
 })

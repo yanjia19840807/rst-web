@@ -84,14 +84,7 @@ const seatOptions = computed(() =>
     occupantName: position.occupantName,
   })),
 )
-const ownPositionsLabel = computed(() =>
-  seatOptions.value
-    .map((seat) => {
-      const roles = seat.roles.filter(Boolean).join(', ')
-      return roles ? `${seat.id} · ${roles}` : seat.id
-    })
-    .join('; '),
-)
+const ownPositionsLabel = computed(() => seatOptions.value.map((seat) => seat.id).join('; '))
 const grantedOpen = computed(() => (grantedQuery.data.value ?? []).filter(isOpenDelegation))
 const grantedHistory = computed(() =>
   (grantedQuery.data.value ?? []).filter((row) => !isOpenDelegation(row)),
@@ -211,10 +204,9 @@ function selectTab(tab: TabKey) {
         <CardHeader>
           <CardTitle>Grant access</CardTitle>
           <CardDescription>
-            Delegate access for one or more positions assigned to you. Choose someone who
-            currently holds a non-Agent position in your Center. Delegating a position grants
-            access to all roles associated with that position. Delegated access cannot be
-            delegated again to another user.
+            Delegate access for one or more positions assigned to you. Choose anyone in your
+            Center. Delegating a position grants access to all roles associated with that position.
+            Delegated access cannot be delegated again to another user.
           </CardDescription>
         </CardHeader>
         <CardContent class="grid gap-4">

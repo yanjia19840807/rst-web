@@ -68,10 +68,9 @@ export function delegationPeriodLabel(
   return `${from} – ${until}`
 }
 
-export function positionCoverageLabel(row: Pick<Delegation, 'subjectPositionId' | 'delegatorRoles' | 'delegatorName' | 'delegatorCcgid'>) {
+export function positionCoverageLabel(row: Pick<Delegation, 'subjectPositionId' | 'delegatorName' | 'delegatorCcgid'>) {
   if (!row.subjectPositionId) return row.delegatorName || row.delegatorCcgid
-  const roles = row.delegatorRoles.filter(Boolean).join(', ')
-  return roles ? `${row.subjectPositionId} · ${roles}` : row.subjectPositionId
+  return row.subjectPositionId
 }
 
 export function isOpenDelegation(row: Delegation) {
