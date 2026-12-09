@@ -31,14 +31,19 @@ export const timesheetSyncQueryKeys = {
     ['timesheet-sync', 'tables', 'kpis', query] as const,
 }
 
+const keptList = { staleTime: Infinity, refetchOnWindowFocus: false } as const
+
 export function useTimesheetSyncOverviewQuery(
   query: MaybeRefOrGetter<TimesheetSyncOverviewQuery>,
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) {
   const resolved = computed(() => toValue(query))
   return useQuery({
     queryKey: computed(() => timesheetSyncQueryKeys.overview(resolved.value)),
     queryFn: () => timesheetSyncApi.overview(resolved.value),
+    enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }
 
@@ -72,6 +77,7 @@ export function useTimesheetSnapshotPeopleQuery(
     queryFn: () => timesheetSyncApi.people(resolved.value),
     enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }
 
@@ -85,6 +91,7 @@ export function useTimesheetSnapshotPositionsQuery(
     queryFn: () => timesheetSyncApi.positions(resolved.value),
     enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }
 
@@ -98,6 +105,7 @@ export function useTimesheetSnapshotOccupanciesQuery(
     queryFn: () => timesheetSyncApi.occupancies(resolved.value),
     enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }
 
@@ -111,6 +119,7 @@ export function useTimesheetSnapshotScopesQuery(
     queryFn: () => timesheetSyncApi.scopes(resolved.value),
     enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }
 
@@ -124,5 +133,6 @@ export function useTimesheetSnapshotKpisQuery(
     queryFn: () => timesheetSyncApi.kpis(resolved.value),
     enabled: computed(() => toValue(enabled)),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }

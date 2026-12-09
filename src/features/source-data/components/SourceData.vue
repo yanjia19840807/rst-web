@@ -11,9 +11,10 @@ import TimesheetSync from '@/features/timesheet-sync/components/TimesheetSync.vu
 import CenterSourceDialog from './CenterSourceDialog.vue'
 import CurrentData from './CurrentData.vue'
 import InterimSources from './InterimSources.vue'
+import ReferentialData from './ReferentialData.vue'
 import { useCenterSourcesQuery } from '../queries'
 
-type SourceTab = 'timesheet' | 'interim' | 'current' | 'roles'
+type SourceTab = 'timesheet' | 'interim' | 'current' | 'referential' | 'roles'
 
 const session = useSessionStore()
 const sourcesQuery = useCenterSourcesQuery()
@@ -33,6 +34,7 @@ const tabs = computed(() => {
   if (!centerScoped.value) {
     items.push({ key: 'interim', label: 'MyHR & SKPI' })
   }
+  items.push({ key: 'referential', label: 'Referential' })
   items.push({ key: 'current', label: 'Current data' })
   items.push({ key: 'roles', label: 'Center Roles' })
   return items
@@ -53,16 +55,27 @@ watch(tabs, (items) => {
 
     <TabStrip v-model="tab" :tabs="tabs" />
 
-    <TimesheetSync
-      v-if="tab === 'timesheet'"
-      :show-center-roles="false"
-      :lock-center="centerScoped ? ownCenter : ''"
-      :show-alerts="!centerScoped"
-      :allow-upload="!centerScoped || ownMode === 'TIMESHEET'"
-    />
-    <InterimSources v-else-if="tab === 'interim'" />
-    <CurrentData v-else-if="tab === 'current'" :lock-center="centerScoped ? ownCenter : ''" />
-    <DomainHeadsDialog v-else embedded />
+    <div v-if="tabs.some((item) => item.key === 'timesheet')" v-show="tab === 'timesheet'">
+      <TimesheetSync
+        :active="tab === 'timesheet'"
+        :show-center-roles="false"
+        :lock-center="centerScoped ? ownCenter : ''"
+        :show-alerts="!centerScoped"
+        :allow-upload="!centerScoped || ownMode === 'TIMESHEET'"
+      />
+    </div>
+    <div v-if="tabs.some((item) => item.key === 'interim')" v-show="tab === 'interim'">
+      <InterimSources :active="tab === 'interim'" />
+    </div>
+    <div v-show="tab === 'referential'">
+      <ReferentialData :active="tab === 'referential'" />
+    </div>
+    <div v-show="tab === 'current'">
+      <CurrentData :active="tab === 'current'" :lock-center="centerScoped ? ownCenter : ''" />
+    </div>
+    <div v-show="tab === 'roles'">
+      <DomainHeadsDialog embedded :visible="tab === 'roles'" />
+    </div>
 
     <CenterSourceDialog v-if="!centerScoped" v-model:open="centerSourceOpen" />
   </div>

@@ -36,6 +36,7 @@ const interimKinds = [
 ]
 const periodKinds = ['SHARED_KPI']
 
+const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const queryClient = useQueryClient()
 const draft = reactive(emptyTimesheetSyncFilters())
 const applied = reactive(emptyTimesheetSyncFilters())
@@ -58,6 +59,7 @@ const activeQueries = interimKinds.map((option) =>
       page: 1,
       pageSize: 5,
     })),
+    () => props.active,
   ),
 )
 const listQuery = computed<TimesheetSyncOverviewQuery>(() => {
@@ -78,7 +80,7 @@ function toggleSort(id: string) {
   sort.value = nextColumnSort(sort.value, id, UPLOAD_TEXT_SORT_COLUMNS)
   page.value = 1
 }
-const runsQuery = useTimesheetSyncOverviewQuery(listQuery)
+const runsQuery = useTimesheetSyncOverviewQuery(listQuery, () => props.active)
 const activeRows = computed(() => activeQueries.flatMap((query) => query.data.value?.runs.items ?? []))
 const runs = computed(() => runsQuery.data.value?.runs.items ?? [])
 const total = computed(() => runsQuery.data.value?.runs.total ?? 0)

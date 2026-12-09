@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { watchDebounced } from '@vueuse/core'
+import { computed, reactive, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
@@ -51,14 +52,141 @@ import type {
 
 type TableTab = 'people' | 'positions' | 'seats' | 'process' | 'hc'
 
-const props = withDefaults(defineProps<{ lockCenter?: string }>(), { lockCenter: '' })
+const QUERY_DEBOUNCE_MS = 300
+
+function pageState() {
+  return { page: 1, pageSize: 10 }
+}
+
+function bindDebouncedQuery(
+  read: () => string[],
+  current: () => string[],
+  write: (values: string[]) => void,
+  resetPage: () => void,
+) {
+  watchDebounced(
+    read,
+    (values) => {
+      const next = values.map((value) => value.trim())
+      if (next.every((value, index) => value === current()[index])) return
+      write(next)
+      resetPage()
+    },
+    { debounce: QUERY_DEBOUNCE_MS },
+  )
+}
+
+const props = withDefaults(defineProps<{ lockCenter?: string; active?: boolean }>(), {
+  lockCenter: '',
+  active: true,
+})
 
 const centersQuery = useCenterSourcesQuery()
 const center = ref('')
-const q = ref('')
 const tab = ref<TableTab>('people')
-const page = ref(1)
-const pageSize = ref(10)
+const people = reactive({ q: '', applied: '', ...pageState() })
+const positions = reactive({ q: '', applied: '', ...pageState() })
+const seats = reactive({ q: '', applied: '', ...pageState() })
+const processList = reactive({
+  q: '',
+  appliedQ: '',
+  supervisor: '',
+  pl3: '',
+  appliedSupervisor: '',
+  appliedPl3: '',
+  ...pageState(),
+})
+const hcList = reactive({
+  supervisor: '',
+  pl3: '',
+  code: '',
+  carrier: '',
+  site: '',
+  country: '',
+  appliedSupervisor: '',
+  appliedPl3: '',
+  appliedCode: '',
+  appliedCarrier: '',
+  appliedSite: '',
+  appliedCountry: '',
+  ...pageState(),
+})
+
+bindDebouncedQuery(
+  () => [people.q],
+  () => [people.applied],
+  ([q]) => {
+    people.applied = q ?? ''
+  },
+  () => {
+    people.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [positions.q],
+  () => [positions.applied],
+  ([q]) => {
+    positions.applied = q ?? ''
+  },
+  () => {
+    positions.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [seats.q],
+  () => [seats.applied],
+  ([q]) => {
+    seats.applied = q ?? ''
+  },
+  () => {
+    seats.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [processList.q],
+  () => [processList.appliedQ],
+  ([q]) => {
+    processList.appliedQ = q ?? ''
+  },
+  () => {
+    processList.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [processList.supervisor, processList.pl3],
+  () => [processList.appliedSupervisor, processList.appliedPl3],
+  ([supervisor, pl3]) => {
+    processList.appliedSupervisor = supervisor ?? ''
+    processList.appliedPl3 = pl3 ?? ''
+  },
+  () => {
+    processList.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [hcList.supervisor, hcList.pl3],
+  () => [hcList.appliedSupervisor, hcList.appliedPl3],
+  ([supervisor, pl3]) => {
+    hcList.appliedSupervisor = supervisor ?? ''
+    hcList.appliedPl3 = pl3 ?? ''
+  },
+  () => {
+    hcList.page = 1
+  },
+)
+bindDebouncedQuery(
+  () => [hcList.code, hcList.carrier, hcList.site, hcList.country],
+  () => [hcList.appliedCode, hcList.appliedCarrier, hcList.appliedSite, hcList.appliedCountry],
+  ([code, carrier, site, country]) => {
+    hcList.appliedCode = code ?? ''
+    hcList.appliedCarrier = carrier ?? ''
+    hcList.appliedSite = site ?? ''
+    hcList.appliedCountry = country ?? ''
+  },
+  () => {
+    hcList.page = 1
+  },
+)
 
 watch(
   () => [props.lockCenter, centersQuery.data.value] as const,
@@ -72,62 +200,112 @@ watch(
   { immediate: true },
 )
 
-watch([center, q, tab], () => {
-  page.value = 1
+watch(center, () => {
+  people.page = 1
+  positions.page = 1
+  seats.page = 1
+  processList.page = 1
+  hcList.page = 1
 })
 
-const currentQuery = useCurrentSourceQuery(center)
+const currentQuery = useCurrentSourceQuery(center, () => props.active)
 const mode = computed(() => currentQuery.data.value?.mode)
 const isTimesheet = computed(() => mode.value === 'TIMESHEET')
 const isInterim = computed(() => mode.value === 'MYHR_SKPI')
 const files = computed(() => currentQuery.data.value?.files ?? [])
-const tableQuery = computed(() => ({
+
+function queryText(value: string) {
+  return value || undefined
+}
+
+const peopleQuery = computed(() => ({
   center: center.value,
-  q: q.value.trim() || undefined,
-  page: page.value,
-  pageSize: pageSize.value,
+  q: queryText(people.applied),
+  page: people.page,
+  pageSize: people.pageSize,
 }))
-const scopeQuery = computed(() => ({
+const positionsQuery = computed(() => ({
+  center: center.value,
+  q: queryText(positions.applied),
+  page: positions.page,
+  pageSize: positions.pageSize,
+}))
+const seatsQuery = computed(() => ({
+  center: center.value,
+  q: queryText(seats.applied),
+  page: seats.page,
+  pageSize: seats.pageSize,
+}))
+const interimProcessQuery = computed(() => ({
+  center: center.value,
+  q: queryText(processList.appliedQ),
+  page: processList.page,
+  pageSize: processList.pageSize,
+}))
+const timesheetProcessQuery = computed(() => ({
   center: center.value || undefined,
-  pl3Code: q.value.trim() || undefined,
-  page: page.value,
-  pageSize: pageSize.value,
+  supervisor: queryText(processList.appliedSupervisor),
+  pl3Code: queryText(processList.appliedPl3),
+  page: processList.page,
+  pageSize: processList.pageSize,
+}))
+const timesheetHcQuery = computed(() => ({
+  center: center.value || undefined,
+  supervisor: queryText(hcList.appliedSupervisor),
+  pl3Code: queryText(hcList.appliedPl3),
+  page: hcList.page,
+  pageSize: hcList.pageSize,
+}))
+const interimHcQuery = computed(() => ({
+  center: center.value,
+  pl3Code: queryText(hcList.appliedCode),
+  carrier: queryText(hcList.appliedCarrier),
+  site: queryText(hcList.appliedSite),
+  customerCountry: queryText(hcList.appliedCountry),
+  page: hcList.page,
+  pageSize: hcList.pageSize,
 }))
 
 const timesheetPeople = useTimesheetSnapshotPeopleQuery(
-  tableQuery,
-  () => isTimesheet.value && tab.value === 'people',
+  peopleQuery,
+  () => props.active && isTimesheet.value && tab.value === 'people',
 )
 const timesheetPositions = useTimesheetSnapshotPositionsQuery(
-  tableQuery,
-  () => isTimesheet.value && tab.value === 'positions',
+  positionsQuery,
+  () => props.active && isTimesheet.value && tab.value === 'positions',
 )
 const timesheetSeats = useTimesheetSnapshotOccupanciesQuery(
-  tableQuery,
-  () => isTimesheet.value && tab.value === 'seats',
+  seatsQuery,
+  () => props.active && isTimesheet.value && tab.value === 'seats',
 )
 const timesheetScopes = useTimesheetSnapshotScopesQuery(
-  scopeQuery,
-  () => isTimesheet.value && tab.value === 'process',
+  timesheetProcessQuery,
+  () => props.active && isTimesheet.value && tab.value === 'process',
 )
 const timesheetKpis = useTimesheetSnapshotKpisQuery(
-  scopeQuery,
-  () => isTimesheet.value && tab.value === 'hc',
+  timesheetHcQuery,
+  () => props.active && isTimesheet.value && tab.value === 'hc',
 )
 const interimPeople = useSourcePeopleQuery(
-  tableQuery,
-  () => isInterim.value && tab.value === 'people',
+  peopleQuery,
+  () => props.active && isInterim.value && tab.value === 'people',
 )
 const interimPositions = useSourcePositionsQuery(
-  tableQuery,
-  () => isInterim.value && tab.value === 'positions',
+  positionsQuery,
+  () => props.active && isInterim.value && tab.value === 'positions',
 )
-const interimSeats = useSourceSeatsQuery(tableQuery, () => isInterim.value && tab.value === 'seats')
+const interimSeats = useSourceSeatsQuery(
+  seatsQuery,
+  () => props.active && isInterim.value && tab.value === 'seats',
+)
 const interimProcesses = useSourceProcessesQuery(
-  tableQuery,
-  () => isInterim.value && tab.value === 'process',
+  interimProcessQuery,
+  () => props.active && isInterim.value && tab.value === 'process',
 )
-const interimHc = useSourceDeliveryHcQuery(tableQuery, () => isInterim.value && tab.value === 'hc')
+const interimHc = useSourceDeliveryHcQuery(
+  interimHcQuery,
+  () => props.active && isInterim.value && tab.value === 'hc',
+)
 
 const activePage = computed(() => {
   if (isTimesheet.value) {
@@ -224,6 +402,52 @@ const tabs = [
   { key: 'hc' as const, label: 'Delivery HC' },
 ]
 
+const activeList = computed(() => {
+  if (tab.value === 'positions') return positions
+  if (tab.value === 'seats') return seats
+  if (tab.value === 'process') return processList
+  if (tab.value === 'hc') return hcList
+  return people
+})
+
+const showKeyword = computed(
+  () =>
+    Boolean(mode.value) &&
+    (tab.value === 'people' ||
+      tab.value === 'positions' ||
+      tab.value === 'seats' ||
+      (isInterim.value && tab.value === 'process')),
+)
+
+const keywordPlaceholder = computed(() => {
+  if (tab.value === 'people') {
+    return isInterim.value
+      ? 'CCGID, name, emp ID, email, or job role'
+      : 'CCGID, emp ID, name, email, job role, or position'
+  }
+  if (tab.value === 'positions') {
+    return isInterim.value
+      ? 'Position, role, occupant, or CCGID'
+      : 'Position, role, parent, or occupant'
+  }
+  if (tab.value === 'seats') return 'CCGID, name, position, or role'
+  return 'Domain, PL1, PL2, or PL3'
+})
+
+const keywordTarget = computed(() => {
+  if (tab.value === 'positions') return positions
+  if (tab.value === 'seats') return seats
+  if (tab.value === 'process') return processList
+  return people
+})
+
+const keyword = computed({
+  get: () => keywordTarget.value.q,
+  set(value: string) {
+    keywordTarget.value.q = String(value ?? '')
+  },
+})
+
 function fileDate(file: SourceFile) {
   if (file.period) return file.period
   return file.syncDate ? formatCivilDate(file.syncDate) : ''
@@ -247,24 +471,21 @@ async function download(file: SourceFile) {
 
 <template>
   <div class="grid min-w-0 gap-4">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <label class="grid gap-1.5 text-sm">
-        <span class="text-muted-foreground">Center</span>
-        <div v-if="lockCenter" class="font-medium">{{ lockCenter }}</div>
-        <NativeSelect
-          v-else
-          :model-value="center"
-          class="w-[240px]"
-          @update:model-value="center = String($event ?? '')"
-        >
-          <option value="">Select center</option>
-          <option v-for="item in centersQuery.data.value ?? []" :key="item.center" :value="item.center">
-            {{ item.center }}
-          </option>
-        </NativeSelect>
-      </label>
-      <Input v-model="q" placeholder="Search" class="max-w-xs" />
-    </div>
+    <label class="grid w-fit gap-1.5 text-sm">
+      <span class="text-muted-foreground">Center</span>
+      <div v-if="lockCenter" class="font-medium">{{ lockCenter }}</div>
+      <NativeSelect
+        v-else
+        :model-value="center"
+        class="w-[240px]"
+        @update:model-value="center = String($event ?? '')"
+      >
+        <option value="">Select center</option>
+        <option v-for="item in centersQuery.data.value ?? []" :key="item.center" :value="item.center">
+          {{ item.center }}
+        </option>
+      </NativeSelect>
+    </label>
 
     <ListLoading v-if="centersQuery.isPending.value && !center" />
     <p v-else-if="!center" class="text-sm text-muted-foreground">Select a center.</p>
@@ -301,6 +522,56 @@ async function download(file: SourceFile) {
       </div>
 
       <TabStrip v-model="tab" :tabs="tabs" />
+
+      <label v-if="showKeyword" class="grid w-full max-w-xl gap-1.5 text-xs text-muted-foreground">
+        Search
+        <Input :key="tab" v-model="keyword" :placeholder="keywordPlaceholder" />
+      </label>
+      <div v-else-if="isTimesheet && (tab === 'process' || tab === 'hc')" class="flex flex-wrap gap-3">
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          Supervisor
+          <Input
+            v-if="tab === 'process'"
+            v-model="processList.supervisor"
+            class="w-[200px]"
+            placeholder="Position or name"
+          />
+          <Input
+            v-else
+            v-model="hcList.supervisor"
+            class="w-[200px]"
+            placeholder="Position or name"
+          />
+        </label>
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          PL3
+          <Input
+            v-if="tab === 'process'"
+            v-model="processList.pl3"
+            class="w-[200px]"
+            placeholder="Code or name"
+          />
+          <Input v-else v-model="hcList.pl3" class="w-[200px]" placeholder="Code or name" />
+        </label>
+      </div>
+      <div v-else-if="isInterim && tab === 'hc'" class="flex flex-wrap gap-3">
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          PL3 code
+          <Input v-model="hcList.code" class="w-[180px]" />
+        </label>
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          Carrier
+          <Input v-model="hcList.carrier" class="w-[180px]" />
+        </label>
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          Site
+          <Input v-model="hcList.site" class="w-[180px]" />
+        </label>
+        <label class="grid gap-1.5 text-xs text-muted-foreground">
+          Country
+          <Input v-model="hcList.country" class="w-[180px]" />
+        </label>
+      </div>
 
       <template v-if="isTimesheet">
         <DataTable
@@ -400,14 +671,14 @@ async function download(file: SourceFile) {
       <TablePager
         v-if="(activePage?.total ?? 0) > 0"
         :total="activePage?.total ?? 0"
-        :page="page"
-        :page-size="pageSize"
+        :page="activeList.page"
+        :page-size="activeList.pageSize"
         label="rows"
-        @update:page="page = $event"
+        @update:page="activeList.page = $event"
         @update:page-size="
           (size) => {
-            pageSize = size
-            page = 1
+            activeList.pageSize = size
+            activeList.page = 1
           }
         "
       />

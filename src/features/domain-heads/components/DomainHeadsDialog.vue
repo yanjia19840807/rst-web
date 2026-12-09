@@ -32,8 +32,11 @@ import type { DomainHeadStatus } from '../types'
 import PositionSelect from './PositionSelect.vue'
 
 const open = defineModel<boolean>('open', { default: false })
-const props = withDefaults(defineProps<{ embedded?: boolean }>(), { embedded: false })
-const active = computed(() => props.embedded || open.value)
+const props = withDefaults(defineProps<{ embedded?: boolean; visible?: boolean }>(), {
+  embedded: false,
+  visible: true,
+})
+const active = computed(() => props.visible && (props.embedded || open.value))
 
 function onDialogOpen(value: boolean) {
   if (props.embedded) return

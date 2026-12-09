@@ -10,11 +10,14 @@ export const domainHeadQueryKeys = {
   positions: (center?: string) => [...domainHeadQueryKeys.all, 'positions', center ?? ''] as const,
 }
 
+const keptList = { staleTime: Infinity, refetchOnWindowFocus: false } as const
+
 export function useDomainHeadCentersQuery(enabled: () => boolean) {
   return useQuery({
     queryKey: domainHeadQueryKeys.centers(),
     queryFn: () => domainHeadApi.centers(),
     enabled: computed(() => enabled()),
+    ...keptList,
   })
 }
 
@@ -26,6 +29,7 @@ export function useCenterPositionsQuery(
     queryKey: computed(() => domainHeadQueryKeys.positions(toValue(center))),
     queryFn: () => domainHeadApi.positions(toValue(center)),
     enabled: computed(() => enabled() && Boolean(toValue(center)?.trim())),
+    ...keptList,
   })
 }
 
@@ -38,5 +42,6 @@ export function useDomainHeadsQuery(
     queryFn: () => domainHeadApi.page(toValue(center)),
     enabled: computed(() => enabled()),
     placeholderData: keepPreviousData,
+    ...keptList,
   })
 }

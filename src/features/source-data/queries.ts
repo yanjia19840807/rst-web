@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 
 import { sourceDataApi } from './api'
-import type { SourceTableQuery } from './types'
+import type { SourceHcQuery, SourceTableQuery } from './types'
 
 export const sourceDataQueryKeys = {
   all: ['source-data'] as const,
@@ -14,7 +14,11 @@ export const sourceDataQueryKeys = {
   positions: (query: SourceTableQuery) => ['source-data', 'positions', query] as const,
   seats: (query: SourceTableQuery) => ['source-data', 'seats', query] as const,
   processes: (query: SourceTableQuery) => ['source-data', 'processes', query] as const,
-  deliveryHc: (query: SourceTableQuery) => ['source-data', 'delivery-hc', query] as const,
+  deliveryHc: (query: SourceHcQuery) => ['source-data', 'delivery-hc', query] as const,
+  referential: ['source-data', 'referential'] as const,
+  referentialProcesses: ['source-data', 'referential', 'processes'] as const,
+  referentialCountries: ['source-data', 'referential', 'countries'] as const,
+  referentialMappings: ['source-data', 'referential', 'country-mappings'] as const,
 }
 
 export function useCenterSourcesQuery() {
@@ -40,22 +44,32 @@ export function useActiveSourceFilesQuery(enabled: MaybeRefOrGetter<boolean>) {
   })
 }
 
-export function useCurrentSourceQuery(center: MaybeRefOrGetter<string>) {
+const keptList = { staleTime: Infinity, refetchOnWindowFocus: false } as const
+
+export function useCurrentSourceQuery(
+  center: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean> = true,
+) {
   const resolved = computed(() => toValue(center))
   return useQuery({
     queryKey: computed(() => sourceDataQueryKeys.current(resolved.value)),
     queryFn: () => sourceDataApi.current(resolved.value),
-    enabled: computed(() => Boolean(resolved.value)),
+    enabled: computed(() => toValue(enabled) && Boolean(resolved.value)),
+    ...keptList,
   })
 }
 
-function tableQuery(query: MaybeRefOrGetter<SourceTableQuery>, enabled: MaybeRefOrGetter<boolean>) {
+function tableQuery<T extends { center: string }>(
+  query: MaybeRefOrGetter<T>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
   const resolved = computed(() => toValue(query))
   return {
     resolved,
     options: {
       enabled: computed(() => toValue(enabled) && Boolean(resolved.value.center)),
       placeholderData: keepPreviousData,
+      ...keptList,
     },
   }
 }
@@ -108,8 +122,46 @@ export function useSourceProcessesQuery(
   })
 }
 
+function referentialQuery<T>(
+  queryKey: readonly unknown[],
+  queryFn: () => Promise<T>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  return useQuery({
+    queryKey,
+    queryFn,
+    enabled: computed(() => toValue(enabled)),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useReferentialProcessesQuery(enabled: MaybeRefOrGetter<boolean>) {
+  return referentialQuery(
+    sourceDataQueryKeys.referentialProcesses,
+    () => sourceDataApi.referentialProcesses(),
+    enabled,
+  )
+}
+
+export function useReferentialCountriesQuery(enabled: MaybeRefOrGetter<boolean>) {
+  return referentialQuery(
+    sourceDataQueryKeys.referentialCountries,
+    () => sourceDataApi.referentialCountries(),
+    enabled,
+  )
+}
+
+export function useReferentialMappingsQuery(enabled: MaybeRefOrGetter<boolean>) {
+  return referentialQuery(
+    sourceDataQueryKeys.referentialMappings,
+    () => sourceDataApi.referentialMappings(),
+    enabled,
+  )
+}
+
 export function useSourceDeliveryHcQuery(
-  query: MaybeRefOrGetter<SourceTableQuery>,
+  query: MaybeRefOrGetter<SourceHcQuery>,
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const { resolved, options } = tableQuery(query, enabled)

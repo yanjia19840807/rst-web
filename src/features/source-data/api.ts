@@ -14,7 +14,12 @@ import type {
   SourcePosition,
   SourceProcess,
   SourceSeat,
+  SourceHcQuery,
   SourceTableQuery,
+  ReferentialCountry,
+  ReferentialMapping,
+  ReferentialProcess,
+  ReferentialSnapshot,
 } from './types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
@@ -46,8 +51,14 @@ export const sourceDataApi = {
     apiRequest<SourcePage<SourceSeat>>(`${base}/current/seats?${tableParams(query)}`),
   processes: (query: SourceTableQuery) =>
     apiRequest<SourcePage<SourceProcess>>(`${base}/current/processes?${tableParams(query)}`),
-  deliveryHc: (query: SourceTableQuery) =>
-    apiRequest<SourcePage<SourceDeliveryHc>>(`${base}/current/delivery-hc?${tableParams(query)}`),
+  deliveryHc: (query: SourceHcQuery) =>
+    apiRequest<SourcePage<SourceDeliveryHc>>(`${base}/current/delivery-hc?${hcParams(query)}`),
+  referentialProcesses: () =>
+    apiRequest<ReferentialSnapshot<ReferentialProcess>>(`${base}/referential/processes`),
+  referentialCountries: () =>
+    apiRequest<ReferentialSnapshot<ReferentialCountry>>(`${base}/referential/countries`),
+  referentialMappings: () =>
+    apiRequest<ReferentialSnapshot<ReferentialMapping>>(`${base}/referential/country-mappings`),
   download: (id: string, fallbackName: string) =>
     downloadExcel(`${base}/snapshots/${id}/file`, fallbackName),
   upload: async (kind: 'myhr' | 'skpi', file: File) => {
@@ -71,6 +82,18 @@ function tableParams(query: SourceTableQuery) {
   const params = new URLSearchParams()
   params.set('center', query.center)
   if (query.q) params.set('q', query.q)
+  params.set('page', String(query.page))
+  params.set('pageSize', String(query.pageSize))
+  return params.toString()
+}
+
+function hcParams(query: SourceHcQuery) {
+  const params = new URLSearchParams()
+  params.set('center', query.center)
+  if (query.pl3Code) params.set('pl3Code', query.pl3Code)
+  if (query.carrier) params.set('carrier', query.carrier)
+  if (query.site) params.set('site', query.site)
+  if (query.customerCountry) params.set('customerCountry', query.customerCountry)
   params.set('page', String(query.page))
   params.set('pageSize', String(query.pageSize))
   return params.toString()

@@ -29,6 +29,9 @@ export const COLUMN_LAYOUT = {
   sourceInterimSeats: 'source-interim-seats',
   sourceInterimProcess: 'source-interim-process',
   sourceInterimHc: 'source-interim-hc',
+  referentialProcesses: 'referential-processes',
+  referentialCountries: 'referential-countries',
+  referentialMappings: 'referential-mappings',
 } as const
 
 export type ColumnSizeMap = Record<string, number>

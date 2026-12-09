@@ -42,8 +42,9 @@ const props = withDefaults(
     lockCenter?: string
     showAlerts?: boolean
     allowUpload?: boolean
+    active?: boolean
   }>(),
-  { showCenterRoles: true, lockCenter: '', showAlerts: true, allowUpload: true },
+  { showCenterRoles: true, lockCenter: '', showAlerts: true, allowUpload: true, active: true },
 )
 
 const catalog = useCenterCatalogStore()
@@ -94,7 +95,7 @@ function toggleSort(id: string) {
 }
 
 const session = useSessionStore()
-const overviewQuery = useTimesheetSyncOverviewQuery(listQuery)
+const overviewQuery = useTimesheetSyncOverviewQuery(listQuery, () => props.active)
 const uploadMutation = useUploadTimesheetSync()
 const sharePointMutation = useStartSharePointSync()
 const canSyncSharePoint = computed(

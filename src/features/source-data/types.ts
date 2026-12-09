@@ -97,3 +97,44 @@ export type SourceTableQuery = {
   page: number
   pageSize: number
 }
+
+export type ReferentialSnapshot<T> = {
+  origin: string
+  label: string
+  fileName: string | null
+  modifiedAt: string | null
+  loadedAt: string
+  items: T[]
+}
+
+export type ReferentialProcess = {
+  pl3Code: string
+  level3: string
+  domain: string
+  pl1: string
+  pl2: string
+  applicability: string
+  rstApplicable: boolean
+  status: string
+}
+
+export type ReferentialCountry = {
+  title: string
+  status: string
+}
+
+export type ReferentialMapping = {
+  carrier: string
+  customerCountry: string
+  convertedCountry: string
+}
+
+export type SourceHcQuery = {
+  center: string
+  pl3Code?: string
+  carrier?: string
+  site?: string
+  customerCountry?: string
+  page: number
+  pageSize: number
+}
