@@ -8,14 +8,18 @@ import { toast } from 'vue-sonner'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
+import { consumeSessionExpiredRecovery } from '@/auth/sso'
+
 import { tmsApi } from '../api'
 import { useTmsSessionMutations } from '../api/mutations'
 import { useCurrentSessionQuery, useTmsSummaryQuery, useToolkitsQuery } from '../api/queries'
 import { useTmsTimer } from '../composables/useTmsTimer'
 import { createSessionSchema, type SessionFormValues } from '../schemas/session'
+import { recoverRunningSession } from '../sessionRecovery'
 import { useTmsSessionStore } from '../stores/session'
 import type { PausedSessionMatch } from '../types'
 import CurrentSessionForm from './CurrentSessionForm.vue'
+import RunningSessionRecoveryDialog from './RunningSessionRecoveryDialog.vue'
 import AllSessionsDialog from './AllSessionsDialog.vue'
 import AllToolkitsDialog from './AllToolkitsDialog.vue'
 import PausedMatchDialog from './PausedMatchDialog.vue'
@@ -87,6 +91,8 @@ const toolkitsDialogOpen = ref(false)
 const matchOpen = ref(false)
 const matchPending = ref(false)
 const pausedMatch = ref<PausedSessionMatch | null>(null)
+const recoveryOpen = ref(false)
+let recoveryHandled = false
 
 const selectedToolkit = computed(() =>
   toolkitsQuery.data.value?.find((toolkit) => toolkit.id === toolkitId.value),
@@ -117,6 +123,18 @@ watch(
   currentQuery.data,
   (session) => {
     sessionStore.setCurrentSession(session?.status === 'running' ? session : null)
+  },
+  { immediate: true },
+)
+
+watch(
+  () => (currentQuery.isSuccess.value ? (currentQuery.data.value?.status ?? null) : undefined),
+  (status) => {
+    if (recoveryHandled || status === undefined) return
+    recoveryHandled = true
+    if (recoverRunningSession(consumeSessionExpiredRecovery(), status) === 'prompt') {
+      recoveryOpen.value = true
+    }
   },
   { immediate: true },
 )
@@ -252,6 +270,16 @@ const endSession = handleSubmit(async (values) => {
   }
 })
 
+function pauseFromRecovery() {
+  recoveryOpen.value = false
+  void pauseSession()
+}
+
+function endFromRecovery() {
+  recoveryOpen.value = false
+  void endSession()
+}
+
 </script>
 
 <template>
@@ -318,6 +346,14 @@ const endSession = handleSubmit(async (values) => {
       :match-count="pausedMatch?.matchCount ?? 0"
       :pending="matchPending"
       @resume="confirmResumeMatch"
+    />
+
+    <RunningSessionRecoveryDialog
+      v-model:open="recoveryOpen"
+      :session="currentSession"
+      :elapsed="formattedElapsed"
+      @pause="pauseFromRecovery"
+      @end="endFromRecovery"
     />
   </div>
 </template>

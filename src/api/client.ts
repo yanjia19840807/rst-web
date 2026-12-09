@@ -1,6 +1,11 @@
 import { applyDevIdentityHeaders } from '@/auth/dev-identity'
 import { DELEGATION_HEADER, notifyDelegationEnded, readDelegationId } from '@/auth/delegation'
-import { isSsoCallbackFailed, isSsoEnabled, redirectToSso } from '@/auth/sso'
+import {
+  isSsoCallbackFailed,
+  isSsoEnabled,
+  markSessionExpiredRecovery,
+  redirectToSso,
+} from '@/auth/sso'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -62,6 +67,7 @@ export async function apiRequest<T>(
       !isSsoCallbackFailed() &&
       !path.startsWith('/api/sso/')
     ) {
+      markSessionExpiredRecovery()
       redirectToSso(typeof window === 'undefined' ? '/' : window.location.pathname)
     }
     if (response.status === 403 && code === 'delegation-inactive') {

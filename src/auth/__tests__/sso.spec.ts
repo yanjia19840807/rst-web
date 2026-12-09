@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from '@/api/client'
 
 import {
+  consumeSessionExpiredRecovery,
   consumeSignedOutLanding,
   consumeSsoCallbackError,
   isSsoEnabled,
+  markSessionExpiredRecovery,
   markSignedOutLanding,
   redirectToSso,
   resetSsoCallbackFailure,
@@ -60,6 +62,18 @@ describe('SSO helpers', () => {
       'Center is missing or is not a known GBS Center.',
     )
     expect(ssoErrorMessage('sso-env-mismatch')).toBe('SSO role does not match this environment.')
+  })
+
+  it('remembers one signed-out recovery until the TMS page reads it', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('sessionStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    })
+    markSessionExpiredRecovery()
+    expect(consumeSessionExpiredRecovery()).toBe(true)
+    expect(consumeSessionExpiredRecovery()).toBe(false)
   })
 
   it('remembers a voluntary sign-out for one landing', () => {
