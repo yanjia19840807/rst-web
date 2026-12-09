@@ -35,8 +35,8 @@ const tabs = computed(() => {
     items.push({ key: 'interim', label: 'MyHR & SKPI' })
   }
   items.push({ key: 'referential', label: 'Referential' })
-  items.push({ key: 'current', label: 'Current data' })
   items.push({ key: 'roles', label: 'Center Roles' })
+  items.push({ key: 'current', label: 'Current data' })
   return items
 })
 
@@ -70,11 +70,11 @@ watch(tabs, (items) => {
     <div v-show="tab === 'referential'">
       <ReferentialData :active="tab === 'referential'" />
     </div>
-    <div v-show="tab === 'current'">
-      <CurrentData :active="tab === 'current'" :lock-center="centerScoped ? ownCenter : ''" />
-    </div>
     <div v-show="tab === 'roles'">
       <DomainHeadsDialog embedded :visible="tab === 'roles'" />
+    </div>
+    <div v-show="tab === 'current'">
+      <CurrentData :active="tab === 'current'" :lock-center="centerScoped ? ownCenter : ''" />
     </div>
 
     <CenterSourceDialog v-if="!centerScoped" v-model:open="centerSourceOpen" />
