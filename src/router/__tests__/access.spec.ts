@@ -17,6 +17,7 @@ describe('allowsRoute', () => {
     expect(allowsRoute(route('/approver/validation-workflow', ['approver']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/admin/support-categories', ['admin']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/admin/regions', ['admin']), ['ADMIN'])).toBe(true)
+    expect(allowsRoute(route('/admin/audit', ['admin']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['GOVERNANCE'])).toBe(true)
   })
@@ -31,6 +32,7 @@ describe('allowsRoute', () => {
     expect(allowsRoute(route('/approver/submissions/abc', ['approver']), ['SR_MANAGER'])).toBe(true)
     expect(allowsRoute(route('/admin/support-categories', ['admin']), ['SR_MANAGER'])).toBe(false)
     expect(allowsRoute(route('/admin/regions', ['admin']), ['SR_MANAGER'])).toBe(false)
+    expect(allowsRoute(route('/admin/audit', ['admin']), ['SR_MANAGER'])).toBe(false)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['SR_MANAGER'])).toBe(false)
   })
 

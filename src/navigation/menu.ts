@@ -90,6 +90,11 @@ export const menuItems: readonly MenuItem[] = [
     to: '/admin/regions',
     permission: PERMISSIONS.geoRegionManage,
   },
+  {
+    label: 'Audit',
+    to: '/admin/audit',
+    permission: PERMISSIONS.auditRead,
+  },
 ]
 
 export function isMenuItemActive(item: MenuItem, path: string) {

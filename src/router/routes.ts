@@ -322,6 +322,16 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/admin/audit',
+    name: 'admin-audit',
+    component: () => import('@/pages/admin/AuditPage.vue'),
+    meta: {
+      title: 'Audit',
+      subtitle: 'Review who changed what.',
+      roles: ['admin'],
+    },
+  },
+  {
     path: '/admin/support-categories',
     name: 'admin-support-categories',
     component: () => import('@/pages/admin/SupportCategoriesPage.vue'),

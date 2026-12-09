@@ -32,6 +32,7 @@ export const COLUMN_LAYOUT = {
   referentialProcesses: 'referential-processes',
   referentialCountries: 'referential-countries',
   referentialMappings: 'referential-mappings',
+  auditEvents: 'audit-events',
 } as const
 
 export type ColumnSizeMap = Record<string, number>

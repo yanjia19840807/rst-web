@@ -15,6 +15,7 @@ export const PERMISSIONS = {
   geoClusterManage: 'geo:cluster',
   supportCategoryManage: 'support-category:manage',
   geoRegionManage: 'geo:region',
+  auditRead: 'audit:read',
 } as const
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -53,6 +54,7 @@ const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     PERMISSIONS.governanceValidationWorkflow,
     PERMISSIONS.supportCategoryManage,
     PERMISSIONS.geoRegionManage,
+    PERMISSIONS.auditRead,
     ...SHARED_REPORTS,
   ],
 }
