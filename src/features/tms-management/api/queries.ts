@@ -67,7 +67,7 @@ export function useTmsSummaryQuery() {
 export function useCurrentSessionQuery() {
   return useQuery({
     queryKey: tmsQueryKeys.current(),
-    queryFn: () => apiRequest<TmsSession | null>('/api/v1/tms/sessions/current'),
+    queryFn: async () => (await apiRequest<TmsSession | null>('/api/v1/tms/sessions/current')) ?? null,
   })
 }
 

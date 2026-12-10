@@ -45,8 +45,8 @@ const rows = computed(() => {
       <AlertDialogHeader>
         <AlertDialogTitle>Session still running</AlertDialogTitle>
         <AlertDialogDescription>
-          You were signed out while this session kept running. The elapsed time includes that
-          period. Continue timing, or pause or end it now.
+          This session is still running. Elapsed time includes any time you were away. Continue
+          timing, or pause or end it before starting another.
         </AlertDialogDescription>
       </AlertDialogHeader>
 

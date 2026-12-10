@@ -14,6 +14,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly sessionNo?: string,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -24,6 +25,7 @@ type ProblemBody = {
   detail?: string
   title?: string
   type?: string
+  sessionNo?: string
 }
 
 function problemCode(type?: string) {
@@ -74,12 +76,17 @@ export async function apiRequest<T>(
       notifyDelegationEnded()
     }
     const detail = body?.detail || body?.title || 'The request could not be completed.'
-    throw new ApiError(code ? `${detail} (${code})` : detail, response.status, code)
+    const sessionNo = body?.sessionNo?.trim() || undefined
+    throw new ApiError(code ? `${detail} (${code})` : detail, response.status, code, sessionNo)
   }
 
   if (response.status === 204) {
     return undefined as T
   }
 
-  return response.json() as Promise<T>
+  // No running session is a 200 with an empty body. Parsing that as JSON throws.
+  // Return null, not undefined: TanStack Query treats undefined as a failed query.
+  const text = await response.text()
+  if (!text.trim()) return null as T
+  return JSON.parse(text) as T
 }

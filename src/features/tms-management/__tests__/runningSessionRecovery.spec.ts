@@ -106,12 +106,52 @@ describe('running session recovery prompt', () => {
     wrapper.unmount()
   })
 
-  it('stays quiet when the visit is not a signed-out recovery', async () => {
+  it('asks to continue, pause, or end when a running session is already open', async () => {
     mockApi(running)
     const wrapper = mountWorkspace()
     await flushPromises()
 
-    expect(document.body.textContent).not.toContain('Session still running')
+    expect(document.body.textContent).toContain('Session still running')
+    expect(document.body.textContent).toContain('Continue')
+    wrapper.unmount()
+  })
+
+  it('loads the blocking session when start is rejected', async () => {
+    const blocked = Object.assign(
+      new Error(
+        'Session TMS-S1-20261209-053F015A is still running. Pause or end it before starting another. (active-session-exists)',
+      ),
+      { code: 'active-session-exists', status: 409 },
+    )
+    vi.mocked(apiRequest).mockImplementation((path: string, init?: RequestInit) => {
+      if (path === '/api/v1/tms/sessions/current') return Promise.resolve(null)
+      if (path === '/api/v1/tms/summary') {
+        return Promise.resolve({ sessionsToday: 0, totalVolume: 0, pausedSessions: 0 })
+      }
+      if (path === '/api/v1/toolkits') {
+        return Promise.resolve([
+          { id: 't1', name: 'Refund', enabled: true, subtasks: [] },
+        ])
+      }
+      if (path === '/api/v1/tms/sessions' && init?.method === 'POST') return Promise.reject(blocked)
+      if (path === '/api/v1/tms/sessions/TMS-S1-20261209-053F015A') return Promise.resolve(running)
+      return Promise.resolve(null)
+    })
+    const wrapper = mountWorkspace()
+    await flushPromises()
+
+    await wrapper.get('#session-toolkit').setValue('t1')
+    await flushPromises()
+
+    const start = [...document.querySelectorAll('button')].find((button) =>
+      button.textContent?.trim() === 'Start',
+    )
+    expect(start?.hasAttribute('disabled')).toBe(false)
+    start?.click()
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain('Session still running')
+    })
+    expect(apiRequest).toHaveBeenCalledWith('/api/v1/tms/sessions/TMS-S1-20261209-053F015A')
     wrapper.unmount()
   })
 

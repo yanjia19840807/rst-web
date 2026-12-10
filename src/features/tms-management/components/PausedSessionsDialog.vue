@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 
 import { useTmsSessionMutations } from '../api/mutations'
 import { useTmsSessionsQuery } from '../api/queries'
+import { isActiveSessionConflict } from '../sessionRecovery'
 import type { SessionFilters } from '../types'
 import { createPausedSessionColumns } from './pausedSessionColumns'
 import { nextSessionSort, SESSION_SORT_DEFAULT } from './sessionSort'
@@ -29,6 +30,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
+  blocked: [error: unknown]
 }>()
 
 const queryInput = ref('')
@@ -123,6 +125,11 @@ async function resumeSession(id: string) {
     toast.success(`Resumed ${id}`)
     emit('update:open', false)
   } catch (error) {
+    if (isActiveSessionConflict(error)) {
+      emit('update:open', false)
+      emit('blocked', error)
+      return
+    }
     toast.error(error instanceof Error ? error.message : 'Could not resume the session.')
   }
 }

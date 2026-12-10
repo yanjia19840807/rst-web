@@ -1,19 +1,35 @@
 import { describe, expect, it } from 'vitest'
 
-import { recoverRunningSession } from '../sessionRecovery'
+import {
+  isActiveSessionConflict,
+  recoverRunningSession,
+  sessionNoFromConflict,
+} from '../sessionRecovery'
 
 describe('recoverRunningSession', () => {
-  it('prompts only after a signed-out recovery when the current session is running', () => {
-    expect(recoverRunningSession(true, 'running')).toBe('prompt')
+  it('prompts whenever the loaded session is still running', () => {
+    expect(recoverRunningSession('running')).toBe('prompt')
   })
 
-  it('drops the flag when the recovered visit has no running session', () => {
-    expect(recoverRunningSession(true, null)).toBe('dismiss')
-    expect(recoverRunningSession(true, 'paused')).toBe('dismiss')
+  it('stays quiet when nothing is running', () => {
+    expect(recoverRunningSession(null)).toBe('dismiss')
+    expect(recoverRunningSession('paused')).toBe('dismiss')
+    expect(recoverRunningSession('completed')).toBe('dismiss')
   })
+})
 
-  it('ignores an ordinary visit', () => {
-    expect(recoverRunningSession(false, 'running')).toBe('ignore')
-    expect(recoverRunningSession(false, null)).toBe('ignore')
+describe('active session conflict', () => {
+  it('reads the session number from the problem or the detail', () => {
+    expect(isActiveSessionConflict({ code: 'active-session-exists' })).toBe(true)
+    expect(isActiveSessionConflict({ code: 'document-session-exists' })).toBe(false)
+    expect(sessionNoFromConflict({ sessionNo: ' TMS-1 ' })).toBe('TMS-1')
+    expect(
+      sessionNoFromConflict(
+        new Error(
+          'Session TMS-S00996149-20261209-053F015A is still running. Pause or end it before starting another.',
+        ),
+      ),
+    ).toBe('TMS-S00996149-20261209-053F015A')
+    expect(sessionNoFromConflict(new Error('Another session is still running.'))).toBeNull()
   })
 })
