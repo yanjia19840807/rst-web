@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
 import QueryPanel from '@/components/QueryPanel.vue'
@@ -13,7 +13,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import FilterField from '@/features/governance-reports/components/FilterField.vue'
 
 import { useAuditEventsQuery } from '../queries'
-import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '../types'
+import { AUDIT_ENTITY_TYPES, auditActionsFor } from '../types'
 import { auditColumns } from './auditColumns'
 
 const fieldClass = 'w-[180px]'
@@ -36,19 +36,14 @@ function defaultRange() {
   return { from: shiftDate(today, -6), to: today }
 }
 
-function resolveRange(from: string, to: string) {
-  const fallback = defaultRange()
-  const start = from || (to ? shiftDate(to, -6) : fallback.from)
-  const end = to || fallback.to
-  if (start > end) return null
-  return { from: start, to: end }
+function startOfDay(isoDate: string) {
+  return new Date(`${isoDate}T00:00:00`).toISOString()
 }
 
-function instantRange(from: string, to: string) {
-  const start = new Date(`${from}T00:00:00`)
-  const end = new Date(`${to}T00:00:00`)
+function exclusiveEnd(isoDate: string) {
+  const end = new Date(`${isoDate}T00:00:00`)
   end.setDate(end.getDate() + 1)
-  return { from: start.toISOString(), to: end.toISOString() }
+  return end.toISOString()
 }
 
 const initial = defaultRange()
@@ -63,10 +58,21 @@ const applied = ref({ ...draft })
 const page = ref(1)
 const pageSize = ref(10)
 
+const actionOptions = computed(() => auditActionsFor(draft.entityType))
+
+watch(
+  () => draft.entityType,
+  (entityType) => {
+    if (!draft.action) return
+    const allowed = auditActionsFor(entityType).some((item) => item.value === draft.action)
+    if (!allowed) draft.action = ''
+  },
+)
+
 const request = computed(() => {
-  const range = instantRange(applied.value.from, applied.value.to)
   return {
-    ...range,
+    from: applied.value.from ? startOfDay(applied.value.from) : '',
+    to: applied.value.to ? exclusiveEnd(applied.value.to) : '',
     entityType: applied.value.entityType,
     action: applied.value.action,
     q: applied.value.q,
@@ -80,16 +86,13 @@ const rows = computed(() => events.data.value?.items ?? [])
 const total = computed(() => events.data.value?.total ?? 0)
 
 function apply() {
-  const range = resolveRange(draft.from, draft.to)
-  if (!range) {
+  if (draft.from && draft.to && draft.from > draft.to) {
     toast.error('The end date is before the start date.')
     return
   }
-  draft.from = range.from
-  draft.to = range.to
   applied.value = {
-    from: range.from,
-    to: range.to,
+    from: draft.from,
+    to: draft.to,
     entityType: draft.entityType,
     action: draft.action,
     q: draft.q.trim(),
@@ -98,9 +101,8 @@ function apply() {
 }
 
 function clear() {
-  const range = defaultRange()
-  draft.from = range.from
-  draft.to = range.to
+  draft.from = ''
+  draft.to = ''
   draft.entityType = ''
   draft.action = ''
   draft.q = ''
@@ -137,7 +139,7 @@ function clear() {
             placeholder="All"
             @update:model-value="draft.action = String($event ?? '')"
           >
-            <option v-for="item in AUDIT_ACTIONS" :key="item.value" :value="item.value">
+            <option v-for="item in actionOptions" :key="item.value" :value="item.value">
               {{ item.label }}
             </option>
           </NativeSelect>
@@ -159,7 +161,7 @@ function clear() {
         :columns="auditColumns"
         :data="rows"
         :pending="events.isPending.value"
-        empty-text="No audit events in this period."
+        empty-text="No audit events."
       />
       <TablePager
         v-if="total > 0"

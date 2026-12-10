@@ -54,8 +54,29 @@ export const AUDIT_ACTIONS = [
   { value: 'REVOKE', label: 'Revoke' },
 ] as const
 
+type AuditActionValue = (typeof AUDIT_ACTIONS)[number]['value']
+
+/** Actions each object actually records. Disable on Delegation and Delete on Toolkit are historical rows. */
+const ACTIONS_BY_ENTITY: Record<string, readonly AuditActionValue[]> = {
+  TMS_SESSION: ['CREATE', 'PAUSE', 'RESUME', 'END', 'DISCARD', 'ENABLE', 'DISABLE'],
+  EXERCISE: ['CREATE', 'UPDATE', 'DELETE', 'SUBMIT', 'APPROVE', 'RETURN'],
+  TOOLKIT: ['CREATE', 'UPDATE', 'DELETE', 'ENABLE', 'DISABLE'],
+  TIMESHEET_SYNC: ['CREATE'],
+  CENTER_LTH: ['CREATE', 'UPDATE', 'DELETE'],
+  CENTER_DOMAIN_HEAD: ['CREATE', 'UPDATE', 'DELETE'],
+  SUPPORT_CATEGORY: ['CREATE', 'UPDATE', 'DELETE'],
+  DELEGATION: ['CREATE', 'REVOKE', 'DISABLE'],
+}
+
 const entityLabels = new Map(AUDIT_ENTITY_TYPES.map((item) => [item.value, item.label]))
 const actionLabels = new Map(AUDIT_ACTIONS.map((item) => [item.value, item.label]))
+
+export function auditActionsFor(entityType?: string | null) {
+  const allowed = entityType ? ACTIONS_BY_ENTITY[entityType] : undefined
+  if (!allowed) return AUDIT_ACTIONS
+  const values = new Set<string>(allowed)
+  return AUDIT_ACTIONS.filter((item) => values.has(item.value))
+}
 
 export function auditEntityLabel(value?: string | null) {
   if (!value) return '—'
