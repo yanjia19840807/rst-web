@@ -11,7 +11,7 @@ import {
   useToolkitQuery,
 } from '../api/queries'
 import { cascadeHierarchy } from '../hierarchyCascade'
-import { kpiKey } from '../kpiKey'
+import { activeKpiRows, kpiKey } from '../kpiKey'
 import { emptyToolkitForm, toolkitEditorSchema, type ToolkitFormValues } from '../schemas/toolkit'
 import type { SharedKpiKey } from '../types'
 
@@ -63,11 +63,13 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
     () => values.pl3Code,
     () => values.supervisorPositionId,
     COUNTRY_CATALOG,
+    'catalog',
   )
   const candidatesQuery = useSharedKpiCandidatesQuery(
     () => values.pl3Code,
     () => values.supervisorPositionId,
     selectedCountries,
+    'lines',
   )
 
   const hierarchy = computed(() => hierarchyQuery.data.value ?? [])
@@ -108,16 +110,29 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
     },
   })
 
-  const selectedKpiRows = computed(() =>
-    sharedKpiSelections.value.map((selection) => {
+  const candidatesSettled = computed(
+    () =>
+      selectedCountries.value.length > 0 &&
+      candidatesQuery.isSuccess.value &&
+      !candidatesQuery.isFetching.value &&
+      !candidatesQuery.isPlaceholderData.value,
+  )
+
+  const selectedKpiRows = computed(() => {
+    const rows = activeKpiRows(
+      sharedKpiSelections.value,
+      selectedCountries.value,
+      candidates.value,
+      candidatesSettled.value,
+    )
+    return rows.map((selection) => {
       const match = candidates.value.find((item) => kpiKey(item) === kpiKey(selection))
       return {
         ...selection,
         deliveryHc: match?.deliveryHc ?? null,
-        missing: match == null && Boolean(syncDate.value || candidatesQuery.data.value),
       }
-    }),
-  )
+    })
+  })
 
   const hasMissingKpis = computed(() => selectedKpiRows.value.some((item) => item.missing))
 
@@ -268,15 +283,25 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
 
   const save = handleSubmit(
     async (payload) => {
+      const sharedKpiSelections = selectedKpiRows.value.map((row) => ({
+        carrier: row.carrier,
+        site: row.site,
+        customerCountry: row.customerCountry,
+      }))
+      if (sharedKpiSelections.length === 0) {
+        toast.error('Select at least one Shared KPI line.')
+        return
+      }
       if (hasMissingKpis.value) {
         toast.error('Remove or replace Shared KPI lines that are missing from the ACTIVE Monthly Timesheet.')
         return
       }
+      const input = { ...payload, sharedKpiSelections }
       try {
         if (resolvedId.value) {
-          await mutations.update.mutateAsync({ id: resolvedId.value, input: payload })
+          await mutations.update.mutateAsync({ id: resolvedId.value, input })
         } else {
-          await mutations.create.mutateAsync(payload)
+          await mutations.create.mutateAsync(input)
         }
         toast.success(resolvedId.value ? 'Toolkit updated.' : 'Toolkit created.')
         void router.push({ name: 'supervisor-toolkits' })

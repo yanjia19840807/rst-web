@@ -26,8 +26,20 @@ export const toolkitQueryKeys = {
     ] as const,
   detail: (id: string) => [...toolkitQueryKeys.all, 'detail', id] as const,
   hierarchy: () => [...toolkitQueryKeys.all, 'hierarchy'] as const,
-  candidates: (pl3Code: string, supervisorPositionId: string, countries: string[]) =>
-    [...toolkitQueryKeys.all, 'candidates', pl3Code, supervisorPositionId, ...countries] as const,
+  candidates: (
+    scope: 'catalog' | 'lines',
+    pl3Code: string,
+    supervisorPositionId: string,
+    countries: string[],
+  ) =>
+    [
+      ...toolkitQueryKeys.all,
+      'candidates',
+      scope,
+      pl3Code,
+      supervisorPositionId,
+      ...countries,
+    ] as const,
 }
 
 export function useManagedToolkitsQuery(
@@ -61,6 +73,7 @@ export function useSharedKpiCandidatesQuery(
   pl3Code: MaybeRefOrGetter<string>,
   supervisorPositionId: MaybeRefOrGetter<string>,
   countries: MaybeRefOrGetter<string[]>,
+  scope: 'catalog' | 'lines',
 ) {
   const resolvedPl3 = computed(() => toValue(pl3Code))
   const resolvedPosition = computed(() => toValue(supervisorPositionId))
@@ -68,6 +81,7 @@ export function useSharedKpiCandidatesQuery(
   return useQuery({
     queryKey: computed(() =>
       toolkitQueryKeys.candidates(
+        scope,
         resolvedPl3.value,
         resolvedPosition.value,
         resolvedCountries.value,
@@ -75,7 +89,10 @@ export function useSharedKpiCandidatesQuery(
     ),
     queryFn: () =>
       toolkitApi.candidates(resolvedPl3.value, resolvedPosition.value, resolvedCountries.value),
-    enabled: computed(() => Boolean(resolvedPl3.value && resolvedPosition.value)),
-    placeholderData: keepPreviousData,
+    enabled: computed(() => {
+      if (!resolvedPl3.value || !resolvedPosition.value) return false
+      return scope === 'catalog' || resolvedCountries.value.length > 0
+    }),
+    placeholderData: scope === 'lines' ? undefined : keepPreviousData,
   })
 }

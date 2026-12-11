@@ -1,23 +1,21 @@
-/** Splits values on commas, trims, and keeps first-seen literals. */
+/** Keeps each customer country whole. A comma is part of the Referential name. */
 export function distinctCommaTokens(
   values: Array<string | null | undefined> | null | undefined,
 ): string[] {
   const tokens: string[] = []
   const seen = new Set<string>()
   for (const value of values ?? []) {
-    if (!value) continue
-    for (const part of String(value).split(',')) {
-      const token = part.trim()
-      if (token && !seen.has(token)) {
-        seen.add(token)
-        tokens.push(token)
-      }
+    if (value == null) continue
+    const token = String(value).trim()
+    if (token && !seen.has(token)) {
+      seen.add(token)
+      tokens.push(token)
     }
   }
   return tokens
 }
 
-/** Customer Country display: split, dedupe, then join with commas. */
+/** Customer Country display: dedupe whole names, then join with commas. */
 export function joinCommaTokens(
   values: Array<string | null | undefined> | null | undefined,
 ): string {

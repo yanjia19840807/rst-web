@@ -31,6 +31,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:open': [value: boolean]
   blocked: [error: unknown]
+  resuming: []
+  resumed: []
 }>()
 
 const queryInput = ref('')
@@ -120,6 +122,7 @@ watch(
 )
 
 async function resumeSession(id: string) {
+  emit('resuming')
   try {
     await resume.mutateAsync(id)
     toast.success(`Resumed ${id}`)
@@ -131,6 +134,8 @@ async function resumeSession(id: string) {
       return
     }
     toast.error(error instanceof Error ? error.message : 'Could not resume the session.')
+  } finally {
+    emit('resumed')
   }
 }
 

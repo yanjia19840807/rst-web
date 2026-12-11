@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { activeKpiRows } from '../kpiKey'
 import { emptyToolkitForm, toolkitEditorSchema } from '../schemas/toolkit'
 import { hierarchyOptionKey } from '../types'
 
@@ -18,6 +19,39 @@ function validForm() {
     ],
   }
 }
+
+describe('activeKpiRows', () => {
+  const hongKong = {
+    carrier: 'CMA CGM',
+    site: 'CNCKG',
+    customerCountry: 'HONG KONG SAR, CHINA',
+  }
+  const china = { carrier: 'CMA CGM', site: 'CNCKG', customerCountry: 'CHINA' }
+
+  it('drops a line when its country is removed and does not call it missing', () => {
+    expect(activeKpiRows([hongKong, china], ['CHINA'], [china], true)).toEqual([
+      { ...china, missing: false },
+    ])
+  })
+
+  it('keeps a comma country when the settled candidates contain that exact line', () => {
+    expect(activeKpiRows([hongKong], ['HONG KONG SAR, CHINA'], [hongKong], true)).toEqual([
+      { ...hongKong, missing: false },
+    ])
+  })
+
+  it('does not mark a line missing while the candidate query has not settled', () => {
+    expect(activeKpiRows([hongKong], ['HONG KONG SAR, CHINA'], [], false)).toEqual([
+      { ...hongKong, missing: false },
+    ])
+  })
+
+  it('marks a settled line missing when the active snapshot does not contain it', () => {
+    expect(activeKpiRows([hongKong], ['HONG KONG SAR, CHINA'], [], true)).toEqual([
+      { ...hongKong, missing: true },
+    ])
+  })
+})
 
 describe('toolkitEditorSchema', () => {
   it('accepts a complete toolkit payload', () => {

@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button'
 
 import { consumeSessionExpiredRecovery } from '@/auth/sso'
 
-import { tmsApi } from '../api'
 import { useTmsSessionMutations } from '../api/mutations'
 import {
   tmsQueryKeys,
@@ -25,12 +24,11 @@ import { formatDuration, useTmsTimer } from '../composables/useTmsTimer'
 import { createSessionSchema, type SessionFormValues } from '../schemas/session'
 import { isActiveSessionConflict, recoverRunningSession, sessionNoFromConflict } from '../sessionRecovery'
 import { useTmsSessionStore } from '../stores/session'
-import type { PausedSessionMatch, TmsSession } from '../types'
+import type { TmsSession } from '../types'
 import CurrentSessionForm from './CurrentSessionForm.vue'
 import RunningSessionRecoveryDialog from './RunningSessionRecoveryDialog.vue'
 import AllSessionsDialog from './AllSessionsDialog.vue'
 import AllToolkitsDialog from './AllToolkitsDialog.vue'
-import PausedMatchDialog from './PausedMatchDialog.vue'
 import PausedSessionsDialog from './PausedSessionsDialog.vue'
 import SessionTimer from './SessionTimer.vue'
 
@@ -97,13 +95,18 @@ const [remarks] = defineField('remarks')
 const pausedDialogOpen = ref(false)
 const sessionsDialogOpen = ref(false)
 const toolkitsDialogOpen = ref(false)
-const matchOpen = ref(false)
-const matchPending = ref(false)
-const pausedMatch = ref<PausedSessionMatch | null>(null)
 const recoveryOpen = ref(false)
 const recoverySession = ref<TmsSession | null>(null)
 const promptedSessionIds = new Set<string>()
 let acceptingOwnSession = false
+
+function beginAcceptedSession() {
+  acceptingOwnSession = true
+}
+
+function finishAcceptedSession() {
+  acceptingOwnSession = false
+}
 let arrivalFlagCleared = false
 
 const selectedToolkit = computed(() =>
@@ -119,11 +122,8 @@ const noMatchingToolkit = computed(
   () => toolkitsQuery.isSuccess.value && !enabledToolkits.value.length,
 )
 
-const checkingMatch = ref(false)
 const busy = computed(
   () =>
-    checkingMatch.value ||
-    matchPending.value ||
     mutations.start.isPending.value ||
     mutations.pause.isPending.value ||
     mutations.resume.isPending.value ||
@@ -253,46 +253,14 @@ async function createSession(values: SessionFormValues) {
 }
 
 const startSession = handleSubmit(async (values) => {
-  const reference = values.reference.trim()
-  checkingMatch.value = true
   let startError: unknown
   try {
-    if (reference && values.toolkitId) {
-      const match = await tmsApi.pausedMatch(values.toolkitId, reference, values.subtaskId)
-      if (match.latest) {
-        pausedMatch.value = match
-        matchOpen.value = true
-        return
-      }
-    }
     await createSession(values)
   } catch (error) {
     startError = error
-  } finally {
-    checkingMatch.value = false
   }
   if (startError) await rejectUnlessConflict(startError, 'Could not start the session.')
 })
-
-async function confirmResumeMatch() {
-  const sessionNo = pausedMatch.value?.latest?.id
-  if (!sessionNo) return
-  matchPending.value = true
-  acceptingOwnSession = true
-  let resumeError: unknown
-  try {
-    const session = await mutations.resume.mutateAsync(sessionNo)
-    sessionStore.setCurrentSession(session)
-    matchOpen.value = false
-    toast.success('Session resumed.')
-  } catch (error) {
-    resumeError = error
-  } finally {
-    acceptingOwnSession = false
-    matchPending.value = false
-  }
-  if (resumeError) await rejectUnlessConflict(resumeError, 'Could not resume the session.')
-}
 
 const pauseSession = handleSubmit(async (values) => {
   if (!currentSession.value) return
@@ -452,14 +420,8 @@ function endFromRecovery() {
       v-model:open="pausedDialogOpen"
       :has-running-session="currentSession?.status === 'running'"
       @blocked="presentConflict"
-    />
-
-    <PausedMatchDialog
-      v-model:open="matchOpen"
-      :session="pausedMatch?.latest ?? null"
-      :match-count="pausedMatch?.matchCount ?? 0"
-      :pending="matchPending"
-      @resume="confirmResumeMatch"
+      @resuming="beginAcceptedSession"
+      @resumed="finishAcceptedSession"
     />
 
     <RunningSessionRecoveryDialog
