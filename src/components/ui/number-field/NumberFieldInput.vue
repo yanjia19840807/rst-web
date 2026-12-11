@@ -16,7 +16,7 @@ const props = withDefaults(
 
 const sizeClass = {
   default: 'h-9 rounded-lg px-2.5 py-1 text-base md:text-sm',
-  sm: 'h-8 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem]',
+  sm: 'h-8 rounded-[min(var(--radius-md),12px)] px-2.5 text-sm',
 } as const
 </script>
 

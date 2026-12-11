@@ -55,6 +55,8 @@ const slots = useSlots()
 const reason = ref('')
 const reasonError = ref('')
 const submitted = ref(false)
+/** Parent asked to close after confirm, while pending still blocked the close. */
+const closeWhenSettled = ref(false)
 
 const headerDescription = computed(() => props.description || props.warning || props.title)
 const extraWarning = computed(() => (props.description && props.warning ? props.warning : ''))
@@ -68,21 +70,33 @@ const hasExtra = computed(
 
 watch(open, (value, previous) => {
   // Keep the dialog visible while an async confirm is in flight.
+  // A close requested after confirm is applied once pending ends.
   if (!value && props.pending) {
+    if (submitted.value) closeWhenSettled.value = true
     open.value = true
     return
   }
   if (value) {
-    if (!previous) {
+    if (!previous && !closeWhenSettled.value) {
       submitted.value = false
       reasonError.value = ''
     }
     return
   }
+  closeWhenSettled.value = false
   reason.value = ''
   reasonError.value = ''
   if (previous && !submitted.value) emit('cancel')
 })
+
+watch(
+  () => props.pending,
+  (pending) => {
+    if (pending || !closeWhenSettled.value) return
+    closeWhenSettled.value = false
+    open.value = false
+  },
+)
 
 watch(reason, (value) => {
   if (value.trim()) reasonError.value = ''

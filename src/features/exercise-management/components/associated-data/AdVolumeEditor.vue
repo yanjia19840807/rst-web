@@ -1082,7 +1082,7 @@ async function confirmSlotImport() {
                 v-if="editKey === row.key"
                 v-model="month"
                 size="sm"
-                class="w-[180px]"
+                class="w-[180px] text-sm"
                 :invalid="Boolean(monthlyErrors.month)"
               />
               <span v-else>{{ row.month }}</span>
@@ -1162,7 +1162,7 @@ async function confirmSlotImport() {
                 size="sm"
                 aria-label="Volume date"
                 placeholder="Select date"
-                class="w-[180px]"
+                class="w-[180px] text-sm"
                 :invalid="Boolean(dailyErrors.volumeDate)"
               />
               <span v-else>{{ row.volumeDate }}</span>

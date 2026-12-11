@@ -399,7 +399,7 @@ async function onImportFile(event: Event) {
                 size="sm"
                 aria-label="Holiday date"
                 placeholder="Select date"
-                class="w-[180px]"
+                class="w-[180px] text-sm"
                 :invalid="Boolean(errors.holidayDate)"
               />
             </TableCell>
@@ -448,7 +448,7 @@ async function onImportFile(event: Event) {
                   size="sm"
                   aria-label="Holiday date"
                   placeholder="Select date"
-                  class="w-[180px]"
+                  class="w-[180px] text-sm"
                   :invalid="Boolean(errors.holidayDate)"
                 />
               </TableCell>
