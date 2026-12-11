@@ -42,7 +42,6 @@ import AdMetric from './AdMetric.vue'
 import { formatNumber } from './adTypes'
 import {
   SUPPORT_FREQUENCIES,
-  SUPPORT_UOMS,
   annualMultiplier,
   fteAnnualHours,
   hoursPerYear,
@@ -426,7 +425,7 @@ async function onImportFile(event: Event) {
                 <NativeSelect
                   v-model="frequencyCode"
                   size="sm"
-                  class="w-full"
+                  class="w-full min-w-[7.75rem]"
                   :aria-invalid="Boolean(errors.frequencyCode)"
                 >
                   <option
@@ -447,16 +446,13 @@ async function onImportFile(event: Event) {
                 />
               </TableCell>
               <TableCell>
-                <NativeSelect
+                <Input
                   v-model="unitOfMeasure"
                   size="sm"
-                  class="w-full"
+                  placeholder="UOM"
+                  maxlength="40"
                   :aria-invalid="Boolean(errors.unitOfMeasure)"
-                >
-                  <option v-for="uom in SUPPORT_UOMS" :key="uom" :value="uom">
-                    {{ uom }}
-                  </option>
-                </NativeSelect>
+                />
               </TableCell>
               <TableCell>
                 <NumberFieldControl
@@ -468,11 +464,15 @@ async function onImportFile(event: Event) {
               </TableCell>
               <TableCell>
                 <ReadOnlyField
+                  class="h-8 min-h-8"
                   :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
                 />
               </TableCell>
               <TableCell>
-                <ReadOnlyField :value="draftFte != null ? formatNumber(draftFte, 2) : '—'" />
+                <ReadOnlyField
+                  class="h-8 min-h-8"
+                  :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
+                />
               </TableCell>
               <TableCell>
                 <Input
@@ -526,7 +526,7 @@ async function onImportFile(event: Event) {
                   <NativeSelect
                     v-model="frequencyCode"
                     size="sm"
-                    class="w-full"
+                    class="w-full min-w-[7.75rem]"
                     :aria-invalid="Boolean(errors.frequencyCode)"
                   >
                     <option
@@ -547,16 +547,13 @@ async function onImportFile(event: Event) {
                   />
                 </TableCell>
                 <TableCell>
-                  <NativeSelect
+                  <Input
                     v-model="unitOfMeasure"
                     size="sm"
-                    class="w-full"
+                    placeholder="UOM"
+                    maxlength="40"
                     :aria-invalid="Boolean(errors.unitOfMeasure)"
-                  >
-                    <option v-for="uom in SUPPORT_UOMS" :key="uom" :value="uom">
-                      {{ uom }}
-                    </option>
-                  </NativeSelect>
+                  />
                 </TableCell>
                 <TableCell>
                   <NumberFieldControl
@@ -568,11 +565,15 @@ async function onImportFile(event: Event) {
                 </TableCell>
                 <TableCell>
                   <ReadOnlyField
+                    class="h-8 min-h-8"
                     :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
                   />
                 </TableCell>
                 <TableCell>
-                  <ReadOnlyField :value="draftFte != null ? formatNumber(draftFte, 2) : '—'" />
+                  <ReadOnlyField
+                    class="h-8 min-h-8"
+                    :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
+                  />
                 </TableCell>
                 <TableCell>
                   <Input

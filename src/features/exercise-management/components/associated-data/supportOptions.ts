@@ -4,19 +4,6 @@ export const SUPPORT_FREQUENCIES = [
   { value: 'MONTHLY', label: 'Monthly' },
 ] as const
 
-export const SUPPORT_UOMS = [
-  'Cases',
-  'Packs',
-  'Queries',
-  'Sessions',
-  'Emails',
-  'Tickets',
-  'Calls',
-  'Documents',
-  'Hours',
-  'Other',
-] as const
-
 /** BRD: Daily → WorkingDays; Weekly → 52; Monthly → 12. */
 export function annualMultiplier(
   frequencyCode: string,

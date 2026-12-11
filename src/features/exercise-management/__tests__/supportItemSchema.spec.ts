@@ -11,6 +11,7 @@ describe('supportItemFormSchema', () => {
     expect(paths).toContain('categoryId')
     expect(paths).toContain('activity')
     expect(paths).toContain('volume')
+    expect(paths).toContain('unitOfMeasure')
     expect(paths).toContain('workloadPerUnitMinutes')
   })
 
@@ -49,7 +50,7 @@ describe('supportItemFormSchema', () => {
         activity: 'Inbox triage',
         frequencyCode: 'MONTHLY',
         volume: 12,
-        unitOfMeasure: 'Tickets',
+        unitOfMeasure: 'Pallets',
         workloadPerUnitMinutes: 8,
         comments: 'Peak season only',
       }).success,

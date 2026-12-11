@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { SUPPORT_FREQUENCIES, SUPPORT_UOMS } from '../components/associated-data/supportOptions'
+import { SUPPORT_FREQUENCIES } from '../components/associated-data/supportOptions'
 import type { SupportItem, SupportItemRequest } from '../types'
 
 const FREQUENCY_CODES = SUPPORT_FREQUENCIES.map((item) => item.value)
@@ -33,9 +33,9 @@ export const supportItemFormSchema = z.object({
     }),
   unitOfMeasure: z
     .string()
-    .refine((value) => (SUPPORT_UOMS as readonly string[]).includes(value), {
-      message: 'Select a unit of measure.',
-    }),
+    .trim()
+    .min(1, 'UOM is required.')
+    .max(40, 'UOM must be 40 characters or fewer.'),
   workloadPerUnitMinutes: z
     .union([z.number(), z.null()])
     .superRefine((value, ctx) => {
@@ -68,7 +68,7 @@ export function emptySupportItemForm(
     activity: '',
     frequencyCode: 'MONTHLY',
     volume: null,
-    unitOfMeasure: SUPPORT_UOMS[0],
+    unitOfMeasure: '',
     workloadPerUnitMinutes: null,
     comments: '',
   }
@@ -93,7 +93,7 @@ export function toSupportItemRequest(values: SupportItemFormValues): SupportItem
     activity: values.activity.trim(),
     frequencyCode: values.frequencyCode,
     volume: Number(values.volume),
-    unitOfMeasure: values.unitOfMeasure,
+    unitOfMeasure: values.unitOfMeasure.trim(),
     workloadPerUnitMinutes: Number(values.workloadPerUnitMinutes),
     comments: values.comments.trim() || null,
   }
