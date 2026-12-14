@@ -20,8 +20,8 @@ const SHARE_POINT_TIMEOUT_MS = 15 * 60 * 1000
 export function useStartSharePointSync() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async () => {
-      await timesheetSyncApi.startSharePoint()
+    mutationFn: async (kinds: string[]) => {
+      await timesheetSyncApi.startSharePoint(kinds)
       const deadline = Date.now() + SHARE_POINT_TIMEOUT_MS
       while (Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, SHARE_POINT_POLL_MS))

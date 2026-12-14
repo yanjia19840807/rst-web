@@ -61,6 +61,12 @@ export const sourceDataApi = {
     apiRequest<ReferentialSnapshot<ReferentialMapping>>(`${base}/referential/country-mappings`),
   download: (id: string, fallbackName: string) =>
     downloadExcel(`${base}/snapshots/${id}/file`, fallbackName),
+  sharePointStatus: () => apiRequest<{ running: boolean }>(`${base}/sharepoint`),
+  startSharePoint: (kinds: string[]) =>
+    apiRequest<{ running: boolean }>(`${base}/sharepoint`, {
+      method: 'POST',
+      body: JSON.stringify({ kinds }),
+    }),
   upload: async (kind: 'myhr' | 'skpi', file: File) => {
     const form = new FormData()
     form.append('file', file)

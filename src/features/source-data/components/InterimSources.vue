@@ -4,6 +4,7 @@ import { toast } from 'vue-sonner'
 import { useQueryClient } from '@tanstack/vue-query'
 
 import QueryPanel from '@/components/QueryPanel.vue'
+import SharePointSyncDialog from '@/components/SharePointSyncDialog.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -44,6 +45,12 @@ const page = ref(1)
 const pageSize = ref(10)
 const sort = ref<ColumnSort | null>(null)
 const uploading = ref<'myhr' | 'skpi' | null>(null)
+const sharePointOpen = ref(false)
+const sharePointPending = ref(false)
+const sharePointOptions = [
+  { id: 'MYHR', label: 'MyHR' },
+  { id: 'SHARED_KPI', label: 'SKPI' },
+]
 const siteOpen = ref(false)
 const issuesOpen = ref(false)
 const issuesRunId = ref<string | null>(null)
@@ -141,6 +148,40 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
   }
 }
 
+function openSharePointSync() {
+  if (sharePointPending.value || uploading.value) return
+  sharePointOpen.value = true
+}
+
+async function syncFromSharePoint(kinds: string[]) {
+  sharePointOpen.value = false
+  if (sharePointPending.value) return
+  sharePointPending.value = true
+  try {
+    await sourceDataApi.startSharePoint(kinds)
+    const deadline = Date.now() + 15 * 60 * 1000
+    let finished = false
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      const status = await sourceDataApi.sharePointStatus()
+      if (!status.running) {
+        finished = true
+        break
+      }
+    }
+    if (!finished) {
+      throw new Error('SharePoint sync is still running. Refresh this page in a few minutes.')
+    }
+    await queryClient.invalidateQueries({ queryKey: sourceDataQueryKeys.all })
+    await queryClient.invalidateQueries({ queryKey: ['timesheet-sync'] })
+    toast.success('SharePoint sync finished. ACTIVE snapshots shows the recomputed files.')
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : 'Could not sync from SharePoint.')
+  } finally {
+    sharePointPending.value = false
+  }
+}
+
 async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -179,6 +220,9 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
     <div class="flex flex-wrap items-center justify-end gap-2">
       <input ref="myHrInput" type="file" accept=".xlsx" class="hidden" @change="onFile('myhr', $event)" />
       <input ref="skpiInput" type="file" accept=".xlsx" class="hidden" @change="onFile('skpi', $event)" />
+      <Button variant="outline" :loading="sharePointPending" @click="openSharePointSync">
+        {{ sharePointPending ? 'Syncing…' : 'Sync from SharePoint' }}
+      </Button>
       <Button variant="outline" @click="openSite()">Site mapping</Button>
       <Button variant="outline" :loading="uploading === 'myhr'" @click="myHrInput?.click()">
         Upload MyHR
@@ -187,6 +231,14 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
         Upload SKPI
       </Button>
     </div>
+
+    <SharePointSyncDialog
+      v-model:open="sharePointOpen"
+      :options="sharePointOptions"
+      :pending="sharePointPending"
+      description="Recompute the current ACTIVE file for each selection. MyHR reads center source again. SKPI also reads the GBS Process list, REF Customer Country, Country Mapping, and site mapping."
+      @confirm="syncFromSharePoint"
+    />
 
     <Card>
       <CardHeader>

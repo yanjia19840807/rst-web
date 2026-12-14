@@ -4,6 +4,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
 import QueryPanel from '@/components/QueryPanel.vue'
+import SharePointSyncDialog from '@/components/SharePointSyncDialog.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -107,6 +108,11 @@ const alertOpen = ref(false)
 const domainHeadOpen = ref(false)
 const downloadingIds = ref<string[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
+const sharePointOpen = ref(false)
+const sharePointOptions = [
+  { id: 'DAILY', label: 'Daily report' },
+  { id: 'MONTHLY', label: 'Monthly report' },
+]
 const canConfigureDomainHeads = computed(() => session.hasPermission(PERMISSIONS.domainHeadConfig))
 
 const overview = computed(() => overviewQuery.data.value)
@@ -230,10 +236,16 @@ watch(
   },
 )
 
-async function syncFromSharePoint() {
+function openSharePointSync() {
+  if (!canSyncSharePoint.value || sharePointMutation.isPending.value) return
+  sharePointOpen.value = true
+}
+
+async function syncFromSharePoint(kinds: string[]) {
+  sharePointOpen.value = false
   if (!canSyncSharePoint.value || sharePointMutation.isPending.value) return
   try {
-    await sharePointMutation.mutateAsync()
+    await sharePointMutation.mutateAsync(kinds)
     toast.success('SharePoint sync finished. Recent uploads shows each center.')
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not sync from SharePoint.')
@@ -319,7 +331,7 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
         v-if="canSyncSharePoint"
         variant="outline"
         :loading="sharePointMutation.isPending.value"
-        @click="syncFromSharePoint"
+        @click="openSharePointSync"
       >
         {{ sharePointMutation.isPending.value ? 'Syncing…' : 'Sync from SharePoint' }}
       </Button>
@@ -331,6 +343,14 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
         {{ uploadMutation.isPending.value ? 'Uploading…' : 'Upload and sync' }}
       </Button>
     </div>
+
+    <SharePointSyncDialog
+      v-model:open="sharePointOpen"
+      :options="sharePointOptions"
+      :pending="sharePointMutation.isPending.value"
+      description="Pull the selected reports from SharePoint and recompute them. The GBS Process list is read again. Monthly also reads REF Customer Country and the newest Country Mapping workbook."
+      @confirm="syncFromSharePoint"
+    />
 
     <Alert v-if="missingActiveKinds.length" variant="warning">
       <TriangleAlert />
