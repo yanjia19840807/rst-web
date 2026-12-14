@@ -332,6 +332,16 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/admin/database-backup',
+    name: 'admin-database-backup',
+    component: () => import('@/pages/admin/DatabaseBackupPage.vue'),
+    meta: {
+      title: 'Database backup',
+      subtitle: 'Download a SQL snapshot to restore on a local PostgreSQL.',
+      roles: ['admin'],
+    },
+  },
+  {
     path: '/admin/support-categories',
     name: 'admin-support-categories',
     component: () => import('@/pages/admin/SupportCategoriesPage.vue'),

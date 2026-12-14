@@ -95,6 +95,11 @@ export const menuItems: readonly MenuItem[] = [
     to: '/admin/audit',
     permission: PERMISSIONS.auditRead,
   },
+  {
+    label: 'Database backup',
+    to: '/admin/database-backup',
+    permission: PERMISSIONS.databaseBackup,
+  },
 ]
 
 export function isMenuItemActive(item: MenuItem, path: string) {

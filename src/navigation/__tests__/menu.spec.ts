@@ -41,6 +41,7 @@ describe('menu order', () => {
       'Support Categories',
       'Regions',
       'Audit',
+      'Database backup',
     ])
   })
 })

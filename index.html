@@ -101,33 +101,138 @@
       .boot-header,
       .boot-footer {
         box-sizing: border-box;
-        border-color: #d4dde9;
         background: #fff;
       }
       html.dark .boot-header,
       html.dark .boot-footer {
-        border-color: rgb(255 255 255 / 12%);
         background: #0e2037;
       }
       .boot-header {
         display: flex;
         min-height: 64px;
         align-items: center;
-        border-bottom: 1px solid;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid #d4dde9;
         padding: 12px 16px;
+      }
+      html.dark .boot-header {
+        border-bottom-color: rgb(255 255 255 / 12%);
+      }
+      .boot-heading {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+      }
+      .boot-title,
+      .boot-user,
+      .boot-dot,
+      .boot-line {
+        background: #eef2f7;
+      }
+      html.dark .boot-title,
+      html.dark .boot-user,
+      html.dark .boot-dot,
+      html.dark .boot-line {
+        background: #172c47;
+      }
+      .boot-title {
+        display: none;
+        width: 9.5rem;
+        height: 0.875rem;
+        border-radius: 999px;
+      }
+      .boot-tools {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .boot-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 0.375rem;
+      }
+      .boot-user {
+        display: none;
+        width: 6.5rem;
+        height: 0.75rem;
+        border-radius: 999px;
+      }
+      .boot-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 20px 12px;
+      }
+      .boot-nav span {
+        display: block;
+        height: 36px;
+        border-radius: 0.375rem;
+        background: rgb(255 255 255 / 7%);
+      }
+      html.dark .boot-nav span {
+        background: rgb(255 255 255 / 6%);
+      }
+      .boot-nav span:first-child {
+        background: #173a6b;
+      }
+      .boot-nav span:nth-child(2) {
+        width: 78%;
+      }
+      .boot-nav span:nth-child(3) {
+        width: 64%;
+      }
+      .boot-nav span:nth-child(4) {
+        width: 86%;
+      }
+      .boot-nav span:nth-child(5) {
+        width: 58%;
       }
       .boot-main {
         min-height: 0;
         flex: 1;
+        padding: 20px 16px;
+      }
+      .boot-line {
+        display: block;
+        width: 11rem;
+        height: 1rem;
+        border-radius: 999px;
+      }
+      .boot-line-short {
+        width: 17rem;
+        max-width: 70%;
+        height: 0.75rem;
+        margin-top: 10px;
+        background: #e7eef5;
+      }
+      html.dark .boot-line-short {
+        background: #14263d;
+      }
+      .boot-card {
+        display: block;
+        height: 7.5rem;
+        margin-top: 20px;
+        border: 1px solid #e7eef5;
+        border-radius: 0.375rem;
+        background: #fff;
+      }
+      html.dark .boot-card {
+        border-color: rgb(255 255 255 / 8%);
+        background: #0e2037;
       }
       .boot-footer {
-        border-top: 1px solid;
+        border-top: 1px solid #d4dde9;
         padding: 12px 16px;
         color: #5d6b80;
         font-size: 12px;
         text-align: center;
       }
       html.dark .boot-footer {
+        border-top-color: rgb(255 255 255 / 12%);
         color: #a8b7c9;
       }
       .boot-mark {
@@ -164,9 +269,14 @@
       }
       @media (min-width: 640px) {
         .boot-header,
-        .boot-footer {
+        .boot-footer,
+        .boot-main {
           padding-right: 24px;
           padding-left: 24px;
+        }
+        .boot-title,
+        .boot-user {
+          display: block;
         }
       }
       @media (min-width: 1024px) {
@@ -219,12 +329,30 @@
             <span class="boot-mark">RST</span>
             <span class="boot-name">Right Sizing Tool</span>
           </div>
+          <div class="boot-nav">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
         </aside>
         <div class="boot-body">
           <header class="boot-header">
-            <span class="boot-mark boot-mark-header" aria-hidden="true">RST</span>
+            <span class="boot-heading">
+              <span class="boot-mark boot-mark-header" aria-hidden="true">RST</span>
+              <span class="boot-title"></span>
+            </span>
+            <span class="boot-tools">
+              <span class="boot-dot"></span>
+              <span class="boot-user"></span>
+            </span>
           </header>
-          <main class="boot-main"></main>
+          <main class="boot-main">
+            <span class="boot-line"></span>
+            <span class="boot-line boot-line-short"></span>
+            <span class="boot-card"></span>
+          </main>
           <footer class="boot-footer">
             © <script>document.write(new Date().getFullYear())</script> CMA CGM Group
           </footer>
