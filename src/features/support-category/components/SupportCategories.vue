@@ -298,7 +298,7 @@ async function saveUpdate(
                 </TableCell>
               </template>
               <template v-else>
-                <TableCell class="max-w-sm font-medium whitespace-normal align-top break-words">
+                <TableCell class="max-w-sm font-medium whitespace-normal break-words">
                   {{ row.name }}
                 </TableCell>
                 <TableCell>{{ row.displayOrder }}</TableCell>
