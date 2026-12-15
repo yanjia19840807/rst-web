@@ -195,7 +195,7 @@ watch(
       center.value = locked
       return
     }
-    if (!center.value && rows?.length) center.value = rows[0]?.center ?? ''
+    if (!center.value && rows?.length === 1) center.value = rows[0]?.center ?? ''
   },
   { immediate: true },
 )

@@ -27,7 +27,7 @@ import {
 import type { TimesheetSyncOverviewQuery, TimesheetSyncRunHeader } from '@/features/timesheet-sync/types'
 
 import { sourceDataApi } from '../api'
-import { sourceDataQueryKeys } from '../queries'
+import { sourceDataQueryKeys, useCenterSourcesQuery } from '../queries'
 import { sourceKindLabel } from '../labels'
 import SiteMappingDialog from './SiteMappingDialog.vue'
 
@@ -38,6 +38,23 @@ const interimKinds = [
 const periodKinds = ['SHARED_KPI']
 
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
+const sourcesQuery = useCenterSourcesQuery()
+const sharePointCenters = computed(() =>
+  (sourcesQuery.data.value ?? [])
+    .filter((row) => row.mode === 'MYHR_SKPI' || row.pendingMode === 'MYHR_SKPI')
+    .map((row) => ({
+      id: row.center,
+      label:
+        row.pendingMode === 'MYHR_SKPI' && row.mode !== 'MYHR_SKPI'
+          ? `${row.center} (pending)`
+          : row.center,
+    })),
+)
+const defaultSyncCenters = computed(() =>
+  (sourcesQuery.data.value ?? [])
+    .filter((row) => row.mode === 'MYHR_SKPI')
+    .map((row) => row.center),
+)
 const queryClient = useQueryClient()
 const draft = reactive(emptyTimesheetSyncFilters())
 const applied = reactive(emptyTimesheetSyncFilters())
@@ -153,12 +170,12 @@ function openSharePointSync() {
   sharePointOpen.value = true
 }
 
-async function syncFromSharePoint(kinds: string[]) {
+async function syncFromSharePoint(selection: { kinds: string[]; centers: string[] }) {
   sharePointOpen.value = false
   if (sharePointPending.value) return
   sharePointPending.value = true
   try {
-    await sourceDataApi.startSharePoint(kinds)
+    await sourceDataApi.startSharePoint(selection)
     const deadline = Date.now() + 15 * 60 * 1000
     let finished = false
     while (Date.now() < deadline) {
@@ -235,8 +252,10 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
     <SharePointSyncDialog
       v-model:open="sharePointOpen"
       :options="sharePointOptions"
+      :centers="sharePointCenters"
+      :default-center-ids="defaultSyncCenters"
       :pending="sharePointPending"
-      description="Recompute the current ACTIVE file for each selection. MyHR reads center source again. SKPI also reads the GBS Process list, REF Customer Country, Country Mapping, and site mapping."
+      description="Recompute the current ACTIVE file for the selected reports and centers. Centers already on MyHR + SKPI start checked. A center pending a switch here is listed and starts unchecked. Unchecked centers keep their current rows."
       @confirm="syncFromSharePoint"
     />
 

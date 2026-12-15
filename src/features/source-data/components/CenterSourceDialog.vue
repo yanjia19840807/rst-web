@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ListLoading from '@/components/ListLoading.vue'
 
 import { sourceDataApi } from '../api'
@@ -34,10 +35,14 @@ const centersQuery = useCenterSourcesQuery()
 const drafts = ref<Record<string, CenterSourceMode>>({})
 const saving = ref(false)
 const saveError = ref('')
+const confirmOpen = ref(false)
 
 const rows = computed(() => centersQuery.data.value ?? [])
+function selectedMode(center: string, mode: CenterSourceMode, pendingMode: CenterSourceMode | null) {
+  return drafts.value[center] ?? pendingMode ?? mode
+}
 const dirty = computed(() =>
-  rows.value.some((row) => drafts.value[row.center] && drafts.value[row.center] !== row.mode),
+  rows.value.some((row) => selectedMode(row.center, row.mode, row.pendingMode) !== (row.pendingMode ?? row.mode)),
 )
 
 watch(
@@ -46,7 +51,7 @@ watch(
     saveError.value = ''
     if (!open.value) return
     const next: Record<string, CenterSourceMode> = {}
-    for (const row of centersQuery.data.value ?? []) next[row.center] = row.mode
+    for (const row of centersQuery.data.value ?? []) next[row.center] = row.pendingMode ?? row.mode
     drafts.value = next
   },
   { immediate: true },
@@ -56,22 +61,28 @@ watch(dirty, (value) => {
   if (value) saveError.value = ''
 })
 
-async function save() {
+function save() {
   if (saving.value) return
   if (!dirty.value) {
     saveError.value = 'No changes to save.'
     return
   }
   saveError.value = ''
+  confirmOpen.value = true
+}
+
+async function commit() {
+  if (saving.value) return
   saving.value = true
   try {
     for (const row of rows.value) {
       const mode = drafts.value[row.center]
-      if (!mode || mode === row.mode) continue
+      if (!mode || mode === (row.pendingMode ?? row.mode)) continue
       await sourceDataApi.updateCenter(row.center, mode)
     }
     await queryClient.invalidateQueries({ queryKey: sourceDataQueryKeys.all })
-    toast.success('Center source saved.')
+    toast.success('Center source saved. The current import stays in effect until the new source syncs.')
+    confirmOpen.value = false
     open.value = false
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not save center source.')
@@ -104,13 +115,19 @@ async function save() {
               <TableCell class="font-medium">{{ row.center }}</TableCell>
               <TableCell>
                 <NativeSelect
-                  :model-value="drafts[row.center] ?? row.mode"
+                  :model-value="drafts[row.center] ?? row.pendingMode ?? row.mode"
                   class="w-[180px]"
                   @update:model-value="drafts[row.center] = String($event) as CenterSourceMode"
                 >
                   <option value="TIMESHEET">Timesheet</option>
                   <option value="MYHR_SKPI">MyHR + SKPI</option>
                 </NativeSelect>
+                <p
+                  v-if="row.pendingMode && (drafts[row.center] ?? row.pendingMode) === row.pendingMode"
+                  class="mt-1 text-xs text-muted-foreground"
+                >
+                  Pending. Still reading {{ row.mode === 'TIMESHEET' ? 'Timesheet' : 'MyHR + SKPI' }}.
+                </p>
               </TableCell>
             </TableRow>
           </TableBody>
@@ -118,7 +135,7 @@ async function save() {
       </div>
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3 sm:items-center">
         <p class="text-left text-sm text-muted-foreground sm:mr-auto sm:max-w-xs">
-          Changing a center's source does not delete data already uploaded from the other source.
+          A change stays pending until that source is synced. Switching back to the current source cancels it.
         </p>
         <Button type="button" variant="outline" :disabled="saving" @click="open = false">
           Cancel
@@ -130,4 +147,13 @@ async function save() {
       </DialogFooter>
     </DialogContent>
   </Dialog>
+  <ConfirmDialog
+    v-model:open="confirmOpen"
+    title="Change center source"
+    description="Until the next sync of the new source succeeds, the current import and mappings stay in effect. Switching back to the current source before that sync cancels the change."
+    confirm-label="Save"
+    confirm-variant="default"
+    :pending="saving"
+    @confirm="commit"
+  />
 </template>

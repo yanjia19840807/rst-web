@@ -54,10 +54,10 @@ export const timesheetSyncApi = {
       body: JSON.stringify(config),
     }),
   sharePointStatus: () => apiRequest<SharePointSyncStatus>(`${base}/sharepoint`),
-  startSharePoint: (kinds: string[]) =>
+  startSharePoint: (selection: { kinds: string[]; centers: string[] }) =>
     apiRequest<SharePointSyncStatus>(`${base}/sharepoint`, {
       method: 'POST',
-      body: JSON.stringify({ kinds }),
+      body: JSON.stringify(selection),
     }),
   upload: async (file: File) => {
     const form = new FormData()

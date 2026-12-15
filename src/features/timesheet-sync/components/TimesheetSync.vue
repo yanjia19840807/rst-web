@@ -58,6 +58,22 @@ const timesheetCenters = computed(
         .map((row) => row.center),
     ),
 )
+const sharePointCenters = computed(() =>
+  (sourcesQuery.data.value ?? [])
+    .filter((row) => row.mode === 'TIMESHEET' || row.pendingMode === 'TIMESHEET')
+    .map((row) => ({
+      id: row.center,
+      label:
+        row.pendingMode === 'TIMESHEET' && row.mode !== 'TIMESHEET'
+          ? `${row.center} (pending)`
+          : row.center,
+    })),
+)
+const defaultSyncCenters = computed(() =>
+  (sourcesQuery.data.value ?? [])
+    .filter((row) => row.mode === 'TIMESHEET')
+    .map((row) => row.center),
+)
 const centerOptions = computed(() => {
   if (props.lockCenter) return [props.lockCenter]
   return catalog.items
@@ -241,11 +257,11 @@ function openSharePointSync() {
   sharePointOpen.value = true
 }
 
-async function syncFromSharePoint(kinds: string[]) {
+async function syncFromSharePoint(selection: { kinds: string[]; centers: string[] }) {
   sharePointOpen.value = false
   if (!canSyncSharePoint.value || sharePointMutation.isPending.value) return
   try {
-    await sharePointMutation.mutateAsync(kinds)
+    await sharePointMutation.mutateAsync(selection)
     toast.success('SharePoint sync finished. Recent uploads shows each center.')
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not sync from SharePoint.')
@@ -347,8 +363,10 @@ async function downloadRun(row: TimesheetSyncRunHeader) {
     <SharePointSyncDialog
       v-model:open="sharePointOpen"
       :options="sharePointOptions"
+      :centers="sharePointCenters"
+      :default-center-ids="defaultSyncCenters"
       :pending="sharePointMutation.isPending.value"
-      description="Pull the selected reports from SharePoint and recompute them. The GBS Process list is read again. Monthly also reads REF Customer Country and the newest Country Mapping workbook."
+      description="Pull the selected reports for the selected centers. Centers already on Timesheet start checked. A center pending a switch to Timesheet is listed and starts unchecked."
       @confirm="syncFromSharePoint"
     />
 

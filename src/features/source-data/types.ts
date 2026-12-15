@@ -3,6 +3,7 @@ export type CenterSourceMode = 'TIMESHEET' | 'MYHR_SKPI'
 export type CenterSource = {
   center: string
   mode: CenterSourceMode
+  pendingMode: CenterSourceMode | null
 }
 
 export type SiteMapping = {

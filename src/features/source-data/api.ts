@@ -62,10 +62,10 @@ export const sourceDataApi = {
   download: (id: string, fallbackName: string) =>
     downloadExcel(`${base}/snapshots/${id}/file`, fallbackName),
   sharePointStatus: () => apiRequest<{ running: boolean }>(`${base}/sharepoint`),
-  startSharePoint: (kinds: string[]) =>
+  startSharePoint: (selection: { kinds: string[]; centers: string[] }) =>
     apiRequest<{ running: boolean }>(`${base}/sharepoint`, {
       method: 'POST',
-      body: JSON.stringify({ kinds }),
+      body: JSON.stringify(selection),
     }),
   upload: async (kind: 'myhr' | 'skpi', file: File) => {
     const form = new FormData()

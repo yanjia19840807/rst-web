@@ -359,22 +359,22 @@ async function confirmSave() {
                     : 'This Center has no GBS Domain in the ACTIVE Monthly Timesheet.'
                 }}
               </p>
-              <Table v-else>
+              <Table v-else class="table-fixed">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Domain</TableHead>
+                    <TableHead class="w-[34%]">Domain</TableHead>
                     <TableHead>Positions</TableHead>
-                    <TableHead class="w-32">Status</TableHead>
+                    <TableHead class="w-28">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow v-for="row in rows" :key="row.domain">
-                    <TableCell class="font-medium">{{ row.domain }}</TableCell>
-                    <TableCell>
+                    <TableCell class="font-medium whitespace-normal">{{ row.domain }}</TableCell>
+                    <TableCell class="overflow-hidden whitespace-normal">
                       <PositionSelect
                         v-model:many="drafts[row.domain]"
                         :center="center"
-                        trigger-class="w-full"
+                        trigger-class="w-full max-w-full"
                       />
                     </TableCell>
                     <TableCell>

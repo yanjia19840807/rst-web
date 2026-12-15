@@ -152,7 +152,7 @@ watch(
 
 <template>
   <Popover v-model:open="open">
-    <div :class="cn(pickerTriggerWrapClass, 'w-full min-w-0 max-w-full', triggerClass)">
+    <div :class="cn(pickerTriggerWrapClass, 'w-full min-w-0 max-w-full overflow-hidden', triggerClass)">
       <PopoverTrigger as-child>
         <Button
           v-if="!multiple"
@@ -186,7 +186,7 @@ watch(
           :class="
             cn(
               pickerTriggerClass,
-              'inline-flex h-auto min-h-9 w-full min-w-0 cursor-pointer flex-wrap items-center justify-start gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-sm shadow-xs hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+              'inline-flex h-auto min-h-9 w-full min-w-0 max-w-full cursor-pointer flex-wrap items-center justify-start gap-1.5 overflow-hidden rounded-lg border border-border bg-card px-2.5 py-1 text-sm shadow-xs hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
               canClear && 'pr-8',
               disabled && 'pointer-events-none opacity-50',
             )
@@ -205,9 +205,9 @@ watch(
             v-for="row in selectedMany"
             :key="row.id"
             variant="secondary"
-            class="gap-1 pr-1 font-normal"
+            class="min-w-0 max-w-full shrink gap-1 overflow-hidden pr-1 font-normal"
           >
-            <span class="max-w-64 truncate" :title="selectionLabel(row)">{{ selectionLabel(row) }}</span>
+            <span class="min-w-0 truncate" :title="selectionLabel(row)">{{ selectionLabel(row) }}</span>
             <button
               type="button"
               class="rounded-sm text-muted-foreground hover:text-foreground"
