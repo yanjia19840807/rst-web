@@ -13,7 +13,7 @@ import { joinCommaTokens } from '@/lib/commaTokens'
 
 import { exerciseNoLink } from '../reportSubmission'
 import { displayOrDash, formatHc, formatVolume } from '../reportFormat'
-import type { SupportCategorySummary, SupportRow } from '../types'
+import type { SupportCategorySummary, SupportRepositoryResponse, SupportRow } from '../types'
 
 export const SUPPORT_SORT_COLUMNS = new Set([
   'exerciseNo',
@@ -52,6 +52,7 @@ export type SupportRowColumnOptions = {
   onToolkitInfo?: (row: SupportRow) => void
   sort?: ColumnSort | null
   onSort?: (id: string) => void
+  totals?: Pick<SupportRepositoryResponse, 'totalSupportFte'> | null
 }
 
 const categoryHelper = createColumnHelper<SupportCategorySummary>()
@@ -65,16 +66,23 @@ function joinedCountries(values: string[] | null | undefined) {
   return displayOrDash(joinCommaTokens(values))
 }
 
-export function createSupportCategoryColumns(): ColumnDef<SupportCategorySummary>[] {
+export function createSupportCategoryColumns(
+  totals?: Pick<SupportRepositoryResponse, 'totalSupportFte'> | null,
+): ColumnDef<SupportCategorySummary>[] {
   return [
-    categoryHelper.accessor('category', { header: 'Standard Category' }),
+    categoryHelper.accessor('category', {
+      header: 'Standard Category',
+      footer: () => 'Total',
+    }),
     categoryHelper.accessor((row) => formatHc(row.supportFte), {
       id: 'supportFte',
       header: withUnit('Support', FieldUnit.fte),
+      footer: () => formatHc(totals?.totalSupportFte),
     }),
     categoryHelper.accessor((row) => row.pctOfSupport || '—', {
       id: 'pctOfSupport',
       header: '% of support FTE',
+      footer: () => (Number(totals?.totalSupportFte) > 0 ? '100.0%' : '0.0%'),
     }),
   ] as ColumnDef<SupportCategorySummary>[]
 }
@@ -86,6 +94,7 @@ export function createSupportRowColumns(
   return [
     rowHelper.accessor('exerciseNo', {
       header: header('Exercise No', 'exerciseNo'),
+      footer: () => 'Total',
       cell: ({ row }) =>
         exerciseNoLink('support', row.original.exerciseNo, row.original.submissionId),
     }),
@@ -125,6 +134,7 @@ export function createSupportRowColumns(
     rowHelper.accessor((row) => formatHc(row.fte), {
       id: 'fte',
       header: header(withUnit('Support', FieldUnit.fte), 'fte'),
+      footer: () => formatHc(options.totals?.totalSupportFte),
     }),
     rowHelper.accessor((row) => row.comments || '—', {
       id: 'comments',

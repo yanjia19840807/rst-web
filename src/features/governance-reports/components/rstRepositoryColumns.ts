@@ -11,7 +11,7 @@ import { FieldUnit, withUnit } from '@/features/exercise-management/fieldUnits'
 
 import { exerciseNoLink } from '../reportSubmission'
 import { formatHc } from '../reportFormat'
-import type { RepositoryRow } from '../types'
+import type { RepositoryListView, RepositoryRow } from '../types'
 import CapacityCell from './CapacityCell.vue'
 
 export const REPOSITORY_SORT_COLUMNS = new Set([
@@ -53,6 +53,10 @@ export type RstRepositoryColumnOptions = {
   onToolkitInfo?: (row: RepositoryRow) => void
   sort?: ColumnSort | null
   onSort?: (id: string) => void
+  totals?: Pick<
+    RepositoryListView,
+    'totalDeliveryHc' | 'totalRightSizingHc' | 'totalSupport' | 'totalCapacityCreation'
+  > | null
 }
 
 const columnHelper = createColumnHelper<RepositoryRow>()
@@ -64,6 +68,7 @@ export function createRstRepositoryColumns(
   return [
     columnHelper.accessor('exerciseId', {
       header: header('Exercise No', 'exerciseId'),
+      footer: () => 'Total',
       cell: ({ row }) =>
         exerciseNoLink('repository', row.original.exerciseId, row.original.submissionId),
     }),
@@ -92,28 +97,34 @@ export function createRstRepositoryColumns(
     columnHelper.accessor((row) => formatHc(row.deliveryHc), {
       id: 'deliveryHc',
       header: header('Delivery HC', 'deliveryHc'),
+      footer: () => formatHc(options.totals?.totalDeliveryHc),
     }),
     columnHelper.accessor((row) => formatHc(Number(row.rsHc) > 0 ? row.rsHc : null), {
       id: 'rsHc',
       header: header('Right Sizing HC', 'rsHc'),
+      footer: () => formatHc(options.totals?.totalRightSizingHc),
     }),
     columnHelper.accessor((row) => formatHc(row.support), {
       id: 'support',
       header: header(withUnit('Production Support', FieldUnit.fte), 'support'),
+      footer: () => formatHc(options.totals?.totalSupport),
     }),
     columnHelper.display({
       id: 'capacityCreation',
       header: header(withUnit('Capacity Creation', FieldUnit.hc), 'capacityCreation'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityCreation }),
+      footer: () => h(CapacityCell, { value: options.totals?.totalCapacityCreation }),
     }),
     columnHelper.display({
       id: 'capacityPct',
       header: header(withUnit('Capacity Creation', FieldUnit.percent), 'capacityPct'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityPct, percent: true }),
+      footer: () => '—',
     }),
     columnHelper.accessor((row) => row.volumeYoY || '—', {
       id: 'volumeYoY',
       header: header(withUnit('Volume Increase YoY', FieldUnit.percent), 'volumeYoY'),
+      footer: () => '—',
     }),
     columnHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',

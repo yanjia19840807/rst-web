@@ -10,7 +10,6 @@ import { Card, CardContent } from '@/components/ui/card'
 import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
-import { TableCell, TableRow } from '@/components/ui/table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import { MonthPicker } from '@/components/ui/month-picker'
@@ -25,9 +24,7 @@ import type { Exercise } from '@/features/exercise-management/types'
 
 import { governanceApi } from '../api'
 import { governanceQueryKeys, useRepositoryQuery } from '../api/queries'
-import { formatHc } from '../reportFormat'
 import type { RepositoryListQuery, RepositoryRow } from '../types'
-import CapacityCell from './CapacityCell.vue'
 import FilterField from './FilterField.vue'
 import { REPOSITORY_TEXT_SORT_COLUMNS, createRstRepositoryColumns } from './rstRepositoryColumns'
 
@@ -107,6 +104,7 @@ const columns = computed(() =>
     sort: sort.value,
     onSort: toggleSort,
     onToolkitInfo: onToolkitClick,
+    totals: repositoryQuery.data.value,
   }),
 )
 
@@ -330,32 +328,7 @@ watch(
           empty-text="No repository records found."
           table-class="min-w-[2200px]"
           :get-row-id="(row, index) => `${row.exerciseId}-${row.site}-${row.toolkit}-${index}`"
-        >
-          <template #footer>
-            <TableRow>
-              <TableCell>Total</TableCell>
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell />
-              <TableCell>{{ formatHc(repositoryQuery.data.value?.totalDeliveryHc) }}</TableCell>
-              <TableCell>{{ formatHc(repositoryQuery.data.value?.totalRightSizingHc) }}</TableCell>
-              <TableCell>{{ formatHc(repositoryQuery.data.value?.totalSupport) }}</TableCell>
-              <TableCell>
-                <CapacityCell :value="repositoryQuery.data.value?.totalCapacityCreation" />
-              </TableCell>
-              <TableCell>—</TableCell>
-              <TableCell />
-            </TableRow>
-          </template>
-        </DataTable>
+        />
 
         <TablePager
           :total="total"

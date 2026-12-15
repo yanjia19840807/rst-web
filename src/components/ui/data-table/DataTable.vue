@@ -302,6 +302,19 @@ const rows = computed(() => {
   return table.getRowModel().rows
 })
 
+const footerGroups = computed(() => {
+  void props.data
+  void props.columns
+  void props.columnVisibility
+  return table.getFooterGroups()
+})
+
+const hasColumnFooter = computed(() =>
+  footerGroups.value.some((group) =>
+    group.headers.some((header) => header.column.columnDef.footer != null),
+  ),
+)
+
 const colCount = computed(() => {
   void props.columns
   void props.columnVisibility
@@ -414,8 +427,28 @@ const colCount = computed(() => {
           </TableCell>
         </TableRow>
       </TableBody>
-      <TableFooter v-if="rows.length && $slots.footer">
-        <slot name="footer" />
+      <TableFooter v-if="rows.length && ($slots.footer || hasColumnFooter)">
+        <slot v-if="$slots.footer" name="footer" />
+        <template v-else>
+          <TableRow v-for="footerGroup in footerGroups" :key="footerGroup.id">
+            <TableCell
+              v-for="header in footerGroup.headers"
+              :key="header.id"
+              :colspan="header.colSpan > 1 ? header.colSpan : undefined"
+              :data-col-id="header.column.id"
+              :style="columnSizeStyle(header.column.id)"
+              :class="cn(sized && 'overflow-hidden text-ellipsis')"
+            >
+              <div data-col-content :class="sized ? 'truncate' : 'contents'">
+                <FlexRender
+                  v-if="!header.isPlaceholder && header.column.columnDef.footer != null"
+                  :render="header.column.columnDef.footer"
+                  :props="header.getContext()"
+                />
+              </div>
+            </TableCell>
+          </TableRow>
+        </template>
       </TableFooter>
     </Table>
   </div>

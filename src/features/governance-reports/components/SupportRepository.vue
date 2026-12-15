@@ -11,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
-import { TableCell, TableRow } from '@/components/ui/table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import { MonthPicker } from '@/components/ui/month-picker'
@@ -105,12 +104,13 @@ const customerCountryOptions = computed(() =>
 )
 const loading = computed(() => supportQuery.isPending.value && !supportQuery.data.value)
 
-const categoryColumns = createSupportCategoryColumns()
+const categoryColumns = computed(() => createSupportCategoryColumns(data.value))
 const rowColumns = computed(() =>
   createSupportRowColumns({
     sort: sort.value,
     onSort: toggleSort,
     onToolkitInfo: onToolkitClick,
+    totals: data.value,
   }),
 )
 
@@ -305,15 +305,7 @@ watch(
             :data="categorySummaries"
             empty-text="No support categories found."
             :get-row-id="(row) => row.category"
-          >
-            <template #footer>
-              <TableRow>
-                <TableCell>Total</TableCell>
-                <TableCell>{{ formatHc(data.totalSupportFte) }}</TableCell>
-                <TableCell>{{ Number(data.totalSupportFte) > 0 ? '100.0%' : '0.0%' }}</TableCell>
-              </TableRow>
-            </template>
-          </DataTable>
+          />
         </CardContent>
       </Card>
 
@@ -330,31 +322,7 @@ watch(
             empty-text="No support rows found."
             table-class="min-w-[1960px]"
             :get-row-id="(row, index) => `${row.exerciseNo}-${row.activity}-${index}`"
-          >
-            <template #footer>
-              <TableRow>
-                <TableCell>Total</TableCell>
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell />
-                <TableCell>{{ formatHc(data.totalSupportFte) }}</TableCell>
-                <TableCell />
-              </TableRow>
-            </template>
-          </DataTable>
+          />
           <TablePager
             :total="total"
             :page="page"
