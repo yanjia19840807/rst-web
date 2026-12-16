@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
@@ -171,6 +172,17 @@ const paged = computed(() => {
 })
 
 const detailQuery = useToolkitQuery(selectedToolkitId)
+watch(
+  () => detailQuery.isError.value && open.value && Boolean(selectedToolkitId.value),
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      detailQuery.error.value instanceof Error
+        ? detailQuery.error.value.message
+        : 'Could not load toolkit info.',
+    )
+  },
+)
 const detailSnapshot = computed(() => {
   const toolkit = detailQuery.data.value
   return toolkit ? snapshotFromToolkit(toolkit) : null
@@ -352,18 +364,8 @@ function clearFilters() {
               ← Back to Team toolkits
             </Button>
             <ListLoading v-if="detailQuery.isPending.value" />
-            <p
-              v-else-if="detailQuery.isError.value"
-              class="py-6 text-center text-sm text-destructive"
-            >
-              {{
-                detailQuery.error.value instanceof Error
-                  ? detailQuery.error.value.message
-                  : 'Could not load toolkit info.'
-              }}
-            </p>
             <ToolkitInfoPanel
-              v-else
+              v-else-if="!detailQuery.isError.value"
               embedded
               :snapshot="detailSnapshot"
               :alignment="detailQuery.data.value?.alignment"

@@ -102,13 +102,32 @@ const history = computed(() =>
 )
 
 function seatBlockMessage() {
-  if (seatsQuery.isError.value) return 'Could not load positions.'
   if (seatsLoading.value) return 'Positions are still loading.'
-  if (!seatOptions.value.length) return 'You have no position to delegate.'
+  if (!seatsQuery.isError.value && !seatOptions.value.length) return 'You have no position to delegate.'
   return ''
 }
 
+watch(
+  () => seatsQuery.isError.value && showOwnGrant.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      seatsQuery.error.value instanceof Error
+        ? seatsQuery.error.value.message
+        : 'Could not load positions.',
+    )
+  },
+)
+
 const grant = handleSubmit(async (formValues) => {
+  if (seatsQuery.isError.value) {
+    toast.error(
+      seatsQuery.error.value instanceof Error
+        ? seatsQuery.error.value.message
+        : 'Could not load positions.',
+    )
+    return
+  }
   const blocked = seatBlockMessage()
   seatError.value = blocked
   if (blocked) return

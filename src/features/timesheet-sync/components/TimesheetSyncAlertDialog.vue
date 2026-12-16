@@ -36,6 +36,18 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => alertQuery.isError.value && open.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      alertQuery.error.value instanceof Error
+        ? alertQuery.error.value.message
+        : 'Could not load email alerts.',
+    )
+  },
+)
+
 watch(open, (isOpen) => {
   if (!isOpen) return
   const data = alertQuery.data.value
@@ -71,14 +83,7 @@ async function onSave() {
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
         <ListLoading v-if="alertQuery.isPending.value && !alertQuery.data.value" />
-        <p v-else-if="alertQuery.isError.value" class="text-sm text-destructive">
-          {{
-            alertQuery.error.value instanceof Error
-              ? alertQuery.error.value.message
-              : 'Could not load email alerts.'
-          }}
-        </p>
-        <div v-else class="grid gap-4">
+        <div v-else-if="!alertQuery.isError.value" class="grid gap-4">
           <Label class="flex items-center gap-2 text-sm font-normal">
             <input v-model="enabled" type="checkbox" />
             Enable failure emails

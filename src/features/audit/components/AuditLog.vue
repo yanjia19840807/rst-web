@@ -82,6 +82,17 @@ const request = computed(() => {
 })
 
 const events = useAuditEventsQuery(request)
+watch(
+  () => events.isError.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      events.error.value instanceof Error
+        ? events.error.value.message
+        : 'Could not load audit events.',
+    )
+  },
+)
 const rows = computed(() => events.data.value?.items ?? [])
 const total = computed(() => events.data.value?.total ?? 0)
 
@@ -154,7 +165,6 @@ function clear() {
         </FilterField>
       </QueryPanel>
 
-      <p v-if="events.isError.value" class="text-sm text-destructive">Could not load audit events.</p>
       <DataTable
         resizable
         :column-layout-key="COLUMN_LAYOUT.auditEvents"

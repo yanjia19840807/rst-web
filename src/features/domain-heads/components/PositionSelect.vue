@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import PositionPicker, { type PositionPickerRow } from '@/components/PositionPicker.vue'
 
@@ -25,6 +26,18 @@ const items = computed<PositionPickerRow[]>(() =>
     occupantName: item.occupantName,
   })),
 )
+
+watch(
+  () => positionsQuery.isError.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      positionsQuery.error.value instanceof Error
+        ? positionsQuery.error.value.message
+        : 'Could not load positions.',
+    )
+  },
+)
 </script>
 
 <template>
@@ -35,6 +48,6 @@ const items = computed<PositionPickerRow[]>(() =>
     :items="items"
     :disabled="disabled || positionsQuery.isPending.value"
     :trigger-class="triggerClass"
-    :empty-text="positionsQuery.isError.value ? 'Could not load positions' : 'No positions in this Center'"
+    empty-text="No positions in this Center"
   />
 </template>

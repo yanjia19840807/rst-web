@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 import { useQueryClient } from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 
 import ListLoading from '@/components/ListLoading.vue'
 import TabStrip from '@/components/TabStrip.vue'
@@ -187,9 +188,28 @@ function sourceLine(snapshot: ReferentialSnapshot<unknown> | undefined) {
   return `${snapshot.label} · loaded ${loaded}`
 }
 
-function message(error: unknown) {
-  return error instanceof Error ? error.message : 'The list could not be loaded.'
+function toastLoadError(error: unknown) {
+  toast.error(error instanceof Error ? error.message : 'The list could not be loaded.')
 }
+
+watch(
+  () => processQuery.isError.value,
+  (isError) => {
+    if (isError) toastLoadError(processQuery.error.value)
+  },
+)
+watch(
+  () => countryQuery.isError.value,
+  (isError) => {
+    if (isError) toastLoadError(countryQuery.error.value)
+  },
+)
+watch(
+  () => mappingQuery.isError.value,
+  (isError) => {
+    if (isError) toastLoadError(mappingQuery.error.value)
+  },
+)
 </script>
 
 <template>
@@ -228,9 +248,6 @@ function message(error: unknown) {
       </div>
       <p v-if="processQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(processQuery.data.value) }}
-      </p>
-      <p v-if="processQuery.isError.value" class="text-sm text-destructive">
-        {{ message(processQuery.error.value) }}
       </p>
       <ListLoading v-if="processQuery.isPending.value" />
       <template v-else-if="processQuery.data.value">
@@ -276,9 +293,6 @@ function message(error: unknown) {
       <p v-if="countryQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(countryQuery.data.value) }}
       </p>
-      <p v-if="countryQuery.isError.value" class="text-sm text-destructive">
-        {{ message(countryQuery.error.value) }}
-      </p>
       <ListLoading v-if="countryQuery.isPending.value" />
       <template v-else-if="countryQuery.data.value">
         <DataTable
@@ -322,9 +336,6 @@ function message(error: unknown) {
       </div>
       <p v-if="mappingQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(mappingQuery.data.value) }}
-      </p>
-      <p v-if="mappingQuery.isError.value" class="text-sm text-destructive">
-        {{ message(mappingQuery.error.value) }}
       </p>
       <ListLoading v-if="mappingQuery.isPending.value" />
       <template v-else-if="mappingQuery.data.value">

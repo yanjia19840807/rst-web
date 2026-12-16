@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import PersonPicker, { type PersonPickerQuery } from '@/components/PersonPicker.vue'
 
@@ -44,10 +45,21 @@ const items = computed(() =>
 )
 const total = computed(() => peopleQuery.data.value?.total ?? 0)
 const loading = computed(() => peopleQuery.isFetching.value)
-const emptyText = computed(() => {
-  if (peopleQuery.isError.value) return 'Could not load people'
-  return pickerQuery.value.q ? 'No matching people' : 'No people found'
-})
+const emptyText = computed(() =>
+  pickerQuery.value.q ? 'No matching people' : 'No people found',
+)
+
+watch(
+  () => peopleQuery.isError.value && pickerQuery.value.open,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      peopleQuery.error.value instanceof Error
+        ? peopleQuery.error.value.message
+        : 'Could not load people.',
+    )
+  },
+)
 </script>
 
 <template>

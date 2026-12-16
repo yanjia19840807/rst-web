@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
@@ -44,6 +44,17 @@ const detailQuery = useTmsSessionDetailQuery(
   () => props.mode,
 )
 
+watch(
+  () => detailQuery.isError.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      detailQuery.error.value instanceof Error
+        ? detailQuery.error.value.message
+        : 'Could not load the session.',
+    )
+  },
+)
 const session = computed(() => detailQuery.data.value ?? null)
 const isSupervisor = computed(() => props.mode === 'supervisor')
 const { setEnabled } = useTmsSessionMutations()
@@ -166,17 +177,7 @@ function goBack() {
     <Card :class="embedded ? 'bg-transparent py-0 ring-0' : undefined">
       <CardContent :class="embedded ? 'px-0' : undefined">
         <ListLoading v-if="detailQuery.isPending.value" />
-        <p
-          v-else-if="detailQuery.isError.value"
-          class="py-6 text-center text-sm text-destructive"
-        >
-          {{
-            detailQuery.error.value instanceof Error
-              ? detailQuery.error.value.message
-              : 'Could not load the session.'
-          }}
-        </p>
-        <DetailTable v-else :rows="rows">
+        <DetailTable v-else-if="!detailQuery.isError.value" :rows="rows">
           <template #toolkit="{ row }">
             <TableTextLink
               v-if="row.value"

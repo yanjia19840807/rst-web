@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import ListLoading from '@/components/ListLoading.vue'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,17 @@ const selectedToolkitId = ref('')
 
 const showingList = computed(() => !selectedSessionId.value && !selectedToolkitId.value)
 const toolkitQuery = useToolkitQuery(selectedToolkitId)
+watch(
+  () => toolkitQuery.isError.value && open.value && Boolean(selectedToolkitId.value),
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      toolkitQuery.error.value instanceof Error
+        ? toolkitQuery.error.value.message
+        : 'Could not load toolkit info.',
+    )
+  },
+)
 const toolkitSnapshot = computed(() => {
   const toolkit = toolkitQuery.data.value
   return toolkit ? snapshotFromToolkit(toolkit) : null
@@ -106,18 +118,8 @@ function backToList() {
               ← Back to Completed Sessions
             </Button>
             <ListLoading v-if="toolkitQuery.isPending.value" />
-            <p
-              v-else-if="toolkitQuery.isError.value"
-              class="py-6 text-center text-sm text-destructive"
-            >
-              {{
-                toolkitQuery.error.value instanceof Error
-                  ? toolkitQuery.error.value.message
-                  : 'Could not load toolkit info.'
-              }}
-            </p>
             <ToolkitInfoPanel
-              v-else
+              v-else-if="!toolkitQuery.isError.value"
               embedded
               :snapshot="toolkitSnapshot"
               :alignment="toolkitQuery.data.value?.alignment"

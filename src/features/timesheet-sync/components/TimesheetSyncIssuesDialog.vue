@@ -109,6 +109,18 @@ watch(
 )
 
 watch(
+  () => detailQuery.isError.value && open.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      detailQuery.error.value instanceof Error
+        ? detailQuery.error.value.message
+        : 'Could not load run issues.',
+    )
+  },
+)
+
+watch(
   () => ({
     totalPages: detailQuery.data.value?.issues.totalPages,
     fetching: detailQuery.isFetching.value,
@@ -140,19 +152,15 @@ watch(
       <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
         <ListLoading v-if="detailQuery.isPending.value && !detailQuery.data.value" />
         <p
-          v-else-if="detailQuery.isError.value"
-          class="text-sm text-destructive"
+          v-else-if="!detailQuery.isError.value && !issues.length"
+          class="text-sm text-muted-foreground"
         >
-          {{
-            detailQuery.error.value instanceof Error
-              ? detailQuery.error.value.message
-              : 'Could not load run issues.'
-          }}
-        </p>
-        <p v-else-if="!issues.length" class="text-sm text-muted-foreground">
           No issues on this run.
         </p>
-        <div v-else class="min-w-0 overflow-x-auto rounded-lg border bg-card">
+        <div
+          v-else-if="!detailQuery.isError.value"
+          class="min-w-0 overflow-x-auto rounded-lg border bg-card"
+        >
           <Table>
             <TableHeader>
               <TableRow>

@@ -9,7 +9,6 @@ import { toast } from 'vue-sonner'
 
 import { apiRequest } from '@/api/client'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
 
 import { consumeSessionExpiredRecovery } from '@/auth/sso'
 
@@ -36,6 +35,17 @@ const queryClient = useQueryClient()
 const toolkitsQuery = useToolkitsQuery()
 const summaryQuery = useTmsSummaryQuery()
 const currentQuery = useCurrentSessionQuery()
+watch(
+  () => currentQuery.isError.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      currentQuery.error.value instanceof Error
+        ? currentQuery.error.value.message
+        : 'Could not load the current session.',
+    )
+  },
+)
 const mutations = useTmsSessionMutations()
 const sessionStore = useTmsSessionStore()
 const { currentSession } = storeToRefs(sessionStore)
@@ -354,17 +364,6 @@ function endFromRecovery() {
 
 <template>
   <div class="grid gap-4">
-    <Alert v-if="currentQuery.isError.value" variant="destructive">
-      <TriangleAlert />
-      <AlertTitle>Could not load the current session</AlertTitle>
-      <AlertDescription>
-        <span>Retry before starting another. A session may still be running.</span>
-        <Button class="mt-2" type="button" variant="outline" size="sm" @click="currentQuery.refetch()">
-          Retry
-        </Button>
-      </AlertDescription>
-    </Alert>
-
     <Alert v-if="noMatchingToolkit" variant="warning">
       <TriangleAlert />
       <AlertTitle>No matching Toolkit</AlertTitle>

@@ -8,7 +8,8 @@ import {
 } from 'echarts/components'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { toast } from 'vue-sonner'
 import VChart from 'vue-echarts'
 import type { ComposeOption } from 'echarts/core'
 import type { LineSeriesOption } from 'echarts/charts'
@@ -48,11 +49,14 @@ const props = withDefaults(
 const chartQuery = useCycleTimeChartQuery(() => props.exerciseId)
 const chart = computed(() => chartQuery.data.value ?? null)
 const loading = computed(() => chartQuery.isPending.value && !chart.value)
-const loadError = computed(() => {
-  if (!chartQuery.isError.value) return null
-  return chartQuery.error.value instanceof Error
-    ? chartQuery.error.value.message
-    : 'Could not load the control chart.'
+const loadError = computed(() => chartQuery.isError.value)
+watch(loadError, (isError) => {
+  if (!isError) return
+  toast.error(
+    chartQuery.error.value instanceof Error
+      ? chartQuery.error.value.message
+      : 'Could not load the control chart.',
+  )
 })
 
 const { colors: palette } = useChartTheme()
@@ -208,15 +212,7 @@ const option = computed<ChartOption>(() => {
   <div :class="hideTitle ? 'flex h-full min-h-0 w-full flex-col' : undefined">
     <h3 v-if="!hideTitle" class="mb-2 text-sm font-bold">Cycle Time Control Chart</h3>
     <ListLoading v-if="loading" :class="chartFrameClass" />
-    <div
-      v-else-if="loadError"
-      :class="[
-        'flex items-center justify-center px-4 text-center text-sm text-destructive',
-        chartFrameClass,
-      ]"
-    >
-      {{ loadError }}
-    </div>
+    <div v-else-if="loadError" :class="chartFrameClass" />
     <div
       v-else-if="!hasPoints"
       :class="[

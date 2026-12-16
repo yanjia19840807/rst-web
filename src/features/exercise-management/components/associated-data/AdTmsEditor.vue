@@ -80,12 +80,17 @@ const sessionsQuery = useExerciseTmsSessionsQuery(
 const sessions = computed(() => sessionsQuery.data.value?.items ?? [])
 const total = computed(() => sessionsQuery.data.value?.total ?? 0)
 const loading = computed(() => sessionsQuery.isPending.value && !sessionsQuery.data.value)
-const loadError = computed(() => {
-  if (!sessionsQuery.isError.value) return null
-  return sessionsQuery.error.value instanceof Error
-    ? sessionsQuery.error.value.message
-    : 'Could not load TMS sessions.'
-})
+watch(
+  () => sessionsQuery.isError.value,
+  (isError) => {
+    if (!isError) return
+    toast.error(
+      sessionsQuery.error.value instanceof Error
+        ? sessionsQuery.error.value.message
+        : 'Could not load TMS sessions.',
+    )
+  },
+)
 
 const medianLabel = computed(() =>
   localCycleTime.value ? Number(localCycleTime.value.medianSeconds).toFixed(2) : '—',
@@ -309,14 +314,12 @@ async function clearPeriod() {
         :columns="columns"
         :data="rows"
         :pending="loading"
-        empty-text="Set a TMS period to link COMPLETED sessions."
+        :empty-text="
+          sessionsQuery.isError.value ? '' : 'Set a TMS period to link COMPLETED sessions.'
+        "
         table-class="min-w-[1240px]"
         :get-row-id="(row) => row.id"
-      >
-        <template v-if="loadError" #empty>
-          <span class="text-sm text-destructive">{{ loadError }}</span>
-        </template>
-      </DataTable>
+      />
 
       <TablePager
         :total="total"
