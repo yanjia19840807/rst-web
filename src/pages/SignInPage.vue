@@ -1,12 +1,25 @@
 <script setup lang="ts">
-import { TriangleAlert } from '@lucide/vue'
+import { nextTick, onMounted, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import { useSessionStore } from '@/auth/session'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 
 const session = useSessionStore()
 const copyrightYear = new Date().getFullYear()
+
+function showSignInError(message: string | null) {
+  if (message) toast.error(message)
+}
+
+onMounted(() => {
+  void nextTick(() => showSignInError(session.error))
+})
+
+watch(
+  () => session.error,
+  (message) => showSignInError(message),
+)
 </script>
 
 <template>
@@ -23,12 +36,7 @@ const copyrightYear = new Date().getFullYear()
           <span>Right Sizing Tool</span>
         </div>
 
-        <Alert v-if="session.error" variant="warning" role="alert">
-          <TriangleAlert />
-          <AlertTitle>Sign-in failed</AlertTitle>
-          <AlertDescription>{{ session.error }}</AlertDescription>
-        </Alert>
-        <div v-else class="space-y-2">
+        <div class="space-y-2">
           <h1 class="text-lg font-semibold">
             {{ session.signedOut ? 'Signed out' : 'Sign in' }}
           </h1>

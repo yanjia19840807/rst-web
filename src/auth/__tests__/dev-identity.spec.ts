@@ -85,11 +85,12 @@ describe('dev identity override', () => {
     expect(readDevIdentity()).toEqual({
       ccgid: 'S00683842',
       role: 'LOCAL_TRANSFORMATION_HEAD',
+      ssoRole: 'LTH',
     })
 
     const headers = new Headers()
     applyDevIdentityHeaders(headers)
-    expect(headers.get(DEV_ROLE_HEADER)).toBe('LOCAL_TRANSFORMATION_HEAD')
+    expect(headers.get(DEV_ROLE_HEADER)).toBe('LTH')
   })
 
   it('sends USER so the API expands the organization seat', () => {

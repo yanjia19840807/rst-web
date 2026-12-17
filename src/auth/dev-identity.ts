@@ -11,6 +11,8 @@ export type DevIdentity = {
   ccgid?: string
   role?: string
   center?: string
+  /** SSO name forwarded to the API. {@code LTH} claims that Center's LTH on login. */
+  ssoRole?: string
 }
 
 const SSO_ROLE_ALIASES: Record<string, string> = {
@@ -96,7 +98,9 @@ export function mergeDevIdentity(partial: DevIdentity): DevIdentity {
     next.ccgid = partial.ccgid.trim() || undefined
   }
   if (partial.role !== undefined) {
+    const raw = partial.role.trim().toUpperCase()
     next.role = productRole(partial.role)
+    next.ssoRole = raw === 'LTH' ? 'LTH' : undefined
   }
   if (partial.center !== undefined) {
     next.center = partial.center.trim() || undefined
@@ -151,6 +155,7 @@ export function resolveDevIdentity(): DevIdentity | null {
   return {
     ccgid,
     role,
+    ...(stored?.ssoRole === 'LTH' ? { ssoRole: 'LTH' as const } : {}),
     ...(stored?.center?.trim() ? { center: stored.center.trim() } : {}),
   }
 }
@@ -159,6 +164,6 @@ export function applyDevIdentityHeaders(headers: Headers) {
   const identity = resolveDevIdentity()
   if (!identity?.ccgid || !identity.role) return
   headers.set(DEV_CCGID_HEADER, identity.ccgid)
-  headers.set(DEV_ROLE_HEADER, identity.role)
+  headers.set(DEV_ROLE_HEADER, identity.ssoRole ?? identity.role)
   if (identity.center) headers.set(DEV_CENTER_HEADER, identity.center)
 }
