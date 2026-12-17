@@ -6,12 +6,21 @@ import PositionPicker, { type PositionPickerRow } from '@/components/PositionPic
 
 import { useCenterPositionsQuery } from '../api/queries'
 
-const props = defineProps<{
-  center: string
-  disabled?: boolean
-  triggerClass?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    center: string
+    disabled?: boolean
+    triggerClass?: string
+    multiple?: boolean
+    emptyLabel?: string
+  }>(),
+  {
+    multiple: true,
+    emptyLabel: 'Select positions',
+  },
+)
 
+const single = defineModel<string | null>({ default: null })
 const many = defineModel<string[]>('many', { default: () => [] })
 
 const positionsQuery = useCenterPositionsQuery(
@@ -42,9 +51,10 @@ watch(
 
 <template>
   <PositionPicker
+    v-model="single"
     v-model:many="many"
-    multiple
-    empty-label="Select positions"
+    :multiple="multiple"
+    :empty-label="emptyLabel"
     :items="items"
     :disabled="disabled || positionsQuery.isPending.value"
     :trigger-class="triggerClass"

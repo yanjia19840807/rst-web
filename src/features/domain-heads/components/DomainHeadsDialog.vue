@@ -56,6 +56,7 @@ const centerError = ref('')
 const saveError = ref('')
 const pendingCenter = ref<string | null>(null)
 const drafts = ref<Record<string, string[]>>({})
+const lthDraft = ref<string | null>(null)
 const domainFilter = ref('')
 const confirmSaveOpen = ref(false)
 const confirmSwitchOpen = ref(false)
@@ -121,20 +122,16 @@ const dirtyMappings = computed(() => {
     }))
 })
 
-const dirty = computed(() => dirtyMappings.value.length > 0)
-
-const lthLabel = computed(() => {
-  const name = page.value?.lth?.name?.trim()
-  if (name) return name
-  const positionId = page.value?.lth?.positionId?.trim()
-  return positionId || '—'
-})
+const savedLth = computed(() => page.value?.lth?.positionId?.trim() || '')
+const lthDirty = computed(() => (lthDraft.value?.trim() || '') !== savedLth.value)
+const dirty = computed(() => lthDirty.value || dirtyMappings.value.length > 0)
 
 watch(
   () => page.value,
   (value) => {
     if (!value) {
       drafts.value = {}
+      lthDraft.value = null
       return
     }
     const next: Record<string, string[]> = {}
@@ -142,6 +139,7 @@ watch(
       next[row.domain] = assigneeIds(row)
     }
     drafts.value = next
+    lthDraft.value = value.lth?.positionId?.trim() || null
   },
   { immediate: true },
 )
@@ -256,6 +254,7 @@ async function confirmSave() {
   try {
     const result = await saveMutation.mutateAsync({
       center: usesAdminPicker.value ? center.value : undefined,
+      ...(lthDirty.value ? { lthPositionId: lthDraft.value?.trim() || '' } : {}),
       mappings: dirtyMappings.value,
     })
     confirmSaveOpen.value = false
@@ -285,9 +284,9 @@ async function confirmSave() {
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-5 py-4">
         <DialogTitle>Center Roles</DialogTitle>
         <DialogDescription>
-          Domain Heads are positions in this Center. One Domain can include more than one
-          position. LTH is shown here and is not assigned from this screen. Domain Head changes
-          apply the next time a reviewer chooses the handler.
+          Local Transformation Head is one position in this Center. Domain Heads are positions
+          in this Center, and one Domain can include more than one. Changes apply the next time
+          a reviewer chooses the handler.
         </DialogDescription>
       </DialogHeader>
 
@@ -331,14 +330,20 @@ async function confirmSave() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
+                    <TableHead>Position</TableHead>
                     <TableHead class="w-32">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell class="text-sm">
-                      {{ lthLabel }}
+                    <TableCell class="overflow-hidden whitespace-normal">
+                      <PositionSelect
+                        v-model="lthDraft"
+                        :multiple="false"
+                        :center="center"
+                        empty-label="Select position"
+                        trigger-class="w-full max-w-full"
+                      />
                     </TableCell>
                     <TableCell>
                       <StatusBadge :status="statusLabel(page.lth.status)" />

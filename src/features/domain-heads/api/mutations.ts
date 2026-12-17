@@ -10,6 +10,8 @@ export function useSaveDomainHeads() {
     mutationFn: (body: SaveDomainHeadsRequest) => domainHeadApi.save(body),
     onSuccess: (page) => {
       queryClient.setQueryData(domainHeadQueryKeys.page(page.center), page)
+      // An LTH loads this page without a center query, so that cache entry must update too.
+      queryClient.setQueryData(domainHeadQueryKeys.page(undefined), page)
     },
   })
 }
