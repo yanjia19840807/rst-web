@@ -225,17 +225,19 @@ const readOnlyRows = computed(() => [
             <TableHeader>
               <TableRow>
                 <TableHead>File name</TableHead>
-                <TableHead>Size</TableHead>
+                <TableHead class="text-right">Size</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead v-if="!readOnly" class="w-[100px]">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow v-for="file in draftFiles" :key="file.id">
-                <TableCell class="max-w-xs font-medium whitespace-normal align-top break-all">
-                  {{ file.fileName }}
+                <TableCell class="max-w-xs font-medium">
+                  <span class="block truncate" :title="file.fileName">{{ file.fileName }}</span>
                 </TableCell>
-                <TableCell>{{ formatSize(file.sizeBytes) }}</TableCell>
+                <TableCell class="text-right">
+                  {{ formatSize(file.sizeBytes) }}
+                </TableCell>
                 <TableCell>Uploaded</TableCell>
                 <TableCell v-if="!readOnly">
                   <TableTextLink destructive @click="removeFile(file.id)">Remove</TableTextLink>

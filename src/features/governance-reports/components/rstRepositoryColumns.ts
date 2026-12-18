@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 
 import '@/components/ui/data-table/types'
 
@@ -98,33 +99,39 @@ export function createRstRepositoryColumns(
       id: 'deliveryHc',
       header: header('Delivery HC', 'deliveryHc'),
       footer: () => formatHc(options.totals?.totalDeliveryHc),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatHc(Number(row.rsHc) > 0 ? row.rsHc : null), {
       id: 'rsHc',
       header: header('Right Sizing HC', 'rsHc'),
       footer: () => formatHc(options.totals?.totalRightSizingHc),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatHc(row.support), {
       id: 'support',
       header: header(withUnit('Production Support', FieldUnit.fte), 'support'),
       footer: () => formatHc(options.totals?.totalSupport),
+      meta: measureColumn,
     }),
     columnHelper.display({
       id: 'capacityCreation',
       header: header(withUnit('Capacity Creation', FieldUnit.hc), 'capacityCreation'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityCreation }),
       footer: () => h(CapacityCell, { value: options.totals?.totalCapacityCreation }),
+      meta: measureColumn,
     }),
     columnHelper.display({
       id: 'capacityPct',
       header: header(withUnit('Capacity Creation', FieldUnit.percent), 'capacityPct'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityPct, percent: true }),
       footer: () => '—',
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => row.volumeYoY || '—', {
       id: 'volumeYoY',
       header: header(withUnit('Volume Increase YoY', FieldUnit.percent), 'volumeYoY'),
       footer: () => '—',
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',

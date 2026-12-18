@@ -193,33 +193,36 @@ async function confirmDelete() {
             </TableHeader>
             <TableBody v-if="adding">
               <TableRow class="bg-muted/30">
-                <TableCell>
-                  <Input
-                    v-model="draftName"
-                    maxlength="120"
-                    placeholder="Name"
-                    :disabled="saving"
-                    :aria-invalid="nameInvalid"
-                    @keydown.enter.prevent="confirmAdd"
-                  />
-                </TableCell>
-                <TableCell>
-                  <MultiSelect
-                    v-model="draftCountries"
-                    class="min-w-[240px]"
-                    :options="countries"
-                    :disabled="saving"
-                    placeholder="Select countries"
-                    empty-text="No customer countries yet."
-                  />
-                </TableCell>
-                <TableCell>
-                  <span class="inline-flex gap-3">
+                <TableCell colspan="3" class="whitespace-normal">
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Name</span>
+                      <Input
+                        v-model="draftName"
+                        maxlength="120"
+                        placeholder="Name"
+                        :disabled="saving"
+                        :aria-invalid="nameInvalid"
+                        @keydown.enter.prevent="confirmAdd"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Customer Countries</span>
+                      <MultiSelect
+                        v-model="draftCountries"
+                        :options="countries"
+                        :disabled="saving"
+                        placeholder="Select countries"
+                        empty-text="No customer countries yet."
+                      />
+                    </label>
+                  </div>
+                  <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmAdd">
                       {{ saving ? 'Saving…' : 'Confirm' }}
                     </TableTextLink>
                     <TableTextLink :disabled="saving" @click="cancelAdd">Cancel</TableTextLink>
-                  </span>
+                  </div>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -230,41 +233,46 @@ async function confirmDelete() {
                 :class="editingId === group.id ? 'bg-muted/30' : undefined"
               >
                 <template v-if="editingId === group.id">
-                  <TableCell>
-                    <Input
-                      v-model="draftName"
-                      maxlength="120"
-                      placeholder="Name"
-                      :disabled="saving"
-                      :aria-invalid="nameInvalid"
-                      @keydown.enter.prevent="confirmEdit"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <MultiSelect
-                      v-model="draftCountries"
-                      class="min-w-[240px]"
-                      :options="countries"
-                      :disabled="saving"
-                      placeholder="Select countries"
-                      empty-text="No customer countries yet."
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <span class="inline-flex gap-3">
+                  <TableCell colspan="3" class="whitespace-normal">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                      <label class="grid gap-1">
+                        <span class="text-xs text-muted-foreground">Name</span>
+                        <Input
+                          v-model="draftName"
+                          maxlength="120"
+                          placeholder="Name"
+                          :disabled="saving"
+                          :aria-invalid="nameInvalid"
+                          @keydown.enter.prevent="confirmEdit"
+                        />
+                      </label>
+                      <label class="grid gap-1">
+                        <span class="text-xs text-muted-foreground">Customer Countries</span>
+                        <MultiSelect
+                          v-model="draftCountries"
+                          :options="countries"
+                          :disabled="saving"
+                          placeholder="Select countries"
+                          empty-text="No customer countries yet."
+                        />
+                      </label>
+                    </div>
+                    <div class="mt-3 flex justify-end gap-3">
                       <TableTextLink :disabled="saving" @click="confirmEdit">
                         {{ saving ? 'Saving…' : 'Confirm' }}
                       </TableTextLink>
                       <TableTextLink :disabled="saving" @click="cancelEdit">Cancel</TableTextLink>
-                    </span>
+                    </div>
                   </TableCell>
                 </template>
                 <template v-else>
-                  <TableCell class="max-w-xs font-medium whitespace-normal align-top break-words">
-                    {{ group.name }}
+                  <TableCell class="max-w-xs font-medium">
+                    <span class="block truncate" :title="group.name">{{ group.name }}</span>
                   </TableCell>
-                  <TableCell class="max-w-md whitespace-normal align-top break-words">
-                    {{ group.countries.join(', ') }}
+                  <TableCell class="max-w-md">
+                    <span class="block truncate" :title="group.countries.join(', ')">
+                      {{ group.countries.join(', ') }}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <span class="inline-flex flex-wrap gap-3">

@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 
 import AgingBadge from '@/components/AgingBadge.vue'
 import '@/components/ui/data-table/types'
@@ -110,20 +111,24 @@ export function createValidationWorkflowColumns(
       id: 'aging',
       header: header(withUnit('Aging', FieldUnit.days), 'aging'),
       cell: ({ row }) => h(AgingBadge, { days: row.original.agingDays }),
+      meta: measureColumn,
     }),
     columnHelper.display({
       id: 'capacityCreation',
       header: header(withUnit('Capacity Creation', FieldUnit.hc), 'capacityCreation'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityCreation }),
+      meta: measureColumn,
     }),
     columnHelper.display({
       id: 'capacityPct',
       header: header(withUnit('Capacity Creation', FieldUnit.percent), 'capacityPct'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityPct, percent: true }),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => row.volumeYoY || '—', {
       id: 'volumeYoY',
       header: header(withUnit('Volume Increase YoY', FieldUnit.percent), 'volumeYoY'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatCivilDateTime(row.submittedDate), {
       id: 'submittedDate',

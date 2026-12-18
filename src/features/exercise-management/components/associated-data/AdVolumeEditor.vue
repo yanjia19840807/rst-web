@@ -6,6 +6,7 @@ import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import ReadOnlyField from '@/components/ReadOnlyField.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import TabStrip from '@/components/TabStrip.vue'
 import TablePager from '@/components/TablePager.vue'
@@ -1066,8 +1067,8 @@ async function confirmSlotImport() {
         <TableHeader>
           <TableRow>
             <TableHead>Month</TableHead>
-            <TableHead>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
-            <TableHead>{{ withUnit('Commercial Ratio', FieldUnit.percent) }}</TableHead>
+            <TableHead class="text-right">{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
+            <TableHead class="text-right">{{ withUnit('Commercial Ratio', FieldUnit.percent) }}</TableHead>
             <TableHead v-if="!readOnly">Action</TableHead>
           </TableRow>
         </TableHeader>
@@ -1077,48 +1078,58 @@ async function confirmSlotImport() {
             :key="row.key"
             :class="editKey === row.key ? 'bg-muted/30' : undefined"
           >
-            <TableCell>
-              <MonthPicker
-                v-if="editKey === row.key"
-                v-model="month"
-                size="sm"
-                class="w-[180px] text-sm"
-                :invalid="Boolean(monthlyErrors.month)"
-              />
-              <span v-else>{{ row.month }}</span>
-            </TableCell>
-            <TableCell>
-              <NumberFieldControl
-                size="sm"
-                v-if="editKey === row.key"
-                v-model="monthlyActualVolume"
-                class="max-w-36"
-                :invalid="Boolean(monthlyErrors.actualVolume)"
-              />
-              <span v-else>{{ formatNumber(row.actualVolume, 2) }}</span>
-            </TableCell>
-            <TableCell>
-              <NumberFieldControl
-                size="sm"
-                v-if="editKey === row.key"
-                v-model="commercialPercent"
-                class="max-w-36"
-                placeholder="0"
-                :invalid="Boolean(monthlyErrors.commercialRatio)"
-              />
-              <span v-else>{{ formatPercent(row.commercialRatio ?? 0) }}</span>
-            </TableCell>
-            <TableCell v-if="!readOnly">
-              <span class="inline-flex gap-3">
-                <template v-if="editKey === row.key">
+            <template v-if="editKey === row.key">
+              <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Month</span>
+                    <MonthPicker
+                      v-model="month"
+                      size="sm"
+                      class="w-full text-sm"
+                      :invalid="Boolean(monthlyErrors.month)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">{{
+                      withUnit('Actual Volume', FieldUnit.transactions)
+                    }}</span>
+                    <NumberFieldControl
+                      v-model="monthlyActualVolume"
+                      size="sm"
+                      class="w-full text-right"
+                      :invalid="Boolean(monthlyErrors.actualVolume)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">{{
+                      withUnit('Commercial Ratio', FieldUnit.percent)
+                    }}</span>
+                    <NumberFieldControl
+                      v-model="commercialPercent"
+                      size="sm"
+                      class="w-full text-right"
+                      placeholder="0"
+                      :invalid="Boolean(monthlyErrors.commercialRatio)"
+                    />
+                  </label>
+                </div>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
                   </TableTextLink>
                   <TableTextLink :disabled="busyAction === 'save'" @click="cancelEdit">
                     Cancel
                   </TableTextLink>
-                </template>
-                <template v-else>
+                </div>
+              </TableCell>
+            </template>
+            <template v-else>
+              <TableCell>{{ row.month }}</TableCell>
+              <TableCell class="text-right">{{ formatNumber(row.actualVolume, 2) }}</TableCell>
+              <TableCell class="text-right">{{ formatPercent(row.commercialRatio ?? 0) }}</TableCell>
+              <TableCell v-if="!readOnly">
+                <span class="inline-flex gap-3">
                   <TableTextLink :disabled="busy" @click="startEditMonth(row)">Edit</TableTextLink>
                   <TableTextLink
                     destructive
@@ -1127,9 +1138,9 @@ async function confirmSlotImport() {
                   >
                     {{ busyAction === 'delete' ? 'Deleting…' : 'Delete' }}
                   </TableTextLink>
-                </template>
-              </span>
-            </TableCell>
+                </span>
+              </TableCell>
+            </template>
           </TableRow>
           <TableRow v-if="!monthDrafts.length">
             <TableCell :colspan="readOnly ? 3 : 4" class="h-20 text-center text-muted-foreground">
@@ -1144,8 +1155,8 @@ async function confirmSlotImport() {
           <TableRow>
             <TableHead>Date</TableHead>
             <TableHead>Day</TableHead>
-            <TableHead>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
-            <TableHead>{{ withUnit('Daily Adj. Ratio', FieldUnit.percent) }}</TableHead>
+            <TableHead class="text-right">{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
+            <TableHead class="text-right">{{ withUnit('Daily Adj. Ratio', FieldUnit.percent) }}</TableHead>
             <TableHead v-if="!readOnly">Action</TableHead>
           </TableRow>
         </TableHeader>
@@ -1155,51 +1166,65 @@ async function confirmSlotImport() {
             :key="row.key"
             :class="editKey === row.key ? 'bg-muted/30' : undefined"
           >
-            <TableCell>
-              <DatePicker
-                v-if="editKey === row.key"
-                v-model="volumeDate"
-                size="sm"
-                aria-label="Volume date"
-                placeholder="Select date"
-                class="w-[180px] text-sm"
-                :invalid="Boolean(dailyErrors.volumeDate)"
-              />
-              <span v-else>{{ row.volumeDate }}</span>
-            </TableCell>
-            <TableCell>{{ dayName(editKey === row.key ? volumeDate : row.volumeDate) }}</TableCell>
-            <TableCell>
-              <NumberFieldControl
-                size="sm"
-                v-if="editKey === row.key"
-                v-model="dailyActualVolume"
-                class="max-w-36"
-                :invalid="Boolean(dailyErrors.actualVolume)"
-              />
-              <span v-else>{{ formatNumber(row.actualVolume, 2) }}</span>
-            </TableCell>
-            <TableCell>
-              <NumberFieldControl
-                size="sm"
-                v-if="editKey === row.key"
-                v-model="dailyAdjPercent"
-                class="max-w-36"
-                placeholder="0"
-                :invalid="Boolean(dailyErrors.dailyAdjustmentRatio)"
-              />
-              <span v-else>{{ formatPercent(row.dailyAdjustmentRatio ?? 0) }}</span>
-            </TableCell>
-            <TableCell v-if="!readOnly">
-              <span class="inline-flex gap-3">
-                <template v-if="editKey === row.key">
+            <template v-if="editKey === row.key">
+              <TableCell :colspan="readOnly ? 4 : 5" class="whitespace-normal">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Date</span>
+                    <DatePicker
+                      v-model="volumeDate"
+                      size="sm"
+                      aria-label="Volume date"
+                      placeholder="Select date"
+                      class="w-full text-sm"
+                      :invalid="Boolean(dailyErrors.volumeDate)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Day</span>
+                    <ReadOnlyField class="h-8 min-h-8" :value="dayName(volumeDate)" />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">{{
+                      withUnit('Actual Volume', FieldUnit.transactions)
+                    }}</span>
+                    <NumberFieldControl
+                      v-model="dailyActualVolume"
+                      size="sm"
+                      class="w-full text-right"
+                      :invalid="Boolean(dailyErrors.actualVolume)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">{{
+                      withUnit('Daily Adj. Ratio', FieldUnit.percent)
+                    }}</span>
+                    <NumberFieldControl
+                      v-model="dailyAdjPercent"
+                      size="sm"
+                      class="w-full text-right"
+                      placeholder="0"
+                      :invalid="Boolean(dailyErrors.dailyAdjustmentRatio)"
+                    />
+                  </label>
+                </div>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
                   </TableTextLink>
                   <TableTextLink :disabled="busyAction === 'save'" @click="cancelEdit">
                     Cancel
                   </TableTextLink>
-                </template>
-                <template v-else>
+                </div>
+              </TableCell>
+            </template>
+            <template v-else>
+              <TableCell>{{ row.volumeDate }}</TableCell>
+              <TableCell>{{ dayName(row.volumeDate) }}</TableCell>
+              <TableCell class="text-right">{{ formatNumber(row.actualVolume, 2) }}</TableCell>
+              <TableCell class="text-right">{{ formatPercent(row.dailyAdjustmentRatio ?? 0) }}</TableCell>
+              <TableCell v-if="!readOnly">
+                <span class="inline-flex gap-3">
                   <TableTextLink :disabled="busy" @click="startEditDay(row)">Edit</TableTextLink>
                   <TableTextLink
                     destructive
@@ -1208,9 +1233,9 @@ async function confirmSlotImport() {
                   >
                     {{ busyAction === 'delete' ? 'Deleting…' : 'Delete' }}
                   </TableTextLink>
-                </template>
-              </span>
-            </TableCell>
+                </span>
+              </TableCell>
+            </template>
           </TableRow>
           <TableRow v-if="!dayDrafts.length">
             <TableCell :colspan="readOnly ? 4 : 5" class="h-20 text-center text-muted-foreground">
@@ -1225,43 +1250,62 @@ async function confirmSlotImport() {
           <TableRow>
             <TableHead>Date</TableHead>
             <TableHead>Slot</TableHead>
-            <TableHead>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
+            <TableHead class="text-right">{{ withUnit('Actual Volume', FieldUnit.transactions) }}</TableHead>
             <TableHead v-if="!readOnly">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="{ row, index } in pagedSlot" :key="`${row.slotStartAt}-${index}`">
-            <TableCell>{{ row.slotStartAt.slice(0, 10) }}</TableCell>
-            <TableCell>{{ formatSlotTime(row.slotStartAt, row.slotEndAt) }}</TableCell>
-            <TableCell>
-              <NumberFieldControl
-                size="sm"
-                v-if="slotEditingIndex === index"
-                v-model="slotActualVolume"
-                class="max-w-36"
-                :invalid="Boolean(slotErrors.actualVolume)"
-              />
-              <span v-else>{{ formatNumber(row.actualVolume, 2) }}</span>
-            </TableCell>
-            <TableCell v-if="!readOnly">
-              <span class="inline-flex gap-3">
-                <template v-if="slotEditingIndex === index">
+          <TableRow
+            v-for="{ row, index } in pagedSlot"
+            :key="`${row.slotStartAt}-${index}`"
+            :class="slotEditingIndex === index ? 'bg-muted/30' : undefined"
+          >
+            <template v-if="slotEditingIndex === index">
+              <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Date</span>
+                    <ReadOnlyField class="h-8 min-h-8" :value="row.slotStartAt.slice(0, 10)" />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Slot</span>
+                    <ReadOnlyField
+                      class="h-8 min-h-8"
+                      :value="formatSlotTime(row.slotStartAt, row.slotEndAt)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">{{
+                      withUnit('Actual Volume', FieldUnit.transactions)
+                    }}</span>
+                    <NumberFieldControl
+                      v-model="slotActualVolume"
+                      size="sm"
+                      class="w-full text-right"
+                      :invalid="Boolean(slotErrors.actualVolume)"
+                    />
+                  </label>
+                </div>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmSlotEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
                   </TableTextLink>
                   <TableTextLink :disabled="busyAction === 'save'" @click="slotEditingIndex = null">
                     Cancel
                   </TableTextLink>
-                </template>
-                <TableTextLink
-                  v-else
-                  :disabled="busy"
-                  @click="startEditSlot(index, row.actualVolume)"
-                >
+                </div>
+              </TableCell>
+            </template>
+            <template v-else>
+              <TableCell>{{ row.slotStartAt.slice(0, 10) }}</TableCell>
+              <TableCell>{{ formatSlotTime(row.slotStartAt, row.slotEndAt) }}</TableCell>
+              <TableCell class="text-right">{{ formatNumber(row.actualVolume, 2) }}</TableCell>
+              <TableCell v-if="!readOnly">
+                <TableTextLink :disabled="busy" @click="startEditSlot(index, row.actualVolume)">
                   Edit
                 </TableTextLink>
-              </span>
-            </TableCell>
+              </TableCell>
+            </template>
           </TableRow>
           <TableRow v-if="!slotDrafts.length">
             <TableCell :colspan="readOnly ? 3 : 4" class="h-20 text-center text-muted-foreground">

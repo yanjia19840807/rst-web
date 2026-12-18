@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 
 import '@/components/ui/data-table/types'
 
@@ -78,11 +79,13 @@ export function createSupportCategoryColumns(
       id: 'supportFte',
       header: withUnit('Support', FieldUnit.fte),
       footer: () => formatHc(totals?.totalSupportFte),
+      meta: measureColumn,
     }),
     categoryHelper.accessor((row) => row.pctOfSupport || '—', {
       id: 'pctOfSupport',
       header: '% of support FTE',
       footer: () => (Number(totals?.totalSupportFte) > 0 ? '100.0%' : '0.0%'),
+      meta: measureColumn,
     }),
   ] as ColumnDef<SupportCategorySummary>[]
 }
@@ -124,22 +127,32 @@ export function createSupportRowColumns(
       header: 'Customer Country',
     }),
     rowHelper.accessor('standardCategory', { header: header('Standard Category', 'standardCategory') }),
-    rowHelper.accessor('activity', { header: header('Activity', 'activity') }),
+    rowHelper.accessor('activity', {
+      header: header('Activity', 'activity'),
+      cell: ({ getValue }) => {
+        const text = String(getValue() ?? '').trim() || '—'
+        return h('span', { class: 'block max-w-xs truncate', title: text === '—' ? undefined : text }, text)
+      },
+    }),
     rowHelper.accessor('frequency', { header: header('Frequency', 'frequency') }),
     rowHelper.accessor((row) => formatVolume(row.volume), {
       id: 'volume',
       header: header(withUnit('Volume', FieldUnit.transactions), 'volume'),
+      meta: measureColumn,
     }),
     rowHelper.accessor('uom', { header: header('UOM', 'uom') }),
     rowHelper.accessor((row) => formatHc(row.fte), {
       id: 'fte',
       header: header(withUnit('Support', FieldUnit.fte), 'fte'),
       footer: () => formatHc(options.totals?.totalSupportFte),
+      meta: measureColumn,
     }),
-    rowHelper.accessor((row) => row.comments || '—', {
-      id: 'comments',
+    rowHelper.accessor('comments', {
       header: 'Comments',
-      meta: { cellClass: 'max-w-sm whitespace-normal align-top break-words' },
+      cell: ({ getValue }) => {
+        const text = String(getValue() ?? '').trim() || '—'
+        return h('span', { class: 'block max-w-sm truncate', title: text === '—' ? undefined : text }, text)
+      },
     }),
     rowHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',

@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 
 import '@/components/ui/data-table/types'
 
@@ -67,19 +68,23 @@ export function createBenchmarkingColumns(options?: {
     columnHelper.accessor((row) => formatSeconds(row.cycleTimeSeconds), {
       id: 'cycleTime',
       header: header(withUnit('Cycle time', FieldUnit.seconds), 'cycleTime'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatCapacity(row.dailyCapacityPerAgent), {
       id: 'dailyCapacity',
       header: header(withUnit('Daily Production Capacity / Agent', FieldUnit.transactions), 'dailyCapacity'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatPct(row.productionSupportRatioPct), {
       id: 'supportRatio',
       header: header(withUnit('Production Support Ratio', FieldUnit.percent), 'supportRatio'),
+      meta: measureColumn,
     }),
     columnHelper.display({
       id: 'capacityCreation',
       header: header(withUnit('Capacity Creation', FieldUnit.hc), 'capacityCreation'),
       cell: ({ row }) => h(CapacityCell, { value: row.original.capacityCreation }),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatCivilDateTime(row.validatedDate), {
       id: 'validatedDate',

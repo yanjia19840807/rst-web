@@ -142,7 +142,7 @@ export function createToolkitColumns(
     columnHelper.accessor((row) => activeSubtaskNames(row), {
       id: 'subtasks',
       header: header('Subtasks', 'subtasks'),
-      meta: { cellClass: 'w-64 max-w-64 align-top' },
+      meta: { cellClass: 'w-64 max-w-64' },
       cell: ({ getValue }) => {
         const text = String(getValue() ?? '—')
         return h('div', { class: 'truncate', title: text === '—' ? undefined : text }, text)

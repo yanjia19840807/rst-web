@@ -393,46 +393,51 @@ async function onImportFile(event: Event) {
         </TableHeader>
         <TableBody>
           <TableRow v-if="adding" class="bg-muted/30">
-            <TableCell>
-              <DatePicker
-                v-model="holidayDate"
-                size="sm"
-                aria-label="Holiday date"
-                placeholder="Select date"
-                class="w-[180px] text-sm"
-                :invalid="Boolean(errors.holidayDate)"
-              />
-            </TableCell>
-            <TableCell>
-              <NativeSelect
-                v-model="holidayType"
-                size="sm"
-                class="w-full min-w-[140px]"
-                aria-label="Day type"
-                :aria-invalid="Boolean(errors.holidayType)"
-              >
-                <option
-                  v-for="option in HOLIDAY_TYPE_OPTIONS"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </NativeSelect>
-            </TableCell>
-            <TableCell>
-              <Input
-                v-model="holidayName"
-                size="sm"
-                placeholder="Description"
-                :aria-invalid="Boolean(errors.holidayName)"
-              />
-            </TableCell>
-            <TableCell>
-              <span class="inline-flex gap-3">
+            <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <label class="grid gap-1">
+                  <span class="text-xs text-muted-foreground">Date</span>
+                  <DatePicker
+                    v-model="holidayDate"
+                    size="sm"
+                    aria-label="Holiday date"
+                    placeholder="Select date"
+                    class="w-full text-sm"
+                    :invalid="Boolean(errors.holidayDate)"
+                  />
+                </label>
+                <label class="grid gap-1">
+                  <span class="text-xs text-muted-foreground">Type</span>
+                  <NativeSelect
+                    v-model="holidayType"
+                    size="sm"
+                    class="w-full min-w-0"
+                    aria-label="Day type"
+                    :aria-invalid="Boolean(errors.holidayType)"
+                  >
+                    <option
+                      v-for="option in HOLIDAY_TYPE_OPTIONS"
+                      :key="option.value"
+                      :value="option.value"
+                    >
+                      {{ option.label }}
+                    </option>
+                  </NativeSelect>
+                </label>
+                <label class="grid gap-1 sm:col-span-2 lg:col-span-1">
+                  <span class="text-xs text-muted-foreground">Description</span>
+                  <Input
+                    v-model="holidayName"
+                    size="sm"
+                    placeholder="Description"
+                    :aria-invalid="Boolean(errors.holidayName)"
+                  />
+                </label>
+              </div>
+              <div class="mt-3 flex justify-end gap-3">
                 <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                 <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
-              </span>
+              </div>
             </TableCell>
           </TableRow>
 
@@ -442,53 +447,60 @@ async function onImportFile(event: Event) {
             :class="editingId === row.id ? 'bg-muted/30' : undefined"
           >
             <template v-if="editingId === row.id">
-              <TableCell>
-                <DatePicker
-                  v-model="holidayDate"
-                  size="sm"
-                  aria-label="Holiday date"
-                  placeholder="Select date"
-                  class="w-[180px] text-sm"
-                  :invalid="Boolean(errors.holidayDate)"
-                />
-              </TableCell>
-              <TableCell>
-                <NativeSelect
-                  v-model="holidayType"
-                  size="sm"
-                  class="w-full min-w-[140px]"
-                  aria-label="Day type"
-                  :aria-invalid="Boolean(errors.holidayType)"
-                >
-                  <option
-                    v-for="option in HOLIDAY_TYPE_OPTIONS"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </option>
-                </NativeSelect>
-              </TableCell>
-              <TableCell>
-                <Input
-                  v-model="holidayName"
-                  size="sm"
-                  placeholder="Description"
-                  :aria-invalid="Boolean(errors.holidayName)"
-                />
-              </TableCell>
-              <TableCell>
-                <span class="inline-flex gap-3">
+              <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Date</span>
+                    <DatePicker
+                      v-model="holidayDate"
+                      size="sm"
+                      aria-label="Holiday date"
+                      placeholder="Select date"
+                      class="w-full text-sm"
+                      :invalid="Boolean(errors.holidayDate)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Type</span>
+                    <NativeSelect
+                      v-model="holidayType"
+                      size="sm"
+                      class="w-full min-w-0"
+                      aria-label="Day type"
+                      :aria-invalid="Boolean(errors.holidayType)"
+                    >
+                      <option
+                        v-for="option in HOLIDAY_TYPE_OPTIONS"
+                        :key="option.value"
+                        :value="option.value"
+                      >
+                        {{ option.label }}
+                      </option>
+                    </NativeSelect>
+                  </label>
+                  <label class="grid gap-1 sm:col-span-2 lg:col-span-1">
+                    <span class="text-xs text-muted-foreground">Description</span>
+                    <Input
+                      v-model="holidayName"
+                      size="sm"
+                      placeholder="Description"
+                      :aria-invalid="Boolean(errors.holidayName)"
+                    />
+                  </label>
+                </div>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
                   <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>
-                </span>
+                </div>
               </TableCell>
             </template>
             <template v-else>
               <TableCell>{{ row.holidayDate }}</TableCell>
               <TableCell>{{ holidayTypeLabel(row.holidayType) }}</TableCell>
-              <TableCell class="max-w-xs whitespace-normal align-top break-words">
-                {{ row.holidayName }}
+              <TableCell class="max-w-xs">
+                <span class="block truncate" :title="row.holidayName || undefined">
+                  {{ row.holidayName || '—' }}
+                </span>
               </TableCell>
               <TableCell v-if="!readOnly">
                 <span class="inline-flex gap-3">

@@ -98,13 +98,13 @@ function showGroupLabel(sections: LogicSection[], index: number) {
                   </TableHeader>
                   <TableBody>
                     <TableRow v-for="row in section.sources" :key="row.symbol">
-                      <TableCell class="px-2 py-1.5 text-xs font-medium whitespace-nowrap">
+                      <TableCell class="px-2 py-1.5 align-top text-xs font-medium whitespace-nowrap">
                         {{ row.symbol }}
                       </TableCell>
-                      <TableCell class="px-2 py-1.5 text-xs whitespace-nowrap">
+                      <TableCell class="px-2 py-1.5 align-top text-xs whitespace-nowrap">
                         {{ row.source }}
                       </TableCell>
-                      <TableCell class="px-2 py-1.5 text-xs whitespace-normal break-words text-muted-foreground">
+                      <TableCell class="px-2 py-1.5 align-top text-xs whitespace-normal break-words text-muted-foreground">
                         {{ row.rule }}
                       </TableCell>
                     </TableRow>

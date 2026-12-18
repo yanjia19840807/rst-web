@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import { bindColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 
 import AgingBadge from '@/components/AgingBadge.vue'
 import CreatedByText from '@/components/CreatedByText.vue'
@@ -181,18 +182,22 @@ export function createApprovalQueueColumns(
     columnHelper.accessor((row) => formatHc(row.deliveryHc), {
       id: 'deliveryHc',
       header: header('Delivery HC', 'deliveryHc'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatMeasuredHc(row.rightSizingHc), {
       id: 'rightSizingHc',
       header: header('Right Sizing HC', 'rightSizingHc'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatHc(row.productionSupport), {
       id: 'productionSupport',
       header: header('Production Support (FTE)', 'productionSupport'),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => formatMeasuredCapacity(row.rightSizingHc, row.capacityCreation), {
       id: 'capacityCreation',
       header: header('Capacity Creation (HC)', 'capacityCreation'),
+      meta: measureColumn,
       cell: ({ row }) =>
         h(
           'span',
@@ -221,6 +226,7 @@ export function createApprovalQueueColumns(
     columnHelper.display({
       id: 'aging',
       header: header(withUnit('Aging', FieldUnit.days), 'aging'),
+      meta: measureColumn,
       cell: ({ row }) => h(AgingBadge, { days: row.original.agingDays, fallbackZero: true }),
     }),
     columnHelper.display({

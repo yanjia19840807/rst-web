@@ -217,27 +217,24 @@ async function saveUpdate(
           </TableHeader>
           <TableBody v-if="adding">
             <TableRow class="bg-muted/30">
-              <TableCell />
-              <TableCell>
-                <Input
-                  v-model="draftName"
-                  maxlength="120"
-                  placeholder="Name"
-                  :disabled="saving"
-                  :aria-invalid="nameInvalid"
-                  @keydown.enter.prevent="confirmAdd"
-                />
-              </TableCell>
-              <TableCell>—</TableCell>
-              <TableCell>—</TableCell>
-              <TableCell>—</TableCell>
-              <TableCell>
-                <span class="inline-flex gap-3">
+              <TableCell colspan="6" class="whitespace-normal">
+                <label class="grid max-w-md gap-1">
+                  <span class="text-xs text-muted-foreground">Name</span>
+                  <Input
+                    v-model="draftName"
+                    maxlength="120"
+                    placeholder="Name"
+                    :disabled="saving"
+                    :aria-invalid="nameInvalid"
+                    @keydown.enter.prevent="confirmAdd"
+                  />
+                </label>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="saving" @click="confirmAdd">
                     {{ saving ? 'Saving…' : 'Confirm' }}
                   </TableTextLink>
                   <TableTextLink :disabled="saving" @click="cancelAdd">Cancel</TableTextLink>
-                </span>
+                </div>
               </TableCell>
             </TableRow>
           </TableBody>
@@ -273,33 +270,29 @@ async function saveUpdate(
                 </button>
               </TableCell>
               <template v-if="editingId === row.id">
-                <TableCell>
-                  <Input
-                    v-model="draftName"
-                    maxlength="120"
-                    placeholder="Name"
-                    :disabled="saving"
-                    :aria-invalid="nameInvalid"
-                    @keydown.enter.prevent="confirmEdit"
-                  />
-                </TableCell>
-                <TableCell>{{ row.displayOrder }}</TableCell>
-                <TableCell>
-                  <CreatedByText :actor="row.createdBy" />
-                </TableCell>
-                <TableCell>{{ formatInstantForCenter(row.createdAt) }}</TableCell>
-                <TableCell>
-                  <span class="inline-flex gap-3">
+                <TableCell colspan="5" class="whitespace-normal">
+                  <label class="grid max-w-md gap-1">
+                    <span class="text-xs text-muted-foreground">Name</span>
+                    <Input
+                      v-model="draftName"
+                      maxlength="120"
+                      placeholder="Name"
+                      :disabled="saving"
+                      :aria-invalid="nameInvalid"
+                      @keydown.enter.prevent="confirmEdit"
+                    />
+                  </label>
+                  <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmEdit">
                       {{ saving ? 'Saving…' : 'Confirm' }}
                     </TableTextLink>
                     <TableTextLink :disabled="saving" @click="cancelEdit">Cancel</TableTextLink>
-                  </span>
+                  </div>
                 </TableCell>
               </template>
               <template v-else>
-                <TableCell class="max-w-sm font-medium whitespace-normal break-words">
-                  {{ row.name }}
+                <TableCell class="max-w-sm font-medium">
+                  <span class="block truncate" :title="row.name">{{ row.name }}</span>
                 </TableCell>
                 <TableCell>{{ row.displayOrder }}</TableCell>
                 <TableCell>

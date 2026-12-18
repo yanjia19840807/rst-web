@@ -254,20 +254,15 @@ function applyToolkit(toolkit: SupervisorToolkit) {
             </TableHeader>
             <TableBody>
               <TableRow v-if="isEdit && adding" class="bg-muted/30">
-                <TableCell class="text-muted-foreground">+</TableCell>
-                <TableCell>
-                  <Input
-                    v-model="draftName"
-                    size="sm"
-                    placeholder="Enter subtask name"
-                  />
-                </TableCell>
-                <TableCell />
-                <TableCell class="text-right">
-                  <span class="inline-flex justify-end gap-3">
+                <TableCell :colspan="isEdit ? 4 : 3" class="whitespace-normal">
+                  <label class="grid max-w-md gap-1">
+                    <span class="text-xs text-muted-foreground">Subtask name</span>
+                    <Input v-model="draftName" size="sm" placeholder="Enter subtask name" />
+                  </label>
+                  <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                     <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
-                  </span>
+                  </div>
                 </TableCell>
               </TableRow>
 
@@ -276,12 +271,24 @@ function applyToolkit(toolkit: SupervisorToolkit) {
                 :key="subtask.id"
                 :class="editingId === subtask.id ? 'bg-muted/30' : undefined"
               >
+                <template v-if="isEdit && editingId === subtask.id">
+                  <TableCell colspan="4" class="whitespace-normal">
+                    <label class="grid max-w-md gap-1">
+                      <span class="text-xs text-muted-foreground">Subtask name</span>
+                      <Input v-model="editName" size="sm" placeholder="Enter subtask name" />
+                    </label>
+                    <div class="mt-3 flex justify-end gap-3">
+                      <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
+                      <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>
+                    </div>
+                  </TableCell>
+                </template>
+                <template v-else>
                 <TableCell class="text-muted-foreground">{{ index + 1 }}</TableCell>
-                <TableCell v-if="isEdit && editingId === subtask.id">
-                  <Input v-model="editName" size="sm" placeholder="Enter subtask name" />
-                </TableCell>
-                <TableCell v-else-if="isEdit" class="max-w-md whitespace-normal align-top break-words">
-                  {{ subtask.name || '—' }}
+                <TableCell v-if="isEdit" class="max-w-md font-medium">
+                  <span class="block truncate" :title="subtask.name || undefined">
+                    {{ subtask.name || '—' }}
+                  </span>
                 </TableCell>
                 <TableCell v-else>
                   <Input
@@ -300,14 +307,7 @@ function applyToolkit(toolkit: SupervisorToolkit) {
                   <StatusBadge :status="subtask.enabled === false ? 'Disabled' : 'Enabled'" />
                 </TableCell>
                 <TableCell class="text-right">
-                  <span
-                    v-if="isEdit && editingId === subtask.id"
-                    class="inline-flex justify-end gap-3"
-                  >
-                    <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
-                    <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>
-                  </span>
-                  <span v-else-if="isEdit" class="inline-flex justify-end gap-3">
+                  <span v-if="isEdit" class="inline-flex justify-end gap-3">
                     <TableTextLink :disabled="formLocked || busy" @click="startEdit(subtask)">
                       Edit
                     </TableTextLink>
@@ -323,6 +323,7 @@ function applyToolkit(toolkit: SupervisorToolkit) {
                     Remove
                   </TableTextLink>
                 </TableCell>
+                </template>
               </TableRow>
               <TableRow v-if="!visibleSubtasks.length && !(isEdit && adding)">
                 <TableCell :colspan="isEdit ? 4 : 3" class="h-20 text-center text-muted-foreground">

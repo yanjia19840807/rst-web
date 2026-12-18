@@ -324,7 +324,7 @@ async function onImportFile(event: Event) {
       </AlertDescription>
     </Alert>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-2">
       <AdMetric
         :label="withUnit('Total support', FieldUnit.fte)"
         :value="totalFte != null ? formatNumber(totalFte, 2) : '—'"
@@ -378,115 +378,128 @@ async function onImportFile(event: Event) {
       </div>
 
       <div class="min-w-0 overflow-x-auto rounded-md border">
-        <Table>
+        <Table class="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead>Category</TableHead>
-              <TableHead>Activity</TableHead>
-              <TableHead>Frequency</TableHead>
-              <TableHead>Volume</TableHead>
-              <TableHead>UOM</TableHead>
-              <TableHead>Mins / unit</TableHead>
-              <TableHead>Hours / year</TableHead>
-              <TableHead>FTE</TableHead>
+              <TableHead class="w-[12%]">Category</TableHead>
+              <TableHead class="w-[18%]">Activity</TableHead>
+              <TableHead class="w-[8%]">Frequency</TableHead>
+              <TableHead class="w-[8%] text-right">Volume</TableHead>
+              <TableHead class="w-[7%]">UOM</TableHead>
+              <TableHead class="w-[8%] text-right">Mins / unit</TableHead>
+              <TableHead class="w-[9%] text-right">Hours / year</TableHead>
+              <TableHead class="w-[6%] text-right">FTE</TableHead>
               <TableHead>Comments</TableHead>
-              <TableHead v-if="!readOnly">Action</TableHead>
+              <TableHead v-if="!readOnly" class="w-[11%] text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             <TableRow v-if="adding" class="bg-muted/30">
-              <TableCell>
-                <NativeSelect
-                  v-model="categoryId"
-                  size="sm"
-                  class="w-full"
-                  :aria-invalid="Boolean(errors.categoryId)"
-                  @change="onCategoryChange"
-                >
-                  <option value="">Select category</option>
-                  <option
-                    v-for="category in categoryChoices"
-                    :key="category.id"
-                    :value="category.id"
-                  >
-                    {{ category.name }}
-                  </option>
-                </NativeSelect>
-              </TableCell>
-              <TableCell>
-                <Input
-                  v-model="activity"
-                  size="sm"
-                  placeholder="Activity"
-                  :aria-invalid="Boolean(errors.activity)"
-                />
-              </TableCell>
-              <TableCell>
-                <NativeSelect
-                  v-model="frequencyCode"
-                  size="sm"
-                  class="w-full min-w-[7.75rem]"
-                  :aria-invalid="Boolean(errors.frequencyCode)"
-                >
-                  <option
-                    v-for="frequency in SUPPORT_FREQUENCIES"
-                    :key="frequency.value"
-                    :value="frequency.value"
-                  >
-                    {{ frequency.label }}
-                  </option>
-                </NativeSelect>
-              </TableCell>
-              <TableCell>
-                <NumberFieldControl
-                  v-model="volume"
-                  size="sm"
-                  :min="0"
-                  :invalid="Boolean(errors.volume)"
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  v-model="unitOfMeasure"
-                  size="sm"
-                  placeholder="UOM"
-                  maxlength="40"
-                  :aria-invalid="Boolean(errors.unitOfMeasure)"
-                />
-              </TableCell>
-              <TableCell>
-                <NumberFieldControl
-                  v-model="workloadPerUnitMinutes"
-                  size="sm"
-                  :min="0"
-                  :invalid="Boolean(errors.workloadPerUnitMinutes)"
-                />
-              </TableCell>
-              <TableCell>
-                <ReadOnlyField
-                  class="h-8 min-h-8"
-                  :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
-                />
-              </TableCell>
-              <TableCell>
-                <ReadOnlyField
-                  class="h-8 min-h-8"
-                  :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
-                />
-              </TableCell>
-              <TableCell>
-                <Input
-                  v-model="comments"
-                  size="sm"
-                  placeholder="Comments"
-                  :aria-invalid="Boolean(errors.comments)"
-                />
-              </TableCell>
-              <TableCell>
-                <span class="inline-flex gap-3">
+              <TableCell :colspan="readOnly ? 9 : 10" class="align-top whitespace-normal">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Category</span>
+                    <NativeSelect
+                      v-model="categoryId"
+                      size="sm"
+                      class="w-full min-w-0"
+                      :aria-invalid="Boolean(errors.categoryId)"
+                      @change="onCategoryChange"
+                    >
+                      <option value="">Select category</option>
+                      <option
+                        v-for="category in categoryChoices"
+                        :key="category.id"
+                        :value="category.id"
+                      >
+                        {{ category.name }}
+                      </option>
+                    </NativeSelect>
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Activity</span>
+                    <Input
+                      v-model="activity"
+                      size="sm"
+                      placeholder="Activity"
+                      :aria-invalid="Boolean(errors.activity)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Frequency</span>
+                    <NativeSelect
+                      v-model="frequencyCode"
+                      size="sm"
+                      class="w-full min-w-0"
+                      :aria-invalid="Boolean(errors.frequencyCode)"
+                    >
+                      <option
+                        v-for="frequency in SUPPORT_FREQUENCIES"
+                        :key="frequency.value"
+                        :value="frequency.value"
+                      >
+                        {{ frequency.label }}
+                      </option>
+                    </NativeSelect>
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Volume</span>
+                    <NumberFieldControl
+                      v-model="volume"
+                      size="sm"
+                      class="w-full text-right tabular-nums"
+                      :min="0"
+                      :invalid="Boolean(errors.volume)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">UOM</span>
+                    <Input
+                      v-model="unitOfMeasure"
+                      size="sm"
+                      placeholder="UOM"
+                      maxlength="40"
+                      :aria-invalid="Boolean(errors.unitOfMeasure)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Mins / unit</span>
+                    <NumberFieldControl
+                      v-model="workloadPerUnitMinutes"
+                      size="sm"
+                      class="w-full text-right tabular-nums"
+                      :min="0"
+                      :invalid="Boolean(errors.workloadPerUnitMinutes)"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">Hours / year</span>
+                    <ReadOnlyField
+                      class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
+                      :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
+                    />
+                  </label>
+                  <label class="grid gap-1">
+                    <span class="text-xs text-muted-foreground">FTE</span>
+                    <ReadOnlyField
+                      class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
+                      :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
+                    />
+                  </label>
+                  <label class="grid gap-1 sm:col-span-2 lg:col-span-4">
+                    <span class="text-xs text-muted-foreground">Comments</span>
+                    <Input
+                      v-model="comments"
+                      size="sm"
+                      placeholder="Comments"
+                      :aria-invalid="Boolean(errors.comments)"
+                    />
+                  </label>
+                </div>
+                <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                   <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
-                </span>
+                </div>
               </TableCell>
             </TableRow>
 
@@ -496,124 +509,153 @@ async function onImportFile(event: Event) {
               :class="editingId === item.id ? 'bg-muted/30' : undefined"
             >
               <template v-if="editingId === item.id">
-                <TableCell>
-                  <NativeSelect
-                    v-model="categoryId"
-                    size="sm"
-                    class="w-full"
-                    :aria-invalid="Boolean(errors.categoryId)"
-                    @change="onCategoryChange"
-                  >
-                    <option value="">Select category</option>
-                    <option
-                      v-for="category in categoryChoices"
-                      :key="category.id"
-                      :value="category.id"
-                    >
-                      {{ category.name }}
-                    </option>
-                  </NativeSelect>
-                </TableCell>
-                <TableCell>
-                  <Input
-                    v-model="activity"
-                    size="sm"
-                    placeholder="Activity"
-                    :aria-invalid="Boolean(errors.activity)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <NativeSelect
-                    v-model="frequencyCode"
-                    size="sm"
-                    class="w-full min-w-[7.75rem]"
-                    :aria-invalid="Boolean(errors.frequencyCode)"
-                  >
-                    <option
-                      v-for="frequency in SUPPORT_FREQUENCIES"
-                      :key="frequency.value"
-                      :value="frequency.value"
-                    >
-                      {{ frequency.label }}
-                    </option>
-                  </NativeSelect>
-                </TableCell>
-                <TableCell>
-                  <NumberFieldControl
-                    v-model="volume"
-                    size="sm"
-                    :min="0"
-                    :invalid="Boolean(errors.volume)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <Input
-                    v-model="unitOfMeasure"
-                    size="sm"
-                    placeholder="UOM"
-                    maxlength="40"
-                    :aria-invalid="Boolean(errors.unitOfMeasure)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <NumberFieldControl
-                    v-model="workloadPerUnitMinutes"
-                    size="sm"
-                    :min="0"
-                    :invalid="Boolean(errors.workloadPerUnitMinutes)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <ReadOnlyField
-                    class="h-8 min-h-8"
-                    :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
-                  />
-                </TableCell>
-                <TableCell>
-                  <ReadOnlyField
-                    class="h-8 min-h-8"
-                    :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
-                  />
-                </TableCell>
-                <TableCell>
-                  <Input
-                    v-model="comments"
-                    size="sm"
-                    placeholder="Comments"
-                    :aria-invalid="Boolean(errors.comments)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <span class="inline-flex gap-3">
+                <TableCell :colspan="readOnly ? 9 : 10" class="align-top whitespace-normal">
+                  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Category</span>
+                      <NativeSelect
+                        v-model="categoryId"
+                        size="sm"
+                        class="w-full min-w-0"
+                        :aria-invalid="Boolean(errors.categoryId)"
+                        @change="onCategoryChange"
+                      >
+                        <option value="">Select category</option>
+                        <option
+                          v-for="category in categoryChoices"
+                          :key="category.id"
+                          :value="category.id"
+                        >
+                          {{ category.name }}
+                        </option>
+                      </NativeSelect>
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Activity</span>
+                      <Input
+                        v-model="activity"
+                        size="sm"
+                        placeholder="Activity"
+                        :aria-invalid="Boolean(errors.activity)"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Frequency</span>
+                      <NativeSelect
+                        v-model="frequencyCode"
+                        size="sm"
+                        class="w-full min-w-0"
+                        :aria-invalid="Boolean(errors.frequencyCode)"
+                      >
+                        <option
+                          v-for="frequency in SUPPORT_FREQUENCIES"
+                          :key="frequency.value"
+                          :value="frequency.value"
+                        >
+                          {{ frequency.label }}
+                        </option>
+                      </NativeSelect>
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Volume</span>
+                      <NumberFieldControl
+                        v-model="volume"
+                        size="sm"
+                        class="w-full text-right tabular-nums"
+                        :min="0"
+                        :invalid="Boolean(errors.volume)"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">UOM</span>
+                      <Input
+                        v-model="unitOfMeasure"
+                        size="sm"
+                        placeholder="UOM"
+                        maxlength="40"
+                        :aria-invalid="Boolean(errors.unitOfMeasure)"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Mins / unit</span>
+                      <NumberFieldControl
+                        v-model="workloadPerUnitMinutes"
+                        size="sm"
+                        class="w-full text-right tabular-nums"
+                        :min="0"
+                        :invalid="Boolean(errors.workloadPerUnitMinutes)"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Hours / year</span>
+                      <ReadOnlyField
+                        class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
+                        :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">FTE</span>
+                      <ReadOnlyField
+                        class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
+                        :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
+                      />
+                    </label>
+                    <label class="grid gap-1 sm:col-span-2 lg:col-span-4">
+                      <span class="text-xs text-muted-foreground">Comments</span>
+                      <Input
+                        v-model="comments"
+                        size="sm"
+                        placeholder="Comments"
+                        :aria-invalid="Boolean(errors.comments)"
+                      />
+                    </label>
+                  </div>
+                  <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
                     <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>
-                  </span>
+                  </div>
                 </TableCell>
               </template>
               <template v-else>
-                <TableCell>{{ item.category }}</TableCell>
-                <TableCell class="max-w-xs whitespace-normal align-top break-words">
-                  {{ item.activity }}
+                <TableCell class="max-w-0 overflow-hidden">
+                  <span class="block truncate" :title="item.category">{{ item.category }}</span>
                 </TableCell>
-                <TableCell>{{ frequencyLabel(item.frequencyCode) }}</TableCell>
-                <TableCell>{{ formatNumber(item.volume, 2) }}</TableCell>
-                <TableCell>{{ item.unitOfMeasure }}</TableCell>
-                <TableCell>{{ formatNumber(item.workloadPerUnitMinutes, 2) }}</TableCell>
-                <TableCell>
+                <TableCell class="max-w-0 overflow-hidden">
+                  <span class="block truncate" :title="item.activity">{{ item.activity }}</span>
+                </TableCell>
+                <TableCell class="max-w-0 overflow-hidden">
+                  <span class="block truncate" :title="frequencyLabel(item.frequencyCode)">
+                    {{ frequencyLabel(item.frequencyCode) }}
+                  </span>
+                </TableCell>
+                <TableCell class="text-right">
+                  {{ formatNumber(item.volume, 2) }}
+                </TableCell>
+                <TableCell class="max-w-0 overflow-hidden">
+                  <span class="block truncate" :title="item.unitOfMeasure">
+                    {{ item.unitOfMeasure }}
+                  </span>
+                </TableCell>
+                <TableCell class="text-right">
+                  {{ formatNumber(item.workloadPerUnitMinutes, 2) }}
+                </TableCell>
+                <TableCell class="text-right font-medium">
                   {{
                     item.workloadPerYearHours != null
                       ? formatNumber(item.workloadPerYearHours, 2)
                       : '—'
                   }}
                 </TableCell>
-                <TableCell>
+                <TableCell class="text-right font-medium">
                   {{ item.supportFte != null ? formatNumber(item.supportFte, 2) : '—' }}
                 </TableCell>
-                <TableCell class="max-w-xs whitespace-normal align-top break-words">
-                  {{ item.comments || '—' }}
+                <TableCell class="max-w-0 overflow-hidden">
+                  <span class="block truncate" :title="item.comments || undefined">
+                    {{ item.comments || '—' }}
+                  </span>
                 </TableCell>
-                <TableCell v-if="!readOnly">
-                  <span class="inline-flex gap-3">
+                <TableCell v-if="!readOnly" class="text-right">
+                  <span class="inline-flex justify-end gap-2">
                     <TableTextLink :disabled="busy || formLocked" @click="startEdit(item)">
                       Edit
                     </TableTextLink>

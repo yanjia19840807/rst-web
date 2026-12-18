@@ -91,7 +91,7 @@ function mismatchesOf(finding: ValidationFinding) {
           <TableCell class="whitespace-normal align-top">
             {{ findingLabel[finding.ruleCode] ?? finding.ruleCode }}
           </TableCell>
-          <TableCell>
+          <TableCell class="align-top">
             <StatusBadge :status="finding.severity" />
           </TableCell>
           <TableCell class="whitespace-normal align-top">
@@ -106,8 +106,8 @@ function mismatchesOf(finding: ValidationFinding) {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Month</TableHead>
-                      <TableHead>Daily</TableHead>
-                      <TableHead>Monthly</TableHead>
+                      <TableHead class="text-right">Daily</TableHead>
+                      <TableHead class="text-right">Monthly</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -116,8 +116,8 @@ function mismatchesOf(finding: ValidationFinding) {
                       :key="mismatch.month"
                     >
                       <TableCell>{{ mismatch.month }}</TableCell>
-                      <TableCell>{{ mismatch.daily }}</TableCell>
-                      <TableCell>{{ mismatch.monthly }}</TableCell>
+                      <TableCell class="text-right">{{ mismatch.daily }}</TableCell>
+                      <TableCell class="text-right">{{ mismatch.monthly }}</TableCell>
                     </TableRow>
                   </TableBody>
                 </Table>

@@ -4,6 +4,7 @@ import { toast } from 'vue-sonner'
 import { useQueryClient } from '@tanstack/vue-query'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import ReadOnlyField from '@/components/ReadOnlyField.vue'
 import ListLoading from '@/components/ListLoading.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
@@ -131,7 +132,7 @@ async function confirmDelete() {
           </Button>
         </div>
         <ListLoading v-if="sitesQuery.isPending.value && !rows.length && !adding" />
-        <div v-else class="min-w-0 overflow-x-auto rounded-lg border">
+        <div v-else class="min-w-0 overflow-x-auto rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -143,44 +144,49 @@ async function confirmDelete() {
             </TableHeader>
             <TableBody>
               <TableRow v-if="adding" class="bg-muted/30">
-                <TableCell>
-                  <Input
-                    v-model="draft.gbsSite"
-                    maxlength="80"
-                    placeholder="CHENNAI-1"
-                    :disabled="saving"
-                    @keydown.enter.prevent="confirmSave"
-                  />
-                </TableCell>
-                <TableCell>
-                  <Input
-                    v-model="draft.siteCode"
-                    maxlength="5"
-                    placeholder="INMAA"
-                    :disabled="saving"
-                    @keydown.enter.prevent="confirmSave"
-                  />
-                </TableCell>
-                <TableCell>
-                  <NativeSelect
-                    :model-value="draft.center"
-                    class="w-full"
-                    :disabled="saving"
-                    @update:model-value="draft.center = String($event ?? '')"
-                  >
-                    <option value="">Select center</option>
-                    <option v-for="item in centers" :key="item.center" :value="item.center">
-                      {{ item.center }}
-                    </option>
-                  </NativeSelect>
-                </TableCell>
-                <TableCell class="text-right">
-                  <span class="inline-flex gap-3">
+                <TableCell colspan="4" class="whitespace-normal">
+                  <div class="grid gap-3 sm:grid-cols-3">
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">GBS site</span>
+                      <Input
+                        v-model="draft.gbsSite"
+                        maxlength="80"
+                        placeholder="CHENNAI-1"
+                        :disabled="saving"
+                        @keydown.enter.prevent="confirmSave"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Site code</span>
+                      <Input
+                        v-model="draft.siteCode"
+                        maxlength="5"
+                        placeholder="INMAA"
+                        :disabled="saving"
+                        @keydown.enter.prevent="confirmSave"
+                      />
+                    </label>
+                    <label class="grid gap-1">
+                      <span class="text-xs text-muted-foreground">Center</span>
+                      <NativeSelect
+                        :model-value="draft.center"
+                        class="w-full"
+                        :disabled="saving"
+                        @update:model-value="draft.center = String($event ?? '')"
+                      >
+                        <option value="">Select center</option>
+                        <option v-for="item in centers" :key="item.center" :value="item.center">
+                          {{ item.center }}
+                        </option>
+                      </NativeSelect>
+                    </label>
+                  </div>
+                  <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmSave">
                       {{ saving ? 'Saving…' : 'Confirm' }}
                     </TableTextLink>
                     <TableTextLink :disabled="saving" @click="cancelForm">Cancel</TableTextLink>
-                  </span>
+                  </div>
                 </TableCell>
               </TableRow>
               <TableRow
@@ -189,36 +195,43 @@ async function confirmDelete() {
                 :class="editingKey === row.gbsSite ? 'bg-muted/30' : undefined"
               >
                 <template v-if="editingKey === row.gbsSite">
-                  <TableCell class="font-medium">{{ row.gbsSite }}</TableCell>
-                  <TableCell>
-                    <Input
-                      v-model="draft.siteCode"
-                      maxlength="5"
-                      placeholder="INMAA"
-                      :disabled="saving"
-                      @keydown.enter.prevent="confirmSave"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <NativeSelect
-                      :model-value="draft.center"
-                      class="w-full"
-                      :disabled="saving"
-                      @update:model-value="draft.center = String($event ?? '')"
-                    >
-                      <option value="">Select center</option>
-                      <option v-for="item in centers" :key="item.center" :value="item.center">
-                        {{ item.center }}
-                      </option>
-                    </NativeSelect>
-                  </TableCell>
-                  <TableCell class="text-right">
-                    <span class="inline-flex gap-3">
+                  <TableCell colspan="4" class="whitespace-normal">
+                    <div class="grid gap-3 sm:grid-cols-3">
+                      <label class="grid gap-1">
+                        <span class="text-xs text-muted-foreground">GBS site</span>
+                        <ReadOnlyField class="h-8 min-h-8 font-medium" :value="row.gbsSite" />
+                      </label>
+                      <label class="grid gap-1">
+                        <span class="text-xs text-muted-foreground">Site code</span>
+                        <Input
+                          v-model="draft.siteCode"
+                          maxlength="5"
+                          placeholder="INMAA"
+                          :disabled="saving"
+                          @keydown.enter.prevent="confirmSave"
+                        />
+                      </label>
+                      <label class="grid gap-1">
+                        <span class="text-xs text-muted-foreground">Center</span>
+                        <NativeSelect
+                          :model-value="draft.center"
+                          class="w-full"
+                          :disabled="saving"
+                          @update:model-value="draft.center = String($event ?? '')"
+                        >
+                          <option value="">Select center</option>
+                          <option v-for="item in centers" :key="item.center" :value="item.center">
+                            {{ item.center }}
+                          </option>
+                        </NativeSelect>
+                      </label>
+                    </div>
+                    <div class="mt-3 flex justify-end gap-3">
                       <TableTextLink :disabled="saving" @click="confirmSave">
                         {{ saving ? 'Saving…' : 'Confirm' }}
                       </TableTextLink>
                       <TableTextLink :disabled="saving" @click="cancelForm">Cancel</TableTextLink>
-                    </span>
+                    </div>
                   </TableCell>
                 </template>
                 <template v-else>

@@ -405,7 +405,10 @@ const colCount = computed(() => {
               :data-col-id="cell.column.id"
               :style="columnSizeStyle(cell.column.id)"
               :class="
-                cn(cell.column.columnDef.meta?.cellClass, sized && 'overflow-hidden text-ellipsis')
+                cn(
+                  cell.column.columnDef.meta?.cellClass,
+                  sized && 'overflow-hidden text-ellipsis',
+                )
               "
             >
               <div data-col-content :class="sized ? 'truncate' : 'contents'">
@@ -437,7 +440,12 @@ const colCount = computed(() => {
               :colspan="header.colSpan > 1 ? header.colSpan : undefined"
               :data-col-id="header.column.id"
               :style="columnSizeStyle(header.column.id)"
-              :class="cn(sized && 'overflow-hidden text-ellipsis')"
+              :class="
+                cn(
+                  header.column.columnDef.meta?.cellClass,
+                  sized && 'overflow-hidden text-ellipsis',
+                )
+              "
             >
               <div data-col-content :class="sized ? 'truncate' : 'contents'">
                 <FlexRender

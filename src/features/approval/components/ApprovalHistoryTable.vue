@@ -48,19 +48,21 @@ defineProps<{
             :key="row.actionId"
             :class="row.mine ? 'bg-primary/5' : undefined"
           >
-            <TableCell class="align-top font-medium whitespace-normal">{{ row.step }}</TableCell>
-            <TableCell class="align-top whitespace-normal">{{ row.role || '—' }}</TableCell>
-            <TableCell class="align-top whitespace-normal">
+            <TableCell class="font-medium">{{ row.step }}</TableCell>
+            <TableCell>{{ row.role || '—' }}</TableCell>
+            <TableCell>
               <CreatedByText v-if="row.actedBy" :actor="row.actedBy" />
               <span v-else>{{ row.actor || '—' }}</span>
             </TableCell>
-            <TableCell class="align-top">
+            <TableCell>
               <StatusBadge :status="row.decision" />
             </TableCell>
-            <TableCell class="max-w-sm align-top whitespace-normal break-words">
-              {{ row.comments?.trim() || '—' }}
+            <TableCell class="max-w-sm">
+              <span class="block truncate" :title="row.comments?.trim() || undefined">
+                {{ row.comments?.trim() || '—' }}
+              </span>
             </TableCell>
-            <TableCell class="align-top whitespace-nowrap">
+            <TableCell class="whitespace-nowrap">
               {{ formatInstantForCenter(row.completedAt, center) }}
             </TableCell>
           </TableRow>

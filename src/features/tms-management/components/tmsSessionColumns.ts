@@ -2,6 +2,7 @@ import { h } from 'vue'
 import { createColumnHelper, type ColumnDef } from '@tanstack/vue-table'
 
 import StatusBadge from '@/components/StatusBadge.vue'
+import { measureColumn } from '@/components/ui/data-table/measureColumn'
 import TableTextLink from '@/components/TableTextLink.vue'
 import '@/components/ui/data-table/types'
 import ToolkitNameCell from '@/features/exercise-management/components/ToolkitNameCell.vue'
@@ -174,7 +175,10 @@ export function createTmsSessionColumns(
     columnHelper.accessor((row) => row.subtaskName || '—', {
       id: 'subtaskName',
       header: columnHeader('Subtask', 'subtaskName', options),
-      meta: { cellClass: 'max-w-xs whitespace-normal align-top break-words' },
+      cell: ({ getValue }) => {
+        const text = String(getValue() ?? '').trim() || '—'
+        return h('span', { class: 'block max-w-xs truncate', title: text === '—' ? undefined : text }, text)
+      },
     }),
     columnHelper.accessor((row) => formatInstantForCenter(row.startedAt, row.center), {
       id: 'startedAt',
@@ -187,26 +191,32 @@ export function createTmsSessionColumns(
     columnHelper.accessor((row) => formatDuration(row.netDurationSeconds), {
       id: 'duration',
       header: columnHeader('Duration', 'duration', options),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => cycleTime(row, options.cycleTimeWithUnit ?? true), {
       id: 'cycleTime',
       header: columnHeader(options.cycleTimeHeader ?? 'Cycle Time', 'cycleTime', options),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => row.reference || '—', {
       id: 'reference',
       header: columnHeader('Reference', 'reference', options),
-      meta: { cellClass: 'max-w-sm whitespace-normal align-top break-words' },
+      cell: ({ getValue }) => {
+        const text = String(getValue() ?? '').trim() || '—'
+        return h('span', { class: 'block max-w-sm truncate', title: text === '—' ? undefined : text }, text)
+      },
     }),
     columnHelper.accessor((row) =>
       formatSessionVolume(row.processedVolume),
     {
       id: 'volume',
       header: columnHeader('Volume', 'volume', options),
+      meta: measureColumn,
     }),
     columnHelper.accessor((row) => row.remarks || '—', {
       id: 'remarks',
       header: 'Remarks',
-      meta: { cellClass: 'w-52 max-w-52 align-top' },
+      meta: { cellClass: 'w-52 max-w-52' },
       cell: ({ getValue }) => {
         const text = String(getValue() ?? '—')
         return h('div', { class: 'truncate', title: text === '—' ? undefined : text }, text)
