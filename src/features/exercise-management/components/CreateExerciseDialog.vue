@@ -73,7 +73,6 @@ const selectedToolkit = computed(
   () => props.toolkits.find((toolkit) => toolkit.id === toolkitId.value) ?? lockedToolkit.value,
 )
 const toolkitBlocked = computed(() => Boolean(selectedToolkit.value?.outOfSync))
-const toolkitError = ref('')
 const freezeHc = computed(() =>
   formatHc(selectedToolkit.value?.alignment?.currentDeliveryHc, 2),
 )
@@ -105,21 +104,16 @@ const infoRows = computed(() => {
 })
 
 watch(open, (value) => {
-  toolkitError.value = ''
   if (!value) return
   resetForm({
     values: emptyCreateExercisePeriodsForm(props.initialToolkitId ?? ''),
   })
 })
 
-watch(toolkitId, () => {
-  toolkitError.value = ''
-})
-
 const create = handleSubmit(
   async (formValues) => {
     if (toolkitBlocked.value) {
-      toolkitError.value = 'Reconfigure this Toolkit before creating an Exercise.'
+      toast.warning('Reconfigure this Toolkit before creating an Exercise.')
       return
     }
     try {
@@ -230,7 +224,6 @@ const create = handleSubmit(
       </div>
 
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
-        <p v-if="toolkitError" class="mr-auto text-xs text-destructive">{{ toolkitError }}</p>
         <Button variant="outline" :disabled="busy" @click="open = false">Cancel</Button>
         <Button :loading="busy" @click="create">
           {{ busy ? 'Creating…' : 'Confirm' }}

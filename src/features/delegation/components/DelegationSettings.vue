@@ -64,7 +64,6 @@ const [validFrom] = defineField('validFrom')
 const [validUntil] = defineField('validUntil')
 const revokeOpen = ref(false)
 const revokeTarget = ref<Delegation | null>(null)
-const seatError = ref('')
 
 const grantedLoading = computed(
   () => grantedQuery.isPending.value && !grantedQuery.data.value,
@@ -107,6 +106,11 @@ function seatBlockMessage() {
   return ''
 }
 
+function notifySeatBlock() {
+  const blocked = seatBlockMessage()
+  if (blocked) toast.warning(blocked)
+}
+
 watch(
   () => seatsQuery.isError.value && showOwnGrant.value,
   (isError) => {
@@ -128,9 +132,7 @@ const grant = handleSubmit(async (formValues) => {
     )
     return
   }
-  const blocked = seatBlockMessage()
-  seatError.value = blocked
-  if (blocked) return
+  if (seatBlockMessage()) return
   if (!canGrant.value) {
     toast.error('You cannot delegate a position while you are a delegate for someone else.')
     return
@@ -276,12 +278,9 @@ function selectTab(tab: TabKey) {
               </p>
               <p class="text-xs text-muted-foreground">Leave blank for ongoing access.</p>
             </div>
-            <div class="grid gap-1.5">
-              <Button type="submit" :loading="createDelegation.isPending.value" @click="seatError = seatBlockMessage()">
-                Grant access
-              </Button>
-              <p v-if="seatError" class="text-xs text-destructive">{{ seatError }}</p>
-            </div>
+            <Button type="submit" :loading="createDelegation.isPending.value" @click="notifySeatBlock">
+              Grant access
+            </Button>
           </form>
         </CardContent>
       </Card>

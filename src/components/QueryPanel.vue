@@ -10,14 +10,12 @@ const props = withDefaults(
     defaultOpen?: boolean
     showExport?: boolean
     exporting?: boolean
-    error?: string
   }>(),
   {
     title: 'Filters',
     defaultOpen: true,
     showExport: false,
     exporting: false,
-    error: '',
   },
 )
 
@@ -75,7 +73,6 @@ function onSubmit(event: Event) {
         >
           Export
         </Button>
-        <p v-if="error" class="w-full text-xs text-destructive">{{ error }}</p>
       </div>
     </form>
   </section>

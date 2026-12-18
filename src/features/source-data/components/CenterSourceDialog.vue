@@ -34,7 +34,6 @@ const queryClient = useQueryClient()
 const centersQuery = useCenterSourcesQuery()
 const drafts = ref<Record<string, CenterSourceMode>>({})
 const saving = ref(false)
-const saveError = ref('')
 const confirmOpen = ref(false)
 
 const rows = computed(() => centersQuery.data.value ?? [])
@@ -48,7 +47,6 @@ const dirty = computed(() =>
 watch(
   [open, () => centersQuery.data.value],
   () => {
-    saveError.value = ''
     if (!open.value) return
     const next: Record<string, CenterSourceMode> = {}
     for (const row of centersQuery.data.value ?? []) next[row.center] = row.pendingMode ?? row.mode
@@ -57,17 +55,12 @@ watch(
   { immediate: true },
 )
 
-watch(dirty, (value) => {
-  if (value) saveError.value = ''
-})
-
 function save() {
   if (saving.value) return
   if (!dirty.value) {
-    saveError.value = 'No changes to save.'
+    toast.warning('No changes to save.')
     return
   }
-  saveError.value = ''
   confirmOpen.value = true
 }
 
@@ -140,7 +133,6 @@ async function commit() {
         <Button type="button" variant="outline" :disabled="saving" @click="open = false">
           Cancel
         </Button>
-        <p v-if="saveError" class="text-xs text-destructive sm:mr-auto">{{ saveError }}</p>
         <Button type="button" :loading="saving" @click="save">
           {{ saving ? 'Saving…' : 'Save' }}
         </Button>

@@ -94,7 +94,6 @@ const customerCountryOptions = computed(() =>
 )
 const loading = computed(() => benchmarkingQuery.isPending.value && !benchmarkingQuery.data.value)
 const pl3Selected = computed(() => Boolean(applied.pl3))
-const pathError = ref('')
 
 const domainOptions = computed(() => unique(processPaths.value.map((path) => path.domain)))
 const pl1Options = computed(() =>
@@ -147,23 +146,23 @@ function missingPathMessage() {
 
 function applySearch() {
   const message = missingPathMessage()
-  pathError.value = message
-  if (message) return
+  if (message) {
+    toast.warning(message)
+    return
+  }
   Object.assign(applied, { ...draft })
   page.value = 1
 }
 
 function requestExport() {
   if (!applied.pl3) {
-    pathError.value = missingPathMessage() || 'Search before exporting.'
+    toast.warning(missingPathMessage() || 'Search before exporting.')
     return
   }
-  pathError.value = ''
   exportOpen.value = true
 }
 
 function clearFilters() {
-  pathError.value = ''
   Object.assign(draft, emptyFilters())
   Object.assign(applied, emptyFilters())
   page.value = 1
@@ -240,7 +239,6 @@ watch(
     <QueryPanel
       show-export
       :exporting="exporting"
-      :error="pathError"
       @search="applySearch"
       @clear="clearFilters"
       @export="requestExport"

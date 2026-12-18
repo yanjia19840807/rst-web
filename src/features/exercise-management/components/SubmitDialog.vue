@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 
@@ -65,10 +65,8 @@ const loading = computed(() => previewQuery.isPending.value && !previewQuery.dat
 const remarksRequired = computed(() => preview.value?.remarksRequired ?? false)
 const submitBlocked = computed(() => preview.value?.submitBlocked ?? false)
 const submitting = computed(() => submit.isPending.value)
-const submitError = ref('')
 
 watch(open, (value) => {
-  submitError.value = ''
   if (!value) return
   resetForm({ values: emptySubmitRemarks() })
 })
@@ -83,10 +81,7 @@ watch(
 )
 
 const submitNow = handleSubmit(async (values) => {
-  if (submitBlocked.value) {
-    submitError.value = 'Resolve severe checks before submitting.'
-    return
-  }
+  if (submitBlocked.value) return
   if (remarksRequired.value) {
     const required = submitRemarksRequiredSchema().safeParse(values)
     if (!required.success) {
@@ -118,14 +113,13 @@ const submitNow = handleSubmit(async (values) => {
 
 function onSubmitClick() {
   if (loading.value) {
-    submitError.value = 'Validation is still loading.'
+    toast.warning('Validation is still loading.')
     return
   }
   if (submitBlocked.value) {
-    submitError.value = 'Resolve severe checks before submitting.'
+    toast.warning('Resolve severe checks before submitting.')
     return
   }
-  submitError.value = ''
   void submitNow()
 }
 
@@ -236,7 +230,6 @@ const submissionPathRows = computed(() => {
       </div>
 
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
-        <p v-if="submitError" class="mr-auto text-xs text-destructive">{{ submitError }}</p>
         <Button variant="outline" :disabled="submitting" @click="open = false">Cancel</Button>
         <Button :loading="submitting" @click="onSubmitClick">
           {{ submitting ? 'Submitting…' : 'Confirm Submit' }}

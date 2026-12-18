@@ -53,7 +53,6 @@ const usesAdminPicker = computed(
 
 const selectedCenter = ref('')
 const centerError = ref('')
-const saveError = ref('')
 const pendingCenter = ref<string | null>(null)
 const drafts = ref<Record<string, string[]>>({})
 const lthDraft = ref<string | null>(null)
@@ -148,15 +147,10 @@ watch(center, (value) => {
   if (value) centerError.value = ''
 })
 
-watch(dirty, (value) => {
-  if (value) saveError.value = ''
-})
-
 watch(active, (isOpen) => {
   if (!isOpen) {
     domainFilter.value = ''
     centerError.value = ''
-    saveError.value = ''
     confirmSaveOpen.value = false
     confirmSwitchOpen.value = false
     pendingCenter.value = null
@@ -236,17 +230,15 @@ function confirmSwitchCenter() {
 function askSave() {
   if (saveMutation.isPending.value) return
   if (!center.value) {
-    saveError.value = ''
     centerError.value = usesAdminPicker.value
       ? 'Select a Center.'
       : 'Current identity has no Center.'
     return
   }
   if (!dirty.value) {
-    saveError.value = 'No changes to save.'
+    toast.warning('No changes to save.')
     return
   }
-  saveError.value = ''
   confirmSaveOpen.value = true
 }
 
@@ -403,7 +395,6 @@ async function confirmSave() {
         >
           Cancel
         </Button>
-        <p v-if="saveError" class="mr-auto text-xs text-destructive">{{ saveError }}</p>
         <Button
           type="button"
           :loading="saveMutation.isPending.value"
