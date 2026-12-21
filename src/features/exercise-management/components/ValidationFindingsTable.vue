@@ -1,5 +1,17 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+
 import StatusBadge from '@/components/StatusBadge.vue'
+import TableTextLink from '@/components/TableTextLink.vue'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   Table,
   TableBody,
@@ -10,7 +22,8 @@ import {
 } from '@/components/ui/table'
 
 import { formatTmsRatioPercent, TMS_RATIO_REASONS } from '../tmsRatio'
-import type { ValidationFinding, ValidationRuleCode } from '../types'
+import type { MonthMismatch, ValidationFinding, ValidationRuleCode } from '../types'
+import { formatNumber } from './associated-data/adTypes'
 
 defineProps<{
   findings: ValidationFinding[]
@@ -39,6 +52,9 @@ const reasonLabel: Record<string, string> = {
   'daily-forecast-omitted':
     'Daily forecast was not saved. Monthly sizing was saved.',
 }
+
+const mismatchOpen = ref(false)
+const mismatchRows = ref<MonthMismatch[]>([])
 
 function findingDetail(finding: ValidationFinding): string {
   const reason = finding.detail?.reason
@@ -74,63 +90,100 @@ function findingDetail(finding: ValidationFinding): string {
 function mismatchesOf(finding: ValidationFinding) {
   return finding.detail?.mismatches ?? []
 }
+
+function mismatchLinkLabel(finding: ValidationFinding) {
+  const count = mismatchesOf(finding).length
+  return `View ${count} month${count === 1 ? '' : 's'}`
+}
+
+function openMismatches(finding: ValidationFinding) {
+  mismatchRows.value = mismatchesOf(finding)
+  mismatchOpen.value = true
+}
+
+function formatVolume(value: string) {
+  const n = Number(value)
+  return Number.isFinite(n) ? formatNumber(n, 2) : value || '—'
+}
 </script>
 
 <template>
-  <div class="min-w-0 overflow-x-auto rounded-lg border">
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Check</TableHead>
-          <TableHead class="w-28">Severity</TableHead>
-          <TableHead>Detail</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow v-for="finding in findings" :key="finding.ruleCode">
-          <TableCell class="whitespace-normal align-top">
-            {{ findingLabel[finding.ruleCode] ?? finding.ruleCode }}
-          </TableCell>
-          <TableCell class="align-top">
-            <StatusBadge :status="finding.severity" />
-          </TableCell>
-          <TableCell class="whitespace-normal align-top">
-            <div class="min-w-0 break-words">{{ findingDetail(finding) }}</div>
-            <details v-if="mismatchesOf(finding).length" class="mt-1">
-              <summary class="cursor-pointer text-xs text-muted-foreground">
-                View {{ mismatchesOf(finding).length }}
-                month{{ mismatchesOf(finding).length === 1 ? '' : 's' }}
-              </summary>
-              <div class="mt-2 max-h-64 min-w-0 overflow-auto rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead class="text-right">Daily</TableHead>
-                      <TableHead class="text-right">Monthly</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow
-                      v-for="mismatch in mismatchesOf(finding)"
-                      :key="mismatch.month"
-                    >
-                      <TableCell>{{ mismatch.month }}</TableCell>
-                      <TableCell class="text-right">{{ mismatch.daily }}</TableCell>
-                      <TableCell class="text-right">{{ mismatch.monthly }}</TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </div>
-            </details>
-          </TableCell>
-        </TableRow>
-        <TableRow v-if="!findings.length">
-          <TableCell colspan="3" class="text-muted-foreground">
-            {{ emptyText || 'No validation findings returned.' }}
-          </TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
+  <div>
+    <div class="min-w-0 overflow-x-auto rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Check</TableHead>
+            <TableHead class="w-28">Severity</TableHead>
+            <TableHead>Detail</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="finding in findings" :key="finding.ruleCode">
+            <TableCell class="whitespace-normal align-top">
+              {{ findingLabel[finding.ruleCode] ?? finding.ruleCode }}
+            </TableCell>
+            <TableCell class="align-top">
+              <StatusBadge :status="finding.severity" />
+            </TableCell>
+            <TableCell class="whitespace-normal align-top">
+              <div class="min-w-0 break-words">{{ findingDetail(finding) }}</div>
+              <TableTextLink
+                v-if="mismatchesOf(finding).length"
+                class="mt-1"
+                @click="openMismatches(finding)"
+              >
+                {{ mismatchLinkLabel(finding) }}
+              </TableTextLink>
+            </TableCell>
+          </TableRow>
+          <TableRow v-if="!findings.length">
+            <TableCell colspan="3" class="text-muted-foreground">
+              {{ emptyText || 'No validation findings returned.' }}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
+
+    <Dialog v-model:open="mismatchOpen">
+      <DialogContent class="flex max-h-[85vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-6 py-4">
+          <DialogTitle>Daily vs monthly mismatch</DialogTitle>
+          <DialogDescription>
+            Overlapping months where the Daily total does not match the Monthly actual.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <div class="min-w-0 overflow-x-auto rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Month</TableHead>
+                  <TableHead class="text-right">Daily</TableHead>
+                  <TableHead class="text-right">Monthly</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="mismatch in mismatchRows" :key="mismatch.month">
+                  <TableCell>{{ mismatch.month }}</TableCell>
+                  <TableCell class="text-right tabular-nums">
+                    {{ formatVolume(mismatch.daily) }}
+                  </TableCell>
+                  <TableCell class="text-right tabular-nums">
+                    {{ formatVolume(mismatch.monthly) }}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+
+        <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
+          <Button type="button" variant="outline" @click="mismatchOpen = false">Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
