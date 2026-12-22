@@ -1,4 +1,5 @@
 import { isAppRole } from './permissions'
+import { isSsoEnabled } from './sso'
 
 export const DEV_CCGID_HEADER = 'X-Dev-Ccgid'
 export const DEV_ROLE_HEADER = 'X-Dev-Role'
@@ -14,6 +15,9 @@ export type DevIdentity = {
   /** SSO name forwarded to the API. {@code LTH} claims that Center's LTH on login. */
   ssoRole?: string
 }
+
+/** True after the URL named an identity and before that login is stored in the HTTP session. */
+let establishPending = false
 
 const SSO_ROLE_ALIASES: Record<string, string> = {
   LTH: 'LOCAL_TRANSFORMATION_HEAD',
@@ -88,7 +92,13 @@ export function writeDevIdentity(identity: DevIdentity | null) {
 }
 
 export function clearDevIdentity() {
+  establishPending = false
   writeDevIdentity(null)
+}
+
+/** The URL identity is now in the HTTP session. Later calls use the session cookie. */
+export function markDevIdentityEstablished() {
+  establishPending = false
 }
 
 export function mergeDevIdentity(partial: DevIdentity): DevIdentity {
@@ -114,6 +124,7 @@ export function captureDevIdentityFromQuery(query: Record<string, unknown>): boo
   const role = firstQueryValue(query.role as QueryValue)
   const center = firstQueryValue(query.center as QueryValue)
   if (!ccgid && !role && !center) return false
+  establishPending = true
   mergeDevIdentity({
     ...(ccgid ? { ccgid } : {}),
     // A CCGID without a role means every Timesheet seat. Clear a previously pinned role.
@@ -161,6 +172,9 @@ export function resolveDevIdentity(): DevIdentity | null {
 }
 
 export function applyDevIdentityHeaders(headers: Headers) {
+  // SSO builds keep the URL identity in the HTTP session. Re-sending the headers
+  // after that would sign the same tab in again after the idle timeout.
+  if (isSsoEnabled() && !establishPending) return
   const identity = resolveDevIdentity()
   if (!identity?.ccgid || !identity.role) return
   headers.set(DEV_CCGID_HEADER, identity.ccgid)

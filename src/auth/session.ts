@@ -8,6 +8,7 @@ import { homePathForRoles } from '@/navigation/home'
 import {
   clearDevIdentity,
   displayNameForCcgid,
+  markDevIdentityEstablished,
   resolveDevIdentity,
 } from './dev-identity'
 import { readDelegationId, writeDelegationId } from './delegation'
@@ -197,12 +198,15 @@ export const useSessionStore = defineStore('session', () => {
           user.value = me
           signedOut.value = false
           error.value = null
+          markDevIdentityEstablished()
           if (!me.delegationId && readDelegationId()) {
             writeDelegationId(null)
           }
         })
         .catch((err: unknown) => {
           if (err instanceof ApiError && err.status === 401) {
+            clearDevIdentity()
+            user.value = null
             if (redirectOnUnauthorized) {
               redirectToSso(typeof window === 'undefined' ? '/' : window.location.pathname)
             }

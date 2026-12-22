@@ -1,4 +1,4 @@
-import { applyDevIdentityHeaders } from '@/auth/dev-identity'
+import { applyDevIdentityHeaders, clearDevIdentity } from '@/auth/dev-identity'
 import { DELEGATION_HEADER, notifyDelegationEnded, readDelegationId } from '@/auth/delegation'
 import {
   isSsoCallbackFailed,
@@ -62,6 +62,9 @@ export async function apiRequest<T>(
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ProblemBody | null
     const code = problemCode(body?.type)
+    if (response.status === 401 && isSsoEnabled()) {
+      clearDevIdentity()
+    }
     if (
       response.status === 401 &&
       options?.redirectOnUnauthorized !== false &&

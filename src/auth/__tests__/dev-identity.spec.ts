@@ -6,7 +6,6 @@ import {
   clearDevIdentity,
   DEV_CCGID_HEADER,
   DEV_CENTER_HEADER,
-  DEV_IDENTITY_STORAGE_KEY,
   DEV_ROLE_HEADER,
   mergeDevIdentity,
   readDevIdentity,
@@ -16,7 +15,7 @@ import {
 } from '../dev-identity'
 
 afterEach(() => {
-  sessionStorage.removeItem(DEV_IDENTITY_STORAGE_KEY)
+  clearDevIdentity()
 })
 
 describe('dev identity override', () => {
