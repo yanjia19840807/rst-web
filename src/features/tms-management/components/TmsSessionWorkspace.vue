@@ -11,6 +11,7 @@ import { apiRequest } from '@/api/client'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 import { consumeSessionExpiredRecovery } from '@/auth/sso'
+import { useSessionStore } from '@/auth/session'
 
 import { useTmsSessionMutations } from '../api/mutations'
 import {
@@ -22,6 +23,13 @@ import {
 import { formatDuration, useTmsTimer } from '../composables/useTmsTimer'
 import { createSessionSchema, type SessionFormValues } from '../schemas/session'
 import { isActiveSessionConflict, recoverRunningSession, sessionNoFromConflict } from '../sessionRecovery'
+import {
+  clearTmsSessionDraft,
+  draftFromForm,
+  readTmsSessionDraft,
+  writeTmsSessionDraft,
+  type TmsSessionDraft,
+} from '../sessionDraft'
 import { useTmsSessionStore } from '../stores/session'
 import type { TmsSession } from '../types'
 import CurrentSessionForm from './CurrentSessionForm.vue'
@@ -49,6 +57,7 @@ watch(
 const mutations = useTmsSessionMutations()
 const sessionStore = useTmsSessionStore()
 const { currentSession } = storeToRefs(sessionStore)
+const { ccgid } = storeToRefs(useSessionStore())
 const { formattedElapsed } = useTmsTimer(currentSession)
 
 const defaultFormValues = (): SessionFormValues => ({
@@ -109,6 +118,9 @@ const recoveryOpen = ref(false)
 const recoverySession = ref<TmsSession | null>(null)
 const promptedSessionIds = new Set<string>()
 let acceptingOwnSession = false
+let hydratedRunningId: string | null = null
+let readyDraftRestored = false
+let persistDraft = false
 
 function beginAcceptedSession() {
   acceptingOwnSession = true
@@ -141,12 +153,56 @@ const busy = computed(
     mutations.end.isPending.value,
 )
 
+function currentFormValues(): SessionFormValues {
+  return {
+    toolkitId: toolkitId.value ?? '',
+    subtaskId: subtaskId.value ?? '',
+    processedVolume: processedVolume.value,
+    reference: reference.value ?? '',
+    remarks: remarks.value ?? '',
+  }
+}
+
+function persistCurrentDraft(sessionId: string | null) {
+  if (!persistDraft || !ccgid.value) return
+  writeTmsSessionDraft(draftFromForm(ccgid.value, sessionId, currentFormValues()))
+}
+
+function applyDraft(draft: TmsSessionDraft) {
+  setFieldValue('toolkitId', draft.toolkitId)
+  setFieldValue('subtaskId', draft.subtaskId)
+  setFieldValue('processedVolume', draft.processedVolume)
+  setFieldValue('reference', draft.reference)
+  setFieldValue('remarks', draft.remarks)
+}
+
 function applySessionForm(session: TmsSession) {
   setFieldValue('toolkitId', session.toolkitId)
   setFieldValue('subtaskId', session.subtaskId ?? '')
   setFieldValue('processedVolume', session.processedVolume ?? 1)
   setFieldValue('reference', session.reference ?? '')
   setFieldValue('remarks', session.remarks ?? '')
+}
+
+function restoreReadyDraft() {
+  const draft = readTmsSessionDraft(ccgid.value)
+  if (!draft || draft.sessionId) return
+  applyDraft(draft)
+}
+
+function hydrateRunningSession(session: TmsSession) {
+  if (hydratedRunningId === session.id) {
+    return
+  }
+  const draft = readTmsSessionDraft(ccgid.value)
+  if (draft?.sessionId === session.id) {
+    applyDraft(draft)
+  } else {
+    applySessionForm(session)
+  }
+  hydratedRunningId = session.id
+  persistDraft = true
+  persistCurrentDraft(session.id)
 }
 
 function showRecovery(session: TmsSession) {
@@ -164,8 +220,16 @@ watch(
     }
     const running = session?.status === 'running' ? session : null
     sessionStore.setCurrentSession(running)
-    if (!running) return
-    applySessionForm(running)
+    if (!running) {
+      hydratedRunningId = null
+      if (!readyDraftRestored && ccgid.value) {
+        restoreReadyDraft()
+        readyDraftRestored = true
+        persistDraft = true
+      }
+      return
+    }
+    hydrateRunningSession(running)
     if (acceptingOwnSession) {
       promptedSessionIds.add(running.id)
       return
@@ -183,6 +247,7 @@ watch(
     const availableSubtasks =
       selectedToolkit.value?.subtasks.filter((item) => !item.isDeleted && item.enabled !== false) ?? []
     subtaskRequired.value = availableSubtasks.length > 0
+    if (!toolkitsQuery.isSuccess.value) return
     if (currentSession.value) return
     if (toolkitId.value && !selectedToolkit.value) {
       setFieldValue('toolkitId', '')
@@ -194,22 +259,45 @@ watch(
   { immediate: true },
 )
 
+watch(
+  ccgid,
+  (value) => {
+    if (!value) return
+    const running = currentSession.value?.status === 'running' ? currentSession.value : null
+    if (running) {
+      const draft = readTmsSessionDraft(value)
+      if (draft?.sessionId === running.id) {
+        applyDraft(draft)
+        hydratedRunningId = running.id
+        persistDraft = true
+        persistCurrentDraft(running.id)
+        return
+      }
+      hydrateRunningSession(running)
+      return
+    }
+    if (!readyDraftRestored) {
+      restoreReadyDraft()
+      readyDraftRestored = true
+      persistDraft = true
+    }
+  },
+  { immediate: true },
+)
+
+watch(
+  [toolkitId, subtaskId, processedVolume, reference, remarks, () => currentSession.value?.id ?? null],
+  () => {
+    persistCurrentDraft(currentSession.value?.id ?? null)
+  },
+)
+
 function sessionDetails(values: SessionFormValues) {
   return {
     subtaskId: values.subtaskId?.trim() ? values.subtaskId : null,
     processedVolume: Number(values.processedVolume),
     reference: values.reference,
     remarks: values.remarks,
-  }
-}
-
-function storedDetails(session: TmsSession) {
-  return {
-    id: session.id,
-    subtaskId: session.subtaskId,
-    processedVolume: session.processedVolume ?? 1,
-    reference: session.reference ?? '',
-    remarks: session.remarks ?? '',
   }
 }
 
@@ -256,6 +344,9 @@ async function createSession(values: SessionFormValues) {
       ...sessionDetails(values),
     })
     sessionStore.setCurrentSession(session)
+    hydratedRunningId = session.id
+    persistDraft = true
+    persistCurrentDraft(session.id)
     toast.success('New session started.')
   } finally {
     acceptingOwnSession = false
@@ -281,7 +372,10 @@ const pauseSession = handleSubmit(async (values) => {
       ...sessionDetails(values),
     })
     sessionStore.setCurrentSession(null)
+    hydratedRunningId = null
+    clearTmsSessionDraft()
     resetSessionForm(pausedToolkitId, values.subtaskId)
+    persistCurrentDraft(null)
     toast.success('Session paused. Start a new session, or resume it from Paused Sessions.')
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not pause the session.')
@@ -295,6 +389,7 @@ async function resumeSession() {
   try {
     const session = await mutations.resume.mutateAsync(currentSession.value.id)
     sessionStore.setCurrentSession(session)
+    hydratedRunningId = null
     toast.success('Session resumed.')
   } catch (error) {
     resumeError = error
@@ -313,7 +408,10 @@ const endSession = handleSubmit(async (values) => {
       ...sessionDetails(values),
     })
     sessionStore.setCurrentSession(null)
+    hydratedRunningId = null
+    clearTmsSessionDraft()
     resetSessionForm(endedToolkitId, values.subtaskId)
+    persistCurrentDraft(null)
     toast.success('Session ended and saved to the TMS list.')
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not end the session.')
@@ -331,15 +429,22 @@ async function settleRecovery(action: 'pause' | 'end') {
   if (!session) return
   recoveryOpen.value = false
   try {
+    const details = {
+      id: session.id,
+      ...sessionDetails(currentFormValues()),
+    }
     if (action === 'pause') {
-      await mutations.pause.mutateAsync(storedDetails(session))
+      await mutations.pause.mutateAsync(details)
       toast.success('Session paused. Start a new session, or resume it from Paused Sessions.')
     } else {
-      await mutations.end.mutateAsync(storedDetails(session))
+      await mutations.end.mutateAsync(details)
       toast.success('Session ended and saved to the TMS list.')
     }
     sessionStore.setCurrentSession(null)
+    hydratedRunningId = null
+    clearTmsSessionDraft()
     resetSessionForm(session.toolkitId, session.subtaskId ?? '')
+    persistCurrentDraft(null)
   } catch (error) {
     recoveryOpen.value = true
     toast.error(

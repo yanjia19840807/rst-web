@@ -7,6 +7,7 @@ import { apiRequest } from '@/api/client'
 import { consumeSessionExpiredRecovery, markSessionExpiredRecovery } from '@/auth/sso'
 
 import TmsSessionWorkspace from '../components/TmsSessionWorkspace.vue'
+import { clearTmsSessionDraft } from '../sessionDraft'
 import type { TmsSession } from '../types'
 
 vi.mock('@/api/client', () => ({
@@ -57,6 +58,7 @@ function mountWorkspace() {
 
 afterEach(() => {
   consumeSessionExpiredRecovery()
+  clearTmsSessionDraft()
   document.body.innerHTML = ''
 })
 
