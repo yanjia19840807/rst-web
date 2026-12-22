@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Info } from '@lucide/vue'
+import { Info, TriangleAlert } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { computed, ref, watch } from 'vue'
 import { useForm } from 'vee-validate'
@@ -11,6 +11,12 @@ import TableTextLink from '@/components/TableTextLink.vue'
 import TabStrip from '@/components/TabStrip.vue'
 import TablePager from '@/components/TablePager.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import {
+  dailyHistoryWarning,
+  monthlyDailyMismatchWarning,
+  monthlyHistoryWarning,
+  monthlyOutlierWarning,
+} from '../../forecastHints'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
 import { MonthPicker } from '@/components/ui/month-picker'
@@ -162,6 +168,7 @@ const [month] = monthlyForm.defineField('month')
 const [monthlyActualVolume] = monthlyForm.defineField('actualVolume')
 const [commercialRatio] = monthlyForm.defineField('commercialRatio')
 const monthlyErrors = monthlyForm.errors
+const RATIO_PERCENT_MIN = -100
 const commercialPercent = computed({
   get: () => ratioToPercent(monthlyForm.values.commercialRatio ?? 0),
   set: (value: number | null) => {
@@ -297,6 +304,33 @@ const volumeHint = computed(() => {
   if (tab.value === 'monthly') return volumeMonthlyHint(props.sizingMonth)
   if (tab.value === 'daily') return volumeDailyHint(props.sizingMonth)
   return volumeSlotHint(props.slotStartDate, props.slotWeeks)
+})
+
+const volumeWarnings = computed(() => {
+  const monthlyRows = props.monthly.map((row) => ({
+    month: String(row.month).slice(0, 7),
+    actualVolume: row.actualVolume,
+  }))
+  const dailyRows = props.daily.map((row) => ({
+    volumeDate: row.volumeDate,
+    actualVolume: row.actualVolume,
+  }))
+  const warnings: string[] = []
+  if (tab.value === 'monthly') {
+    const history = monthlyHistoryWarning(monthlyRows)
+    const outlier = monthlyOutlierWarning(monthlyRows)
+    const mismatch = monthlyDailyMismatchWarning(monthlyRows, dailyRows)
+    if (history) warnings.push(history)
+    if (outlier) warnings.push(outlier)
+    if (mismatch) warnings.push(mismatch)
+  }
+  if (tab.value === 'daily') {
+    const history = dailyHistoryWarning(dailyRows)
+    const mismatch = monthlyDailyMismatchWarning(monthlyRows, dailyRows)
+    if (history) warnings.push(history)
+    if (mismatch) warnings.push(mismatch)
+  }
+  return warnings
 })
 
 function comparePeriod(a: string, b: string) {
@@ -954,6 +988,15 @@ async function confirmSlotImport() {
       <Info />
       <AlertDescription>{{ volumeHint }}</AlertDescription>
     </Alert>
+    <Alert v-if="volumeWarnings.length > 0" variant="warning">
+      <TriangleAlert />
+      <AlertDescription>
+        <p v-if="volumeWarnings.length === 1">{{ volumeWarnings[0] }}</p>
+        <ul v-else class="list-disc space-y-1 pl-4">
+          <li v-for="warning in volumeWarnings" :key="warning">{{ warning }}</li>
+        </ul>
+      </AlertDescription>
+    </Alert>
 
     <div
       v-if="tab === 'slot' && readOnly"
@@ -1110,6 +1153,7 @@ async function confirmSlotImport() {
                       size="sm"
                       class="w-full text-right"
                       placeholder="0"
+                      :min="RATIO_PERCENT_MIN"
                       :invalid="Boolean(monthlyErrors.commercialRatio)"
                     />
                   </label>
@@ -1204,6 +1248,7 @@ async function confirmSlotImport() {
                       size="sm"
                       class="w-full text-right"
                       placeholder="0"
+                      :min="RATIO_PERCENT_MIN"
                       :invalid="Boolean(dailyErrors.dailyAdjustmentRatio)"
                     />
                   </label>

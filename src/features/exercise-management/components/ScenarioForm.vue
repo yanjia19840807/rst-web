@@ -39,6 +39,7 @@ import { FieldUnit, withUnit } from '../fieldUnits'
 import { deriveSlotPeriodLabel } from '../periodWindows'
 import { countHolidayTypes, DEFAULT_WEEKEND_CODE, normalizeWeekendCode, weekendCodeLabel } from '../weekendCodes'
 import { slaMinutesToHours } from '../schemas/teamSetup'
+import { forecastNoticeFromBundle, sizingConfirmMethodNote } from '../forecastHints'
 import { sumSupportFte } from './associated-data/supportOptions'
 import {
   emptyScenarioForm,
@@ -644,11 +645,20 @@ const hasDailyVolume = computed(() =>
   dailyVolumes.value.some((row) => row.actualVolume != null),
 )
 
-const sizingConfirmDescription = computed(() =>
-  hasDailyVolume.value
-    ? 'This replaces saved Monthly and Daily sizing for this scenario.'
-    : 'No Daily Volume was entered, so this run cannot calculate a Daily forecast. It saves Monthly sizing only and clears a saved Daily forecast. Submit warns that Daily forecast was not saved and requires remarks.',
+const monthlyHistoryCount = computed(() =>
+  monthlyVolumes.value.filter((row) => row.actualVolume != null).length,
 )
+const dailyHistoryCount = computed(() =>
+  dailyVolumes.value.filter((row) => row.actualVolume != null).length,
+)
+const forecastNotice = computed(() => forecastNoticeFromBundle(latestForecastBundle.value))
+
+const sizingConfirmDescription = computed(() => {
+  const methodNote = sizingConfirmMethodNote(monthlyHistoryCount.value, dailyHistoryCount.value)
+  return hasDailyVolume.value
+    ? `This replaces saved Monthly and Daily sizing for this scenario. ${methodNote}`
+    : `No Daily Volume was entered, so this run cannot calculate a Daily forecast. It saves Monthly sizing only and clears a saved Daily forecast. Submit warns that Daily forecast was not saved and requires remarks. ${methodNote}`
+})
 
 function currentSizingResults(slot: SlotSimulationView | null) {
   if (!latestForecastBundle.value || !latestMonthlySizing.value) {
@@ -707,10 +717,6 @@ async function confirmRunSizing() {
     latestMonthlySizing.value = preview.monthly
     latestDailySizing.value = preview.daily
     sizingCompleted.value = true
-    const method = preview.forecast.monthly?.method ?? 'forecast'
-    const dailyNote = preview.daily
-      ? `${preview.daily.rows.length} days`
-      : 'daily skipped'
     try {
       await persistScenario(
         values,
@@ -720,7 +726,7 @@ async function confirmRunSizing() {
           daily: preview.daily,
           slot: slotCompleted.value ? latestSlotSimulation.value : null,
         },
-        `Sizing simulation saved (${method}, ${preview.monthly.rows.length} months, ${dailyNote}).`,
+        'Sizing simulation saved.',
       )
     } catch (error) {
       toastProblem(error, 'Save failed.')
@@ -938,6 +944,7 @@ async function saveIdentity(payload: { name: string; description: string | null 
         :latest-monthly-sizing="latestMonthlySizing"
         :latest-daily-sizing="latestDailySizing"
         :latest-slot-simulation="latestSlotSimulation"
+        :forecast-notice="forecastNotice"
         :team-setup="teamSetup"
         :shift-setup-label="shiftSetupLabel"
         @update:right-sizing-hc="rightSizingHc = $event"

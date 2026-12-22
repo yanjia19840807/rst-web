@@ -56,6 +56,8 @@ export interface ForecastView {
   startedAt: string
   completedAt: string | null
   points: ForecastPointView[]
+  reason?: string | null
+  message?: string | null
 }
 
 export interface ForecastBundle {

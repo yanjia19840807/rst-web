@@ -80,7 +80,7 @@ const SIZING_NOMINAL: LogicSection = {
     {
       symbol: 'Volume',
       source: 'Monthly Volume',
-      rule: 'For historical months, use Actual Volume. For forecast months, use the system-generated forecast value.',
+      rule: 'For historical months, use Actual Volume. For forecast months, use the system-generated forecast value from SARIMAX or the baseline method.',
     },
     { symbol: 'Commercial', source: 'Monthly Volume', rule: 'Commercial ratio for that month.' },
     { symbol: 'Automation', source: 'Team Setup', rule: 'Automation ratio.' },
@@ -110,7 +110,7 @@ const SIZING_DAILY_RESULTS: LogicSection = {
     {
       symbol: 'Volume',
       source: 'Daily Volume',
-      rule: 'Use Daily Actual Volume when available. Otherwise, use the applicable system-generated forecast value. If neither is available, use zero.',
+      rule: 'Use Daily Actual Volume when available. Otherwise, use the applicable system-generated forecast value from SARIMAX or the baseline method. If neither is available, use zero.',
     },
     { symbol: 'Daily Adj', source: 'Daily Volume', rule: 'Daily adjustment ratio.' },
     {

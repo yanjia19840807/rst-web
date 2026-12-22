@@ -17,6 +17,7 @@ import {
 import { TimePicker } from '@/components/ui/time-picker'
 import { formatClock } from '@/components/ui/time-picker/clock'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { RIGHT_SIZING_HC_HINT, SHIFT_INPUT_HINT_LINES, SHIFT_INPUTS_HINT } from '../scenarioHints'
 import { MAX_SCENARIO_SHIFTS, type ShiftDraft } from '../schemas/scenario'
 import type { DailySizingView, MonthlySizingView, SlotSimulationView, TeamSetup } from '../types'
@@ -44,6 +45,7 @@ const props = defineProps<{
   latestMonthlySizing: MonthlySizingView | null
   latestDailySizing: DailySizingView | null
   latestSlotSimulation: SlotSimulationView | null
+  forecastNotice?: string | null
   teamSetup: TeamSetup | null
   shiftSetupLabel: string
   rightSizingHcError?: string
@@ -123,6 +125,9 @@ function formatShiftTime(value?: string | null) {
         </div>
       </div>
 
+      <Alert v-if="sizingCompleted && forecastNotice" variant="warning" class="mb-3.5">
+        <AlertDescription>{{ forecastNotice }}</AlertDescription>
+      </Alert>
       <SizingSimulationCharts
         v-if="sizingCompleted"
         :exercise-id="exerciseId"
