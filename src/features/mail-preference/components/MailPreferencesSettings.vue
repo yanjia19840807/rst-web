@@ -6,7 +6,7 @@ import { toast } from 'vue-sonner'
 import { useSessionStore } from '@/auth/session'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import ListLoading from '@/components/ListLoading.vue'
 import { Switch } from '@/components/ui/switch'
 
@@ -55,15 +55,17 @@ async function onToggle(row: MailPreferenceType, enabled: boolean) {
         <div v-if="types.length === 0" class="text-sm text-muted-foreground">
           This role has no email notifications.
         </div>
-        <ul v-else class="grid gap-3">
-          <li
+        <FieldGroup v-else class="gap-3">
+          <Field
             v-for="row in types"
             :key="row.id"
-            class="flex items-center justify-between gap-4 rounded-lg border px-3 py-2.5"
+            orientation="horizontal"
+            class="rounded-lg border px-3 py-2.5"
+            :data-disabled="save.isPending.value || undefined"
           >
-            <Label :for="`mail-${row.id}`" class="min-w-0 flex-1 cursor-pointer font-normal">
+            <FieldLabel :for="`mail-${row.id}`" class="min-w-0 flex-1 cursor-pointer font-normal">
               {{ row.label }}
-            </Label>
+            </FieldLabel>
             <Switch
               :id="`mail-${row.id}`"
               :model-value="row.enabled"
@@ -71,8 +73,8 @@ async function onToggle(row: MailPreferenceType, enabled: boolean) {
               :label="row.label"
               @update:model-value="onToggle(row, $event)"
             />
-          </li>
-        </ul>
+          </Field>
+        </FieldGroup>
       </template>
     </CardContent>
   </Card>

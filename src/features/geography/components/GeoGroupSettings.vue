@@ -9,8 +9,10 @@ import PageActions from '@/components/PageActions.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { MultiSelect } from '@/components/ui/multi-select'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -95,11 +97,11 @@ function draftBody() {
   const name = draftName.value.trim()
   nameInvalid.value = !name
   if (!name) {
-    toast.error(`${noun.value} name is required.`)
+    toast.warning(`${noun.value} name is required.`)
     return null
   }
   if (!draftCountries.value.length) {
-    toast.error('Select at least one customer country.')
+    toast.warning('Select at least one customer country.')
     return null
   }
   const conflict = assignmentConflict(groups.value, editingId.value, draftCountries.value, kind.value)
@@ -194,20 +196,21 @@ async function confirmDelete() {
             <TableBody v-if="adding">
               <TableRow class="bg-muted/30">
                 <TableCell colspan="3" class="whitespace-normal">
-                  <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Name</span>
+                  <FieldGroup class="grid items-start gap-3 sm:grid-cols-2">
+                    <Field :data-invalid="nameInvalid || undefined">
+                      <FieldLabel>Name</FieldLabel>
                       <Input
                         v-model="draftName"
                         maxlength="120"
                         placeholder="Name"
                         :disabled="saving"
-                        :aria-invalid="nameInvalid"
+                        :aria-invalid="nameInvalid || undefined"
                         @keydown.enter.prevent="confirmAdd"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Customer Countries</span>
+                      <FieldError :errors="fieldErrors(nameInvalid ? `${noun} name is required.` : undefined)" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Customer Countries</FieldLabel>
                       <MultiSelect
                         v-model="draftCountries"
                         :options="countries"
@@ -215,8 +218,8 @@ async function confirmDelete() {
                         placeholder="Select countries"
                         empty-text="No customer countries yet."
                       />
-                    </label>
-                  </div>
+                    </Field>
+                  </FieldGroup>
                   <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmAdd">
                       {{ saving ? 'Saving…' : 'Confirm' }}
@@ -234,20 +237,21 @@ async function confirmDelete() {
               >
                 <template v-if="editingId === group.id">
                   <TableCell colspan="3" class="whitespace-normal">
-                    <div class="grid gap-3 sm:grid-cols-2">
-                      <label class="grid gap-1">
-                        <span class="text-xs text-muted-foreground">Name</span>
+                    <FieldGroup class="grid items-start gap-3 sm:grid-cols-2">
+                      <Field :data-invalid="nameInvalid || undefined">
+                        <FieldLabel>Name</FieldLabel>
                         <Input
                           v-model="draftName"
                           maxlength="120"
                           placeholder="Name"
                           :disabled="saving"
-                          :aria-invalid="nameInvalid"
+                          :aria-invalid="nameInvalid || undefined"
                           @keydown.enter.prevent="confirmEdit"
                         />
-                      </label>
-                      <label class="grid gap-1">
-                        <span class="text-xs text-muted-foreground">Customer Countries</span>
+                        <FieldError :errors="fieldErrors(nameInvalid ? `${noun} name is required.` : undefined)" />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Customer Countries</FieldLabel>
                         <MultiSelect
                           v-model="draftCountries"
                           :options="countries"
@@ -255,8 +259,8 @@ async function confirmDelete() {
                           placeholder="Select countries"
                           empty-text="No customer countries yet."
                         />
-                      </label>
-                    </div>
+                      </Field>
+                    </FieldGroup>
                     <div class="mt-3 flex justify-end gap-3">
                       <TableTextLink :disabled="saving" @click="confirmEdit">
                         {{ saving ? 'Saving…' : 'Confirm' }}

@@ -2,8 +2,10 @@
 import { computed } from 'vue'
 
 import { Button } from '@/components/ui/button'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
+import { fieldErrors } from '@/lib/fieldErrors'
 import { NumberFieldControl } from '@/components/ui/number-field'
 import { Spinner } from '@/components/ui/spinner'
 import {
@@ -99,9 +101,9 @@ function formatShiftTime(value?: string | null) {
             {{ runningSizing ? 'Running…' : 'Run Simulation' }}
           </Button>
         </div>
-        <div class="grid max-w-xs gap-1 text-sm">
+        <Field class="max-w-xs text-sm" :data-invalid="Boolean(rightSizingHcError) || undefined">
           <div class="inline-flex items-center gap-1.5">
-            <span>Right Sizing HC</span>
+            <FieldLabel>Right Sizing HC</FieldLabel>
             <PeriodDerivedHints
               title="Right Sizing HC"
               :description="RIGHT_SIZING_HC_HINT"
@@ -118,11 +120,9 @@ function formatShiftTime(value?: string | null) {
               :invalid="Boolean(rightSizingHcError)"
               @update:model-value="emit('update:rightSizingHc', Number($event ?? 0))"
             />
-            <p v-if="rightSizingHcError" class="text-xs text-destructive">
-              {{ rightSizingHcError }}
-            </p>
+            <FieldError :errors="fieldErrors(rightSizingHcError)" />
           </template>
-        </div>
+        </Field>
       </div>
 
       <Alert v-if="sizingCompleted && forecastNotice" variant="warning" class="mb-3.5">
@@ -182,7 +182,7 @@ function formatShiftTime(value?: string | null) {
           </Button>
         </div>
 
-        <p v-if="shiftsError" class="mb-2 text-xs text-destructive">{{ shiftsError }}</p>
+        <FieldError v-if="shiftsError" class="mb-2" :errors="fieldErrors(shiftsError)" />
         <div v-if="!readOnly" class="mb-2.5 flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
@@ -230,7 +230,7 @@ function formatShiftTime(value?: string | null) {
                   class="min-w-[14rem]"
                 >
                   <span v-if="readOnly">{{ formatShiftTime(row.startTime) }}</span>
-                  <div v-else class="grid gap-1">
+                  <Field v-else :data-invalid="Boolean(shiftFieldErrors?.[index]?.startTime) || undefined">
                     <TimePicker
                       :model-value="row.startTime"
                       class="w-[140px]"
@@ -239,13 +239,8 @@ function formatShiftTime(value?: string | null) {
                       :aria-label="`Shift ${row.shiftNo} start`"
                       @update:model-value="updateShift(index, { startTime: $event })"
                     />
-                    <p
-                      v-if="shiftFieldErrors?.[index]?.startTime"
-                      class="text-xs text-destructive"
-                    >
-                      {{ shiftFieldErrors[index]?.startTime }}
-                    </p>
-                  </div>
+                    <FieldError :errors="fieldErrors(shiftFieldErrors?.[index]?.startTime)" />
+                  </Field>
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -258,7 +253,7 @@ function formatShiftTime(value?: string | null) {
                   class="min-w-[14rem]"
                 >
                   <span v-if="readOnly">{{ row.durationHours ?? '—' }}</span>
-                  <div v-else class="grid gap-1">
+                  <Field v-else :data-invalid="Boolean(shiftFieldErrors?.[index]?.durationHours) || undefined">
                     <NumberFieldControl
                       :model-value="row.durationHours"
                       :min="0.25"
@@ -268,13 +263,8 @@ function formatShiftTime(value?: string | null) {
                       :invalid="Boolean(shiftFieldErrors?.[index]?.durationHours)"
                       @update:model-value="updateShift(index, { durationHours: $event })"
                     />
-                    <p
-                      v-if="shiftFieldErrors?.[index]?.durationHours"
-                      class="text-xs text-destructive"
-                    >
-                      {{ shiftFieldErrors[index]?.durationHours }}
-                    </p>
-                  </div>
+                    <FieldError :errors="fieldErrors(shiftFieldErrors?.[index]?.durationHours)" />
+                  </Field>
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -287,7 +277,7 @@ function formatShiftTime(value?: string | null) {
                   class="min-w-[14rem]"
                 >
                   <span v-if="readOnly">{{ row.headcount ?? '—' }}</span>
-                  <div v-else class="grid gap-1">
+                  <Field v-else :data-invalid="Boolean(shiftFieldErrors?.[index]?.headcount) || undefined">
                     <NumberFieldControl
                       :model-value="row.headcount"
                       :min="0"
@@ -295,13 +285,8 @@ function formatShiftTime(value?: string | null) {
                       :invalid="Boolean(shiftFieldErrors?.[index]?.headcount)"
                       @update:model-value="updateShift(index, { headcount: $event })"
                     />
-                    <p
-                      v-if="shiftFieldErrors?.[index]?.headcount"
-                      class="text-xs text-destructive"
-                    >
-                      {{ shiftFieldErrors[index]?.headcount }}
-                    </p>
-                  </div>
+                    <FieldError :errors="fieldErrors(shiftFieldErrors?.[index]?.headcount)" />
+                  </Field>
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -314,7 +299,7 @@ function formatShiftTime(value?: string | null) {
                   class="min-w-[14rem]"
                 >
                   <span v-if="readOnly">{{ weekendCodeLabel(row.weekendCode) }}</span>
-                  <div v-else class="grid gap-1">
+                  <Field v-else :data-invalid="Boolean(shiftFieldErrors?.[index]?.weekendCode) || undefined">
                     <Label class="sr-only" :for="`shift-weekend-${row.shiftNo}`">
                       Shift {{ row.shiftNo }} Team Weekend
                     </Label>
@@ -323,7 +308,7 @@ function formatShiftTime(value?: string | null) {
                       :model-value="row.weekendCode"
                       class="w-full"
                       :disabled="busy"
-                      :aria-invalid="Boolean(shiftFieldErrors?.[index]?.weekendCode)"
+                      :aria-invalid="Boolean(shiftFieldErrors?.[index]?.weekendCode) || undefined"
                       @update:model-value="updateShift(index, { weekendCode: String($event ?? '') })"
                     >
                       <option
@@ -334,13 +319,8 @@ function formatShiftTime(value?: string | null) {
                         {{ option.label }}
                       </option>
                     </NativeSelect>
-                    <p
-                      v-if="shiftFieldErrors?.[index]?.weekendCode"
-                      class="text-xs text-destructive"
-                    >
-                      {{ shiftFieldErrors[index]?.weekendCode }}
-                    </p>
-                  </div>
+                    <FieldError :errors="fieldErrors(shiftFieldErrors?.[index]?.weekendCode)" />
+                  </Field>
                 </TableCell>
               </TableRow>
             </TableBody>

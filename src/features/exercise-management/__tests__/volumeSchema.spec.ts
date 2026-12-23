@@ -87,7 +87,7 @@ describe('monthlyVolumeContextIssue', () => {
         sizingMonth: '2026-06',
         otherMonths: ['2026-01', '2026-02'],
       })?.message,
-    ).toContain('consecutive')
+    ).toBe('Missing months: 2026-03.')
   })
 
   it('allows extending the first or last month', () => {
@@ -127,7 +127,7 @@ describe('dailyVolumeContextIssue', () => {
         sizingMonthEnd: '2026-01-31',
         otherDates: ['2026-01-01', '2026-01-02'],
       })?.message,
-    ).toContain('consecutive')
+    ).toBe('Missing dates: 2026-01-03.')
   })
 
   it('allows a date more than 36 months before sizing', () => {

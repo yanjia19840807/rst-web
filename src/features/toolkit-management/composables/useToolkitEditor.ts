@@ -4,6 +4,8 @@ import { useForm } from 'vee-validate'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
+import { formErrorText } from '@/lib/formErrorText'
+
 import { useToolkitMutations } from '../api/mutations'
 import {
   useSharedKpiCandidatesQuery,
@@ -289,11 +291,11 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
         customerCountry: row.customerCountry,
       }))
       if (sharedKpiSelections.length === 0) {
-        toast.error('Select at least one Shared KPI line.')
+        toast.warning('Select at least one Shared KPI line.')
         return
       }
       if (hasMissingKpis.value) {
-        toast.error('Remove or replace Shared KPI lines that are missing from the ACTIVE Monthly Timesheet.')
+        toast.warning('Remove or replace Shared KPI lines that are missing from the ACTIVE Monthly Timesheet.')
         return
       }
       const input = { ...payload, sharedKpiSelections }
@@ -310,11 +312,9 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
       }
     },
     ({ errors: submitErrors }) => {
-      const first = Object.values(submitErrors).find((message) => Boolean(message))
-      toast.error(
-        typeof first === 'string'
-          ? first
-          : 'Complete the hierarchy and at least one Shared KPI selection.',
+      toast.warning(
+        formErrorText(submitErrors) ??
+          'Complete the hierarchy and at least one Shared KPI selection.',
       )
     },
   )

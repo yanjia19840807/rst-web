@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { Label } from '@/components/ui/label'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { MultiSelect } from '@/components/ui/multi-select'
 import { NativeSelect } from '@/components/ui/native-select'
+import { fieldErrors } from '@/lib/fieldErrors'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import { hierarchyOptionKey, type HierarchyOption } from '../types'
@@ -58,81 +59,81 @@ const pl3Selection = computed({
       </div>
     </CardHeader>
     <CardContent class="grid gap-4">
-      <div class="grid max-w-xl gap-4">
-        <div class="grid gap-1.5">
-          <Label for="toolkit-name">Toolkit</Label>
+      <FieldGroup class="max-w-xl">
+        <Field :data-invalid="Boolean(errors.name) || undefined">
+          <FieldLabel for="toolkit-name">Toolkit</FieldLabel>
           <Input
             id="toolkit-name"
             v-model="name"
             placeholder="e.g. Bank Rec Manual Check"
-            :aria-invalid="Boolean(errors.name)"
+            :aria-invalid="Boolean(errors.name) || undefined"
           />
-          <p v-if="errors.name" class="text-xs text-destructive">{{ errors.name }}</p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>GBS Center</Label>
+          <FieldError :errors="fieldErrors(errors.name)" />
+        </Field>
+        <Field :data-invalid="Boolean(errors.center) || undefined">
+          <FieldLabel>GBS Center</FieldLabel>
           <NativeSelect
             v-model="center"
             :class="fieldClass"
-            :aria-invalid="Boolean(errors.center)"
+            :aria-invalid="Boolean(errors.center) || undefined"
           >
             <option value="">Select GBS Center</option>
             <option v-for="item in centers" :key="item" :value="item">{{ item }}</option>
           </NativeSelect>
-          <p v-if="errors.center" class="text-xs text-destructive">{{ errors.center }}</p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>Domain</Label>
+          <FieldError :errors="fieldErrors(errors.center)" />
+        </Field>
+        <Field :data-invalid="Boolean(errors.domain) || undefined">
+          <FieldLabel>Domain</FieldLabel>
           <NativeSelect
             v-model="domain"
             :class="fieldClass"
             :disabled="Boolean(hasHierarchy) && !center"
-            :aria-invalid="Boolean(errors.domain)"
+            :aria-invalid="Boolean(errors.domain) || undefined"
           >
             <option value="">
               {{ hasHierarchy && !center ? 'Select GBS Center first' : 'Select Domain' }}
             </option>
             <option v-for="item in domains" :key="item" :value="item">{{ item }}</option>
           </NativeSelect>
-          <p v-if="errors.domain" class="text-xs text-destructive">{{ errors.domain }}</p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>PL1</Label>
+          <FieldError :errors="fieldErrors(errors.domain)" />
+        </Field>
+        <Field :data-invalid="Boolean(errors.pl1) || undefined">
+          <FieldLabel>PL1</FieldLabel>
           <NativeSelect
             v-model="pl1"
             :class="fieldClass"
             :disabled="Boolean(hasHierarchy) && !domain"
-            :aria-invalid="Boolean(errors.pl1)"
+            :aria-invalid="Boolean(errors.pl1) || undefined"
           >
             <option value="">
               {{ hasHierarchy && !domain ? 'Select Domain first' : 'Select PL1' }}
             </option>
             <option v-for="item in pl1s" :key="item" :value="item">{{ item }}</option>
           </NativeSelect>
-          <p v-if="errors.pl1" class="text-xs text-destructive">{{ errors.pl1 }}</p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>PL2</Label>
+          <FieldError :errors="fieldErrors(errors.pl1)" />
+        </Field>
+        <Field :data-invalid="Boolean(errors.pl2) || undefined">
+          <FieldLabel>PL2</FieldLabel>
           <NativeSelect
             v-model="pl2"
             :class="fieldClass"
             :disabled="Boolean(hasHierarchy) && !pl1"
-            :aria-invalid="Boolean(errors.pl2)"
+            :aria-invalid="Boolean(errors.pl2) || undefined"
           >
             <option value="">
               {{ hasHierarchy && !pl1 ? 'Select PL1 first' : 'Select PL2' }}
             </option>
             <option v-for="item in pl2s" :key="item" :value="item">{{ item }}</option>
           </NativeSelect>
-          <p v-if="errors.pl2" class="text-xs text-destructive">{{ errors.pl2 }}</p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>PL3</Label>
+          <FieldError :errors="fieldErrors(errors.pl2)" />
+        </Field>
+        <Field :data-invalid="Boolean(errors.supervisorPositionId || errors.pl3Code) || undefined">
+          <FieldLabel>PL3</FieldLabel>
           <NativeSelect
             v-model="pl3Selection"
             :class="fieldClass"
             :disabled="Boolean(hasHierarchy) && !pl2"
-            :aria-invalid="Boolean(errors.supervisorPositionId || errors.pl3Code)"
+            :aria-invalid="Boolean(errors.supervisorPositionId || errors.pl3Code) || undefined"
           >
             <option value="">
               {{ hasHierarchy && !pl2 ? 'Select PL2 first' : 'Select PL3' }}
@@ -145,12 +146,10 @@ const pl3Selection = computed({
               {{ item.pl3Name }} ({{ item.pl3Code }})
             </option>
           </NativeSelect>
-          <p v-if="errors.supervisorPositionId || errors.pl3Code" class="text-xs text-destructive">
-            {{ errors.supervisorPositionId || errors.pl3Code }}
-          </p>
-        </div>
-        <div class="grid gap-1.5">
-          <Label>Customer Country</Label>
+          <FieldError :errors="fieldErrors(errors.supervisorPositionId || errors.pl3Code)" />
+        </Field>
+        <Field>
+          <FieldLabel>Customer Country</FieldLabel>
           <MultiSelect
             v-model="selectedCountries"
             :options="countries"
@@ -158,8 +157,8 @@ const pl3Selection = computed({
             empty-text="Select PL3 to load countries."
             :disabled="Boolean(hasHierarchy) && !countries.length"
           />
-        </div>
-      </div>
+        </Field>
+      </FieldGroup>
       <slot />
     </CardContent>
   </Card>

@@ -2,14 +2,16 @@
 import { toTypedSchema } from '@vee-validate/zod'
 import { computed, ref, watch } from 'vue'
 import { useForm } from 'vee-validate'
+import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CreatedByText from '@/components/CreatedByText.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldErrors } from '@/lib/fieldErrors'
 
 import { ownerViaLabel } from '@/lib/auditActor'
 
@@ -75,10 +77,10 @@ function askApprove() {
 function askReturn() {
   const parsed = returnCommentSchema.safeParse({ comments: comments.value ?? '' })
   if (!parsed.success) {
-    setFieldError(
-      'comments',
-      parsed.error.issues[0]?.message ?? 'Comment is required when returning a submission.',
-    )
+    const message =
+      parsed.error.issues[0]?.message ?? 'Comment is required when returning a submission.'
+    setFieldError('comments', message)
+    toast.warning(message)
     return
   }
   returnOpen.value = true
@@ -88,6 +90,7 @@ function confirmApprove() {
   const nextPositionId = chosenNextPositionId(nextHandlers.value, selectedHandler.value)
   if (mustPickHandler.value && !nextPositionId) {
     handlerError.value = 'Select a handler.'
+    toast.warning(handlerError.value)
     return
   }
   handlerError.value = ''
@@ -156,15 +159,18 @@ const approveRows = computed(() => {
             <span v-else>{{ workspace.currentHop?.reviewer || '—' }}</span>
           </dd>
         </dl>
-        <Textarea
-          id="approver-comments"
-          v-model="comments"
-          rows="3"
-          placeholder="Add comment. Required if returning the submission."
-          aria-label="Decision comment"
-          :aria-invalid="Boolean(errors.comments)"
-        />
-        <p v-if="errors.comments" class="text-xs text-destructive">{{ errors.comments }}</p>
+        <Field :data-invalid="Boolean(errors.comments) || undefined">
+          <FieldLabel for="approver-comments">Decision comment</FieldLabel>
+          <Textarea
+            id="approver-comments"
+            v-model="comments"
+            rows="3"
+            placeholder="Add comment. Required if returning the submission."
+            aria-label="Decision comment"
+            :aria-invalid="Boolean(errors.comments) || undefined"
+          />
+          <FieldError :errors="fieldErrors(errors.comments)" />
+        </Field>
         <div class="flex flex-wrap gap-2">
           <Button :loading="pending" @click="askApprove">Approve Submission</Button>
           <Button variant="destructive" :loading="pending" @click="askReturn">
@@ -184,15 +190,15 @@ const approveRows = computed(() => {
       :pending="pending"
       @confirm="confirmApprove"
     >
-      <div v-if="mustPickHandler" class="grid gap-1.5 text-left">
-        <Label for="next-handler">Handler</Label>
+      <Field v-if="mustPickHandler" class="text-left" :data-invalid="Boolean(handlerError) || undefined">
+        <FieldLabel for="next-handler">Handler</FieldLabel>
         <NativeSelect
           id="next-handler"
           v-model="selectedHandler"
           class="w-full"
           placeholder="Select a handler"
           :disabled="pending"
-          :aria-invalid="Boolean(handlerError)"
+          :aria-invalid="Boolean(handlerError) || undefined"
         >
           <option
             v-for="handler in nextHandlers"
@@ -202,11 +208,11 @@ const approveRows = computed(() => {
             {{ optionLabel(handler) }}
           </option>
         </NativeSelect>
-        <p class="text-xs text-muted-foreground">
+        <FieldDescription>
           This step has more than one handler. Select one before approving.
-        </p>
-        <p v-if="handlerError" class="text-xs text-destructive">{{ handlerError }}</p>
-      </div>
+        </FieldDescription>
+        <FieldError :errors="fieldErrors(handlerError)" />
+      </Field>
     </ConfirmDialog>
 
     <ConfirmDialog

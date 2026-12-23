@@ -16,9 +16,13 @@ const props = withDefaults(
     class?: HTMLAttributes['class']
     /** Field pairs per visual row. Default 1 keeps label | value stacked. */
     columns?: 1 | 2
+    /** `words` can split ISO dates at hyphens; `normal` wraps on spaces only. */
+    wrap?: 'words' | 'normal'
   }>(),
-  { columns: 1 },
+  { columns: 1, wrap: 'words' },
 )
+
+const valueWrapClass = props.wrap === 'normal' ? 'break-normal' : 'break-words'
 
 function displayValue(value: DetailRow['value']) {
   if (value === 0) return '0'
@@ -46,8 +50,8 @@ function slotName(row: DetailRow) {
       <template v-for="row in rows" :key="slotName(row)">
         <dt class="border-b py-2 pr-1 text-muted-foreground">{{ row.label }}</dt>
         <dd
-          class="min-w-0 border-b py-2 break-words"
-          :class="row.strong ? 'font-medium' : undefined"
+          class="min-w-0 border-b py-2"
+          :class="[valueWrapClass, row.strong ? 'font-medium' : undefined]"
         >
           <slot :name="slotName(row)" :row="row">
             {{ displayValue(row.value) }}
@@ -59,8 +63,8 @@ function slotName(row: DetailRow) {
       <template v-for="row in rows" :key="slotName(row)">
         <dt class="max-w-40 border-b py-2 pr-1 text-muted-foreground">{{ row.label }}</dt>
         <dd
-          class="min-w-0 border-b py-2 break-words"
-          :class="row.strong ? 'font-medium' : undefined"
+          class="min-w-0 border-b py-2"
+          :class="[valueWrapClass, row.strong ? 'font-medium' : undefined]"
         >
           <slot :name="slotName(row)" :row="row">
             {{ displayValue(row.value) }}

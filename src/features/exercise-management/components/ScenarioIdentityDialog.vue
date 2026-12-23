@@ -2,6 +2,7 @@
 import { toTypedSchema } from '@vee-validate/zod'
 import { watch } from 'vue'
 import { useForm } from 'vee-validate'
+import { toast } from 'vue-sonner'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -12,9 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldErrors } from '@/lib/fieldErrors'
+import { formErrorText } from '@/lib/formErrorText'
 
 import {
   emptyScenarioIdentity,
@@ -66,12 +69,18 @@ watch(open, (isOpen) => {
   })
 })
 
-const submit = handleSubmit((values: ScenarioIdentityValues) => {
-  emit('submit', {
-    name: values.name.trim(),
-    description: values.description.trim() || null,
-  })
-})
+const submit = handleSubmit(
+  (values: ScenarioIdentityValues) => {
+    emit('submit', {
+      name: values.name.trim(),
+      description: values.description.trim() || null,
+    })
+  },
+  ({ errors: submitErrors }) => {
+    const message = formErrorText(submitErrors)
+    if (message) toast.warning(message)
+  },
+)
 </script>
 
 <template>
@@ -84,28 +93,28 @@ const submit = handleSubmit((values: ScenarioIdentityValues) => {
         <DialogDescription>{{ subtitle }}</DialogDescription>
       </DialogHeader>
       <form class="min-h-0 flex-1 overflow-y-auto px-5 py-4" @submit.prevent="submit">
-        <div class="grid gap-3 rounded-lg border bg-card p-4">
-          <div class="grid gap-1.5">
-            <Label for="scenario-identity-name">Name</Label>
+        <FieldGroup class="rounded-lg border bg-card p-4">
+          <Field :data-invalid="Boolean(errors.name) || undefined">
+            <FieldLabel for="scenario-identity-name">Name</FieldLabel>
             <Input
               id="scenario-identity-name"
               v-model="name"
               maxlength="30"
               :disabled="pending"
-              :aria-invalid="Boolean(errors.name)"
+              :aria-invalid="Boolean(errors.name) || undefined"
             />
-            <p v-if="errors.name" class="text-xs text-destructive">{{ errors.name }}</p>
-          </div>
-          <div class="grid gap-1.5">
-            <Label for="scenario-identity-description">Description</Label>
+            <FieldError :errors="fieldErrors(errors.name)" />
+          </Field>
+          <Field>
+            <FieldLabel for="scenario-identity-description">Description</FieldLabel>
             <Textarea
               id="scenario-identity-description"
               v-model="description"
               rows="3"
               :disabled="pending"
             />
-          </div>
-        </div>
+          </Field>
+        </FieldGroup>
       </form>
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
         <Button variant="outline" :disabled="pending" @click="open = false">Cancel</Button>

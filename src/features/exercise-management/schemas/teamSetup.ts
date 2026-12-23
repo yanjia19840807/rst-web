@@ -32,6 +32,14 @@ const clockSchema = z
   .string()
   .refine((value) => value === '' || CLOCK_RE.test(value.trim()), 'Enter a valid time.')
 
+function normalizeClock(value: string) {
+  const trimmed = value.trim()
+  const match = CLOCK_RE.exec(trimmed)
+  if (!match) return trimmed
+  const [hours = '0', minutes = '00', seconds = '00'] = trimmed.split(':')
+  return `${hours.padStart(2, '0')}:${minutes}:${seconds}`
+}
+
 const weekendCodeSchema = z
   .string()
   .refine((value) => WEEKEND_CODES.includes(value as (typeof WEEKEND_CODES)[number]), {
@@ -74,6 +82,13 @@ export const teamSetupFormSchema = z
         code: z.ZodIssueCode.custom,
         path: ['slaStartTime'],
         message: 'Set both SLA clock start and end.',
+      })
+    }
+    if (start !== '' && end !== '' && normalizeClock(start) === normalizeClock(end)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['slaEndTime'],
+        message: 'SLA clock start and end must be different.',
       })
     }
   })

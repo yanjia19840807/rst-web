@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Field, FieldLabel } from '@/components/ui/field'
+
 defineProps<{ label: string }>()
 </script>
 
 <template>
-  <label class="grid gap-1.5 text-xs text-muted-foreground">
-    {{ label }}
+  <Field class="w-auto">
+    <FieldLabel>{{ label }}</FieldLabel>
     <slot />
-  </label>
+  </Field>
 </template>

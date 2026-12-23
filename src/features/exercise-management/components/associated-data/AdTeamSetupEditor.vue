@@ -5,9 +5,9 @@ import { computed, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 
-import ReadOnlyField from '@/components/ReadOnlyField.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import DetailTable from '@/components/DetailTable.vue'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { NumberFieldControl } from '@/components/ui/number-field'
 import {
@@ -203,6 +203,10 @@ function slaTypeLabel(value: string | null | undefined) {
   return value || '—'
 }
 
+function fieldErrors(message?: string) {
+  return message ? [message] : undefined
+}
+
 const headcountRows = computed(() => [
   { label: withUnit('Agents <6 months', FieldUnit.hc), value: values.agentsLt6m },
   { label: withUnit('Agents 6–24 months', FieldUnit.hc), value: values.agents6To24m },
@@ -271,7 +275,7 @@ defineExpose({ toRequest })
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex flex-col gap-4">
     <Alert variant="info">
       <Info />
       <AlertDescription>
@@ -320,56 +324,52 @@ defineExpose({ toRequest })
     <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section class="rounded-lg border bg-card p-4">
         <h3 class="mb-3 text-sm font-bold">Basic Info And Headcount</h3>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Agents <6 months', FieldUnit.hc) }}
+        <FieldGroup class="grid items-start gap-3 sm:grid-cols-2">
+          <Field :data-invalid="Boolean(errors.agentsLt6m) || undefined">
+            <FieldLabel for="team-setup-agents-lt6m">{{ withUnit('Agents <6 months', FieldUnit.hc) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-agents-lt6m"
               v-model="agentsLt6m"
               :min="0"
               :decimals="2"
               :invalid="Boolean(errors.agentsLt6m)"
             />
-            <ReadOnlyField v-else :value="agentsLt6m" />
-            <p v-if="errors.agentsLt6m" class="text-xs text-destructive">{{ errors.agentsLt6m }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Agents 6–24 months', FieldUnit.hc) }}
+            <FieldError :errors="fieldErrors(errors.agentsLt6m)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.agents6To24m) || undefined">
+            <FieldLabel for="team-setup-agents-6to24m">{{ withUnit('Agents 6–24 months', FieldUnit.hc) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-agents-6to24m"
               v-model="agents6To24m"
               :min="0"
               :decimals="2"
               :invalid="Boolean(errors.agents6To24m)"
             />
-            <ReadOnlyField v-else :value="agents6To24m" />
-            <p v-if="errors.agents6To24m" class="text-xs text-destructive">{{ errors.agents6To24m }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Agents 24–48 months', FieldUnit.hc) }}
+            <FieldError :errors="fieldErrors(errors.agents6To24m)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.agents24To48m) || undefined">
+            <FieldLabel for="team-setup-agents-24to48m">{{ withUnit('Agents 24–48 months', FieldUnit.hc) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-agents-24to48m"
               v-model="agents24To48m"
               :min="0"
               :decimals="2"
               :invalid="Boolean(errors.agents24To48m)"
             />
-            <ReadOnlyField v-else :value="agents24To48m" />
-            <p v-if="errors.agents24To48m" class="text-xs text-destructive">{{ errors.agents24To48m }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Agents >48 months', FieldUnit.hc) }}
+            <FieldError :errors="fieldErrors(errors.agents24To48m)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.agentsGt48m) || undefined">
+            <FieldLabel for="team-setup-agents-gt48m">{{ withUnit('Agents >48 months', FieldUnit.hc) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-agents-gt48m"
               v-model="agentsGt48m"
               :min="0"
               :decimals="2"
               :invalid="Boolean(errors.agentsGt48m)"
             />
-            <ReadOnlyField v-else :value="agentsGt48m" />
-            <p v-if="errors.agentsGt48m" class="text-xs text-destructive">{{ errors.agentsGt48m }}</p>
-          </label>
-        </div>
+            <FieldError :errors="fieldErrors(errors.agentsGt48m)" />
+          </Field>
+        </FieldGroup>
         <div class="mt-3 overflow-hidden rounded-md border">
           <Table>
             <TableHeader>
@@ -400,57 +400,50 @@ defineExpose({ toRequest })
 
       <section class="rounded-lg border bg-card p-4">
         <h3 class="mb-3 text-sm font-bold">SLA And Working Hours</h3>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('SLA turntime', FieldUnit.hours) }}
+        <FieldGroup class="grid items-start gap-3 sm:grid-cols-2">
+          <Field :data-invalid="Boolean(errors.slaTurnaroundHours) || undefined">
+            <FieldLabel for="team-setup-sla-turntime">{{ withUnit('SLA turntime', FieldUnit.hours) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-sla-turntime"
               v-model="slaTurnaroundHours"
               :min="0"
               :decimals="2"
               :invalid="Boolean(errors.slaTurnaroundHours)"
             />
-            <ReadOnlyField v-else :value="formatNumber(slaTurnaroundHours, 2)" />
-            <p v-if="errors.slaTurnaroundHours" class="text-xs text-destructive">
-              {{ errors.slaTurnaroundHours }}
-            </p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('SLA target', FieldUnit.percent) }}
+            <FieldError :errors="fieldErrors(errors.slaTurnaroundHours)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.slaTargetRatio) || undefined">
+            <FieldLabel for="team-setup-sla-target">{{ withUnit('SLA target', FieldUnit.percent) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-sla-target"
               v-model="slaTargetPercent"
               :min="0"
               :max="100"
               :invalid="Boolean(errors.slaTargetRatio)"
             />
-            <ReadOnlyField v-else :value="formatPercent(slaTargetRatio)" />
-            <p v-if="errors.slaTargetRatio" class="text-xs text-destructive">
-              {{ errors.slaTargetRatio }}
-            </p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >SLA type
+            <FieldError :errors="fieldErrors(errors.slaTargetRatio)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.slaType) || undefined">
+            <FieldLabel for="team-setup-sla-type">SLA type</FieldLabel>
             <NativeSelect
-              v-if="!readOnly"
+              id="team-setup-sla-type"
               v-model="slaType"
               class="w-full"
-              :aria-invalid="Boolean(errors.slaType)"
+              :aria-invalid="Boolean(errors.slaType) || undefined"
             >
               <option value="">Select…</option>
               <option value="BUSINESS_HOURS">Working Hours</option>
               <option value="CALENDAR_HOURS">Calendar Hours</option>
             </NativeSelect>
-            <ReadOnlyField v-else :value="slaType" />
-            <p v-if="errors.slaType" class="text-xs text-destructive">{{ errors.slaType }}</p>
-          </label>
-          <label class="grid gap-1 text-sm">
-            Weekend code
+            <FieldError :errors="fieldErrors(errors.slaType)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.weekendCode) || undefined">
+            <FieldLabel for="team-setup-weekend-code">Weekend code</FieldLabel>
             <NativeSelect
-              v-if="!readOnly"
+              id="team-setup-weekend-code"
               v-model="weekendCode"
               class="w-full"
-              :aria-invalid="Boolean(errors.weekendCode)"
+              :aria-invalid="Boolean(errors.weekendCode) || undefined"
             >
               <option
                 v-for="option in WEEKEND_CODE_OPTIONS"
@@ -460,62 +453,51 @@ defineExpose({ toRequest })
                 {{ option.label }}
               </option>
             </NativeSelect>
-            <ReadOnlyField v-else :value="weekendCodeLabel(weekendCode)" />
-            <p v-if="errors.weekendCode" class="text-xs text-destructive">{{ errors.weekendCode }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >SLA clock start
+            <FieldError :errors="fieldErrors(errors.weekendCode)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.slaStartTime) || undefined">
+            <FieldLabel>SLA clock start</FieldLabel>
             <TimePicker
-              v-if="!readOnly"
               v-model="slaStartTime"
               aria-label="SLA clock start"
               class="w-full"
               :invalid="Boolean(errors.slaStartTime)"
             />
-            <ReadOnlyField v-else :value="formatClock(slaStartTime)" />
-            <p v-if="errors.slaStartTime" class="text-xs text-destructive">{{ errors.slaStartTime }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >SLA clock end
+            <FieldError :errors="fieldErrors(errors.slaStartTime)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.slaEndTime) || undefined">
+            <FieldLabel>SLA clock end</FieldLabel>
             <TimePicker
-              v-if="!readOnly"
               v-model="slaEndTime"
               aria-label="SLA clock end"
               class="w-full"
               :invalid="Boolean(errors.slaEndTime)"
             />
-            <ReadOnlyField v-else :value="formatClock(slaEndTime)" />
-            <p v-if="errors.slaEndTime" class="text-xs text-destructive">{{ errors.slaEndTime }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Availability ratio', FieldUnit.percent) }}
+            <FieldError :errors="fieldErrors(errors.slaEndTime)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.availabilityRatio) || undefined">
+            <FieldLabel for="team-setup-availability">{{ withUnit('Availability ratio', FieldUnit.percent) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-availability"
               v-model="availabilityPercent"
               :min="0"
               :max="100"
               :invalid="Boolean(errors.availabilityRatio)"
             />
-            <ReadOnlyField v-else :value="formatPercent(availabilityRatio)" />
-            <p v-if="errors.availabilityRatio" class="text-xs text-destructive">
-              {{ errors.availabilityRatio }}
-            </p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Skeleton coverage', FieldUnit.percent) }}
+            <FieldError :errors="fieldErrors(errors.availabilityRatio)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.skeletonRatio) || undefined">
+            <FieldLabel for="team-setup-skeleton">{{ withUnit('Skeleton coverage', FieldUnit.percent) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-skeleton"
               v-model="skeletonPercent"
               :min="0"
               :max="100"
               :invalid="Boolean(errors.skeletonRatio)"
             />
-            <ReadOnlyField v-else :value="formatPercent(skeletonRatio)" />
-            <p v-if="errors.skeletonRatio" class="text-xs text-destructive">
-              {{ errors.skeletonRatio }}
-            </p>
-          </label>
-        </div>
+            <FieldError :errors="fieldErrors(errors.skeletonRatio)" />
+          </Field>
+        </FieldGroup>
         <div class="mt-3 overflow-hidden rounded-md border">
           <Table>
             <TableHeader>
@@ -546,70 +528,59 @@ defineExpose({ toRequest })
 
       <section class="rounded-lg border bg-card p-4 lg:col-span-2">
         <h3 class="mb-3 text-sm font-bold">Capacity Inputs</h3>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Paid leave / year', FieldUnit.days) }}
+        <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Field :data-invalid="Boolean(errors.paidLeaveDays) || undefined">
+            <FieldLabel for="team-setup-paid-leave">{{ withUnit('Paid leave / year', FieldUnit.days) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-paid-leave"
               v-model="paidLeaveDays"
               :min="0"
               :invalid="Boolean(errors.paidLeaveDays)"
             />
-            <ReadOnlyField v-else :value="formatNumber(paidLeaveDays, 2)" />
-            <p v-if="errors.paidLeaveDays" class="text-xs text-destructive">{{ errors.paidLeaveDays }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Other leave / year', FieldUnit.days) }}
+            <FieldError :errors="fieldErrors(errors.paidLeaveDays)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.otherLeaveDays) || undefined">
+            <FieldLabel for="team-setup-other-leave">{{ withUnit('Other leave / year', FieldUnit.days) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-other-leave"
               v-model="otherLeaveDays"
               :min="0"
               :invalid="Boolean(errors.otherLeaveDays)"
             />
-            <ReadOnlyField v-else :value="formatNumber(otherLeaveDays, 2)" />
-            <p v-if="errors.otherLeaveDays" class="text-xs text-destructive">{{ errors.otherLeaveDays }}</p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Max daily overtime', FieldUnit.minutes) }}
+            <FieldError :errors="fieldErrors(errors.otherLeaveDays)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.maxOvertimeMinutes) || undefined">
+            <FieldLabel for="team-setup-max-ot">{{ withUnit('Max daily overtime', FieldUnit.minutes) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-max-ot"
               v-model="maxOvertimeMinutes"
               :min="0"
               :invalid="Boolean(errors.maxOvertimeMinutes)"
             />
-            <ReadOnlyField v-else :value="formatNumber(maxOvertimeMinutes, 2)" />
-            <p v-if="errors.maxOvertimeMinutes" class="text-xs text-destructive">
-              {{ errors.maxOvertimeMinutes }}
-            </p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Weekend shift', FieldUnit.fte) }}
+            <FieldError :errors="fieldErrors(errors.maxOvertimeMinutes)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.weekendShiftHc) || undefined">
+            <FieldLabel for="team-setup-weekend-shift">{{ withUnit('Weekend shift', FieldUnit.fte) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-weekend-shift"
               v-model="weekendShiftHc"
               :min="0"
               :invalid="Boolean(errors.weekendShiftHc)"
             />
-            <ReadOnlyField v-else :value="formatNumber(weekendShiftHc, 2)" />
-            <p v-if="errors.weekendShiftHc" class="text-xs text-destructive">
-              {{ errors.weekendShiftHc }}
-            </p>
-          </label>
-          <label class="grid gap-1 text-sm"
-            >{{ withUnit('Automation ratio', FieldUnit.percent) }}
+            <FieldError :errors="fieldErrors(errors.weekendShiftHc)" />
+          </Field>
+          <Field :data-invalid="Boolean(errors.automationRatio) || undefined">
+            <FieldLabel for="team-setup-automation">{{ withUnit('Automation ratio', FieldUnit.percent) }}</FieldLabel>
             <NumberFieldControl
-              v-if="!readOnly"
+              id="team-setup-automation"
               v-model="automationPercent"
               :min="0"
               :max="100"
               :invalid="Boolean(errors.automationRatio)"
             />
-            <ReadOnlyField v-else :value="formatPercent(automationRatio)" />
-            <p v-if="errors.automationRatio" class="text-xs text-destructive">
-              {{ errors.automationRatio }}
-            </p>
-          </label>
-        </div>
+            <FieldError :errors="fieldErrors(errors.automationRatio)" />
+          </Field>
+        </FieldGroup>
         <div class="mt-3 overflow-hidden rounded-md border">
           <Table>
             <TableHeader>

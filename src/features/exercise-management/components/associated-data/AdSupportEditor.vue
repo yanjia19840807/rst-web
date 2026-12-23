@@ -10,9 +10,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import TableTextLink from '@/components/TableTextLink.vue'
 import ReadOnlyField from '@/components/ReadOnlyField.vue'
 import { Button } from '@/components/ui/button'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { NumberFieldControl } from '@/components/ui/number-field'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -396,14 +398,14 @@ async function onImportFile(event: Event) {
           <TableBody>
             <TableRow v-if="adding" class="bg-muted/30">
               <TableCell :colspan="readOnly ? 9 : 10" class="align-top whitespace-normal">
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Category</span>
+                <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field :data-invalid="Boolean(errors.categoryId) || undefined">
+                    <FieldLabel>Category</FieldLabel>
                     <NativeSelect
                       v-model="categoryId"
                       size="sm"
                       class="w-full min-w-0"
-                      :aria-invalid="Boolean(errors.categoryId)"
+                      :aria-invalid="Boolean(errors.categoryId) || undefined"
                       @change="onCategoryChange"
                     >
                       <option value="">Select category</option>
@@ -415,23 +417,25 @@ async function onImportFile(event: Event) {
                         {{ category.name }}
                       </option>
                     </NativeSelect>
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Activity</span>
+                    <FieldError :errors="fieldErrors(errors.categoryId)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.activity) || undefined">
+                    <FieldLabel>Activity</FieldLabel>
                     <Input
                       v-model="activity"
                       size="sm"
                       placeholder="Activity"
-                      :aria-invalid="Boolean(errors.activity)"
+                      :aria-invalid="Boolean(errors.activity) || undefined"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Frequency</span>
+                    <FieldError :errors="fieldErrors(errors.activity)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.frequencyCode) || undefined">
+                    <FieldLabel>Frequency</FieldLabel>
                     <NativeSelect
                       v-model="frequencyCode"
                       size="sm"
                       class="w-full min-w-0"
-                      :aria-invalid="Boolean(errors.frequencyCode)"
+                      :aria-invalid="Boolean(errors.frequencyCode) || undefined"
                     >
                       <option
                         v-for="frequency in SUPPORT_FREQUENCIES"
@@ -441,9 +445,10 @@ async function onImportFile(event: Event) {
                         {{ frequency.label }}
                       </option>
                     </NativeSelect>
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Volume</span>
+                    <FieldError :errors="fieldErrors(errors.frequencyCode)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.volume) || undefined">
+                    <FieldLabel>Volume</FieldLabel>
                     <NumberFieldControl
                       v-model="volume"
                       size="sm"
@@ -451,19 +456,21 @@ async function onImportFile(event: Event) {
                       :min="0"
                       :invalid="Boolean(errors.volume)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">UOM</span>
+                    <FieldError :errors="fieldErrors(errors.volume)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.unitOfMeasure) || undefined">
+                    <FieldLabel>UOM</FieldLabel>
                     <Input
                       v-model="unitOfMeasure"
                       size="sm"
                       placeholder="UOM"
                       maxlength="40"
-                      :aria-invalid="Boolean(errors.unitOfMeasure)"
+                      :aria-invalid="Boolean(errors.unitOfMeasure) || undefined"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Mins / unit</span>
+                    <FieldError :errors="fieldErrors(errors.unitOfMeasure)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.workloadPerUnitMinutes) || undefined">
+                    <FieldLabel>Mins / unit</FieldLabel>
                     <NumberFieldControl
                       v-model="workloadPerUnitMinutes"
                       size="sm"
@@ -471,31 +478,33 @@ async function onImportFile(event: Event) {
                       :min="0"
                       :invalid="Boolean(errors.workloadPerUnitMinutes)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Hours / year</span>
+                    <FieldError :errors="fieldErrors(errors.workloadPerUnitMinutes)" />
+                  </Field>
+                  <Field>
+                    <FieldLabel>Hours / year</FieldLabel>
                     <ReadOnlyField
                       class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
                       :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">FTE</span>
+                  </Field>
+                  <Field>
+                    <FieldLabel>FTE</FieldLabel>
                     <ReadOnlyField
                       class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
                       :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
                     />
-                  </label>
-                  <label class="grid gap-1 sm:col-span-2 lg:col-span-4">
-                    <span class="text-xs text-muted-foreground">Comments</span>
+                  </Field>
+                  <Field class="sm:col-span-2 lg:col-span-4" :data-invalid="Boolean(errors.comments) || undefined">
+                    <FieldLabel>Comments</FieldLabel>
                     <Input
                       v-model="comments"
                       size="sm"
                       placeholder="Comments"
-                      :aria-invalid="Boolean(errors.comments)"
+                      :aria-invalid="Boolean(errors.comments) || undefined"
                     />
-                  </label>
-                </div>
+                    <FieldError :errors="fieldErrors(errors.comments)" />
+                  </Field>
+                </FieldGroup>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                   <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
@@ -510,14 +519,14 @@ async function onImportFile(event: Event) {
             >
               <template v-if="editingId === item.id">
                 <TableCell :colspan="readOnly ? 9 : 10" class="align-top whitespace-normal">
-                  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Category</span>
+                  <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <Field :data-invalid="Boolean(errors.categoryId) || undefined">
+                      <FieldLabel>Category</FieldLabel>
                       <NativeSelect
                         v-model="categoryId"
                         size="sm"
                         class="w-full min-w-0"
-                        :aria-invalid="Boolean(errors.categoryId)"
+                        :aria-invalid="Boolean(errors.categoryId) || undefined"
                         @change="onCategoryChange"
                       >
                         <option value="">Select category</option>
@@ -529,23 +538,25 @@ async function onImportFile(event: Event) {
                           {{ category.name }}
                         </option>
                       </NativeSelect>
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Activity</span>
+                      <FieldError :errors="fieldErrors(errors.categoryId)" />
+                    </Field>
+                    <Field :data-invalid="Boolean(errors.activity) || undefined">
+                      <FieldLabel>Activity</FieldLabel>
                       <Input
                         v-model="activity"
                         size="sm"
                         placeholder="Activity"
-                        :aria-invalid="Boolean(errors.activity)"
+                        :aria-invalid="Boolean(errors.activity) || undefined"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Frequency</span>
+                      <FieldError :errors="fieldErrors(errors.activity)" />
+                    </Field>
+                    <Field :data-invalid="Boolean(errors.frequencyCode) || undefined">
+                      <FieldLabel>Frequency</FieldLabel>
                       <NativeSelect
                         v-model="frequencyCode"
                         size="sm"
                         class="w-full min-w-0"
-                        :aria-invalid="Boolean(errors.frequencyCode)"
+                        :aria-invalid="Boolean(errors.frequencyCode) || undefined"
                       >
                         <option
                           v-for="frequency in SUPPORT_FREQUENCIES"
@@ -555,9 +566,10 @@ async function onImportFile(event: Event) {
                           {{ frequency.label }}
                         </option>
                       </NativeSelect>
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Volume</span>
+                      <FieldError :errors="fieldErrors(errors.frequencyCode)" />
+                    </Field>
+                    <Field :data-invalid="Boolean(errors.volume) || undefined">
+                      <FieldLabel>Volume</FieldLabel>
                       <NumberFieldControl
                         v-model="volume"
                         size="sm"
@@ -565,19 +577,21 @@ async function onImportFile(event: Event) {
                         :min="0"
                         :invalid="Boolean(errors.volume)"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">UOM</span>
+                      <FieldError :errors="fieldErrors(errors.volume)" />
+                    </Field>
+                    <Field :data-invalid="Boolean(errors.unitOfMeasure) || undefined">
+                      <FieldLabel>UOM</FieldLabel>
                       <Input
                         v-model="unitOfMeasure"
                         size="sm"
                         placeholder="UOM"
                         maxlength="40"
-                        :aria-invalid="Boolean(errors.unitOfMeasure)"
+                        :aria-invalid="Boolean(errors.unitOfMeasure) || undefined"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Mins / unit</span>
+                      <FieldError :errors="fieldErrors(errors.unitOfMeasure)" />
+                    </Field>
+                    <Field :data-invalid="Boolean(errors.workloadPerUnitMinutes) || undefined">
+                      <FieldLabel>Mins / unit</FieldLabel>
                       <NumberFieldControl
                         v-model="workloadPerUnitMinutes"
                         size="sm"
@@ -585,31 +599,33 @@ async function onImportFile(event: Event) {
                         :min="0"
                         :invalid="Boolean(errors.workloadPerUnitMinutes)"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Hours / year</span>
+                      <FieldError :errors="fieldErrors(errors.workloadPerUnitMinutes)" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Hours / year</FieldLabel>
                       <ReadOnlyField
                         class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
                         :value="draftHoursPerYear != null ? formatNumber(draftHoursPerYear, 2) : '—'"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">FTE</span>
+                    </Field>
+                    <Field>
+                      <FieldLabel>FTE</FieldLabel>
                       <ReadOnlyField
                         class="h-8 min-h-8 justify-end rounded-md border px-2.5 text-right font-medium tabular-nums"
                         :value="draftFte != null ? formatNumber(draftFte, 2) : '—'"
                       />
-                    </label>
-                    <label class="grid gap-1 sm:col-span-2 lg:col-span-4">
-                      <span class="text-xs text-muted-foreground">Comments</span>
+                    </Field>
+                    <Field class="sm:col-span-2 lg:col-span-4" :data-invalid="Boolean(errors.comments) || undefined">
+                      <FieldLabel>Comments</FieldLabel>
                       <Input
                         v-model="comments"
                         size="sm"
                         placeholder="Comments"
-                        :aria-invalid="Boolean(errors.comments)"
+                        :aria-invalid="Boolean(errors.comments) || undefined"
                       />
-                    </label>
-                  </div>
+                      <FieldError :errors="fieldErrors(errors.comments)" />
+                    </Field>
+                  </FieldGroup>
                   <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
                     <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>

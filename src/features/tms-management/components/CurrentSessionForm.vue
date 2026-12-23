@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { NumberFieldControl } from '@/components/ui/number-field'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldErrors } from '@/lib/fieldErrors'
 
 import type { Toolkit } from '../types'
 
@@ -95,100 +96,100 @@ function onToolkitChange(value: unknown) {
         </Button>
       </CardAction>
     </CardHeader>
-    <CardContent class="grid gap-4">
-      <div class="grid gap-1.5">
-        <Label for="session-toolkit">Toolkit</Label>
-        <NativeSelect
-          id="session-toolkit"
-          class="w-full"
-          :model-value="toolkitId ?? ''"
-          :disabled="toolkitLocked"
-          :aria-invalid="Boolean(errors.toolkitId)"
-          aria-label="Current toolkit"
-          @update:model-value="onToolkitChange"
-        >
-          <NativeSelectOption value="">Select a toolkit</NativeSelectOption>
-          <NativeSelectOption
-            v-for="toolkit in startableToolkits"
-            :key="toolkit.id"
-            :value="toolkit.id"
+    <CardContent>
+      <FieldGroup>
+        <Field :data-invalid="Boolean(errors.toolkitId) || undefined">
+          <FieldLabel for="session-toolkit">Toolkit</FieldLabel>
+          <NativeSelect
+            id="session-toolkit"
+            class="w-full"
+            :model-value="toolkitId ?? ''"
+            :disabled="toolkitLocked"
+            :aria-invalid="Boolean(errors.toolkitId) || undefined"
+            aria-label="Current toolkit"
+            @update:model-value="onToolkitChange"
           >
-            {{ toolkit.name }}
-          </NativeSelectOption>
-        </NativeSelect>
-        <p v-if="errors.toolkitId" class="text-xs text-destructive">{{ errors.toolkitId }}</p>
-      </div>
+            <NativeSelectOption value="">Select a toolkit</NativeSelectOption>
+            <NativeSelectOption
+              v-for="toolkit in startableToolkits"
+              :key="toolkit.id"
+              :value="toolkit.id"
+            >
+              {{ toolkit.name }}
+            </NativeSelectOption>
+          </NativeSelect>
+          <FieldError :errors="fieldErrors(errors.toolkitId)" />
+        </Field>
 
-      <div class="grid gap-1.5">
-        <Label for="session-subtask">
-          Subtask
-          <span v-if="!subtaskRequired" class="font-normal text-muted-foreground">(optional)</span>
-        </Label>
-        <NativeSelect
-          id="session-subtask"
-          class="w-full"
-          :model-value="subtaskId"
-          :disabled="disabled"
-          :aria-invalid="Boolean(errors.subtaskId)"
-          @update:model-value="emit('update:subtaskId', String($event ?? ''))"
-        >
-          <NativeSelectOption value="">Select a subtask</NativeSelectOption>
-          <NativeSelectOption
-            v-for="item in subtaskOptions"
-            :key="item.id"
-            :value="item.id"
+        <Field :data-invalid="Boolean(errors.subtaskId) || undefined">
+          <FieldLabel for="session-subtask">
+            Subtask
+            <span v-if="!subtaskRequired" class="font-normal text-muted-foreground">(optional)</span>
+          </FieldLabel>
+          <NativeSelect
+            id="session-subtask"
+            class="w-full"
+            :model-value="subtaskId"
+            :disabled="disabled"
+            :aria-invalid="Boolean(errors.subtaskId) || undefined"
+            @update:model-value="emit('update:subtaskId', String($event ?? ''))"
           >
-            {{ item.name }}
-          </NativeSelectOption>
-        </NativeSelect>
-        <p v-if="errors.subtaskId" class="text-xs text-destructive">{{ errors.subtaskId }}</p>
-      </div>
+            <NativeSelectOption value="">Select a subtask</NativeSelectOption>
+            <NativeSelectOption
+              v-for="item in subtaskOptions"
+              :key="item.id"
+              :value="item.id"
+            >
+              {{ item.name }}
+            </NativeSelectOption>
+          </NativeSelect>
+          <FieldError :errors="fieldErrors(errors.subtaskId)" />
+        </Field>
 
-      <div class="grid gap-1.5">
-        <Label for="session-volume">Volume</Label>
-        <NumberFieldControl
-          id="session-volume"
-          class="text-sm"
-          :min="1"
-          :decimals="0"
-          :step="1"
-          :disabled="disabled"
-          :invalid="Boolean(errors.processedVolume)"
-          placeholder="e.g. 12"
-          :model-value="processedVolume === '' || processedVolume == null ? null : Number(processedVolume)"
-          @update:model-value="emit('update:processedVolume', $event ?? '')"
-        />
-        <p v-if="errors.processedVolume" class="text-xs text-destructive">
-          {{ errors.processedVolume }}
-        </p>
-      </div>
+        <Field :data-invalid="Boolean(errors.processedVolume) || undefined">
+          <FieldLabel for="session-volume">Volume</FieldLabel>
+          <NumberFieldControl
+            id="session-volume"
+            class="text-sm"
+            :min="1"
+            :decimals="0"
+            :step="1"
+            :disabled="disabled"
+            :invalid="Boolean(errors.processedVolume)"
+            placeholder="e.g. 12"
+            :model-value="processedVolume === '' || processedVolume == null ? null : Number(processedVolume)"
+            @update:model-value="emit('update:processedVolume', $event ?? '')"
+          />
+          <FieldError :errors="fieldErrors(errors.processedVolume)" />
+        </Field>
 
-      <div class="grid gap-1.5">
-        <Label for="session-reference">Reference</Label>
-        <Input
-          id="session-reference"
-          class="text-sm"
-          :model-value="reference"
-          :disabled="disabled"
-          placeholder="Invoice / case ID"
-          :aria-invalid="Boolean(errors.reference)"
-          @update:model-value="emit('update:reference', String($event))"
-        />
-        <p v-if="errors.reference" class="text-xs text-destructive">{{ errors.reference }}</p>
-      </div>
+        <Field :data-invalid="Boolean(errors.reference) || undefined">
+          <FieldLabel for="session-reference">Reference</FieldLabel>
+          <Input
+            id="session-reference"
+            class="text-sm"
+            :model-value="reference"
+            :disabled="disabled"
+            placeholder="Invoice / case ID"
+            :aria-invalid="Boolean(errors.reference) || undefined"
+            @update:model-value="emit('update:reference', String($event))"
+          />
+          <FieldError :errors="fieldErrors(errors.reference)" />
+        </Field>
 
-      <div class="grid gap-1.5">
-        <Label for="session-remarks">Remarks</Label>
-        <Textarea
-          id="session-remarks"
-          :model-value="remarks"
-          :disabled="disabled"
-          placeholder="Optional note for this timing session"
-          :aria-invalid="Boolean(errors.remarks)"
-          @update:model-value="emit('update:remarks', String($event))"
-        />
-        <p v-if="errors.remarks" class="text-xs text-destructive">{{ errors.remarks }}</p>
-      </div>
+        <Field :data-invalid="Boolean(errors.remarks) || undefined">
+          <FieldLabel for="session-remarks">Remarks</FieldLabel>
+          <Textarea
+            id="session-remarks"
+            :model-value="remarks"
+            :disabled="disabled"
+            placeholder="Optional note for this timing session"
+            :aria-invalid="Boolean(errors.remarks) || undefined"
+            @update:model-value="emit('update:remarks', String($event))"
+          />
+          <FieldError :errors="fieldErrors(errors.remarks)" />
+        </Field>
+      </FieldGroup>
     </CardContent>
   </Card>
 </template>

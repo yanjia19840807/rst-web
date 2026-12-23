@@ -54,6 +54,26 @@ describe('teamSetupFormSchema', () => {
     })
   })
 
+  it('rejects identical SLA clock start and end', () => {
+    const result = teamSetupFormSchema.safeParse({
+      ...emptyTeamSetupForm(),
+      slaStartTime: '12:00',
+      slaEndTime: '12:00:00',
+    })
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.error.issues.some((issue) => issue.path.join('.') === 'slaEndTime')).toBe(true)
+  })
+
+  it('accepts an overnight SLA clock window', () => {
+    const result = teamSetupFormSchema.safeParse({
+      ...emptyTeamSetupForm(),
+      slaStartTime: '18:00',
+      slaEndTime: '09:00',
+    })
+    expect(result.success).toBe(true)
+  })
+
   it('requires both SLA clock times when one is set', () => {
     const result = teamSetupFormSchema.safeParse({
       ...emptyTeamSetupForm(),

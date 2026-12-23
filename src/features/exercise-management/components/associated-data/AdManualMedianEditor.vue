@@ -8,7 +8,8 @@ import DetailTable from '@/components/DetailTable.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
 import { NumberFieldControl } from '@/components/ui/number-field'
-import { Label } from '@/components/ui/label'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { fieldErrors } from '@/lib/fieldErrors'
 import { FieldUnit, withUnit } from '../../fieldUnits'
 import { formErrorText } from '../../formErrorText'
 import {
@@ -161,28 +162,30 @@ const readOnlyRows = computed(() => [
         </DetailTable>
       </template>
       <template v-else>
-        <div class="grid gap-1.5">
-          <Label for="manual-median-seconds">Manual median cycle time (s)</Label>
-          <NumberFieldControl
-            id="manual-median-seconds"
-            v-model="medianSeconds"
-            :min="0"
-            :invalid="Boolean(errors.medianSeconds)"
-          />
-          <p v-if="errors.medianSeconds" class="text-xs text-destructive">{{ errors.medianSeconds }}</p>
-        </div>
+        <FieldGroup>
+          <Field :data-invalid="Boolean(errors.medianSeconds) || undefined">
+            <FieldLabel for="manual-median-seconds">Manual median cycle time (s)</FieldLabel>
+            <NumberFieldControl
+              id="manual-median-seconds"
+              v-model="medianSeconds"
+              :min="0"
+              :invalid="Boolean(errors.medianSeconds)"
+            />
+            <FieldError :errors="fieldErrors(errors.medianSeconds)" />
+          </Field>
 
-        <div class="grid gap-1.5">
-          <Label for="manual-median-reason">Reason for override</Label>
-          <Textarea
-            id="manual-median-reason"
-            v-model="reason"
-            rows="4"
-            placeholder="Explain why the system median is not used for this exercise."
-            :aria-invalid="Boolean(errors.reason)"
-          />
-          <p v-if="errors.reason" class="text-xs text-destructive">{{ errors.reason }}</p>
-        </div>
+          <Field :data-invalid="Boolean(errors.reason) || undefined">
+            <FieldLabel for="manual-median-reason">Reason for override</FieldLabel>
+            <Textarea
+              id="manual-median-reason"
+              v-model="reason"
+              rows="4"
+              placeholder="Explain why the system median is not used for this exercise."
+              :aria-invalid="Boolean(errors.reason) || undefined"
+            />
+            <FieldError :errors="fieldErrors(errors.reason)" />
+          </Field>
+        </FieldGroup>
       </template>
 
       <div v-if="!readOnly" class="space-y-2.5">

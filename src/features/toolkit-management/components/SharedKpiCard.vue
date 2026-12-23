@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
 import {
   Table,
   TableBody,
@@ -32,7 +33,7 @@ const emit = defineEmits<{
       <h3 class="text-sm font-semibold">Shared KPI Scope Split</h3>
     </div>
     <div class="grid gap-4">
-      <p v-if="error" class="text-xs text-destructive">{{ error }}</p>
+      <FieldError v-if="error" :errors="[error]" />
 
       <div class="grid gap-2">
         <div class="flex justify-end">

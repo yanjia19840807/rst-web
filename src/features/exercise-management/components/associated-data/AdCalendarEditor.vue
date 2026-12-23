@@ -12,8 +12,10 @@ import TablePager from '@/components/TablePager.vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -394,9 +396,9 @@ async function onImportFile(event: Event) {
         <TableBody>
           <TableRow v-if="adding" class="bg-muted/30">
             <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
-              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="grid gap-1">
-                  <span class="text-xs text-muted-foreground">Date</span>
+              <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Field :data-invalid="Boolean(errors.holidayDate) || undefined">
+                  <FieldLabel>Date</FieldLabel>
                   <DatePicker
                     v-model="holidayDate"
                     size="sm"
@@ -405,15 +407,16 @@ async function onImportFile(event: Event) {
                     class="w-full text-sm"
                     :invalid="Boolean(errors.holidayDate)"
                   />
-                </label>
-                <label class="grid gap-1">
-                  <span class="text-xs text-muted-foreground">Type</span>
+                  <FieldError :errors="fieldErrors(errors.holidayDate)" />
+                </Field>
+                <Field :data-invalid="Boolean(errors.holidayType) || undefined">
+                  <FieldLabel>Type</FieldLabel>
                   <NativeSelect
                     v-model="holidayType"
                     size="sm"
                     class="w-full min-w-0"
                     aria-label="Day type"
-                    :aria-invalid="Boolean(errors.holidayType)"
+                    :aria-invalid="Boolean(errors.holidayType) || undefined"
                   >
                     <option
                       v-for="option in HOLIDAY_TYPE_OPTIONS"
@@ -423,17 +426,19 @@ async function onImportFile(event: Event) {
                       {{ option.label }}
                     </option>
                   </NativeSelect>
-                </label>
-                <label class="grid gap-1 sm:col-span-2 lg:col-span-1">
-                  <span class="text-xs text-muted-foreground">Description</span>
+                  <FieldError :errors="fieldErrors(errors.holidayType)" />
+                </Field>
+                <Field class="sm:col-span-2 lg:col-span-1" :data-invalid="Boolean(errors.holidayName) || undefined">
+                  <FieldLabel>Description</FieldLabel>
                   <Input
                     v-model="holidayName"
                     size="sm"
                     placeholder="Description"
-                    :aria-invalid="Boolean(errors.holidayName)"
+                    :aria-invalid="Boolean(errors.holidayName) || undefined"
                   />
-                </label>
-              </div>
+                  <FieldError :errors="fieldErrors(errors.holidayName)" />
+                </Field>
+              </FieldGroup>
               <div class="mt-3 flex justify-end gap-3">
                 <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                 <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
@@ -448,9 +453,9 @@ async function onImportFile(event: Event) {
           >
             <template v-if="editingId === row.id">
               <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Date</span>
+                <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <Field :data-invalid="Boolean(errors.holidayDate) || undefined">
+                    <FieldLabel>Date</FieldLabel>
                     <DatePicker
                       v-model="holidayDate"
                       size="sm"
@@ -459,15 +464,16 @@ async function onImportFile(event: Event) {
                       class="w-full text-sm"
                       :invalid="Boolean(errors.holidayDate)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Type</span>
+                    <FieldError :errors="fieldErrors(errors.holidayDate)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(errors.holidayType) || undefined">
+                    <FieldLabel>Type</FieldLabel>
                     <NativeSelect
                       v-model="holidayType"
                       size="sm"
                       class="w-full min-w-0"
                       aria-label="Day type"
-                      :aria-invalid="Boolean(errors.holidayType)"
+                      :aria-invalid="Boolean(errors.holidayType) || undefined"
                     >
                       <option
                         v-for="option in HOLIDAY_TYPE_OPTIONS"
@@ -477,17 +483,19 @@ async function onImportFile(event: Event) {
                         {{ option.label }}
                       </option>
                     </NativeSelect>
-                  </label>
-                  <label class="grid gap-1 sm:col-span-2 lg:col-span-1">
-                    <span class="text-xs text-muted-foreground">Description</span>
+                    <FieldError :errors="fieldErrors(errors.holidayType)" />
+                  </Field>
+                  <Field class="sm:col-span-2 lg:col-span-1" :data-invalid="Boolean(errors.holidayName) || undefined">
+                    <FieldLabel>Description</FieldLabel>
                     <Input
                       v-model="holidayName"
                       size="sm"
                       placeholder="Description"
-                      :aria-invalid="Boolean(errors.holidayName)"
+                      :aria-invalid="Boolean(errors.holidayName) || undefined"
                     />
-                  </label>
-                </div>
+                    <FieldError :errors="fieldErrors(errors.holidayName)" />
+                  </Field>
+                </FieldGroup>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
                   <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>

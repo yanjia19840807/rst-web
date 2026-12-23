@@ -19,8 +19,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldErrors } from '@/lib/fieldErrors'
 
 import TimesheetAlignmentAlert from '@/features/timesheet-alignment/components/TimesheetAlignmentAlert.vue'
 import { ownerViaLabel } from '@/lib/auditActor'
@@ -85,11 +86,11 @@ const submitNow = handleSubmit(async (values) => {
   if (remarksRequired.value) {
     const required = submitRemarksRequiredSchema().safeParse(values)
     if (!required.success) {
-      setFieldError(
-        'remarks',
+      const message =
         required.error.issues[0]?.message ??
-          'Remarks are required when warning checks fail.',
-      )
+        'Remarks are required when warning checks fail.'
+      setFieldError('remarks', message)
+      toast.warning(message)
       return
     }
   }
@@ -207,25 +208,25 @@ const submissionPathRows = computed(() => {
             <ValidationFindingsTable :findings="preview?.findings ?? []" />
           </div>
 
-          <div class="mt-4 grid gap-1.5">
-            <Label for="submit-remarks">
+          <Field class="mt-4" :data-invalid="Boolean(errors.remarks) || undefined">
+            <FieldLabel for="submit-remarks">
               Submission remarks{{ remarksRequired && !submitBlocked ? ' *' : '' }}
-            </Label>
-            <p class="text-xs text-muted-foreground">
+            </FieldLabel>
+            <FieldDescription>
               {{
                 remarksRequired
                   ? 'Required because at least one warning check failed.'
                   : 'Optional context for the Manager reviewer.'
               }}
-            </p>
+            </FieldDescription>
             <Textarea
               id="submit-remarks"
               v-model="remarks"
               rows="3"
-              :aria-invalid="Boolean(errors.remarks)"
+              :aria-invalid="Boolean(errors.remarks) || undefined"
             />
-            <p v-if="errors.remarks" class="text-xs text-destructive">{{ errors.remarks }}</p>
-          </div>
+            <FieldError :errors="fieldErrors(errors.remarks)" />
+          </Field>
         </div>
       </div>
 

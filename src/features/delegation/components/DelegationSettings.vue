@@ -16,7 +16,9 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Label } from '@/components/ui/label'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { fieldErrors } from '@/lib/fieldErrors'
+import { formErrorText } from '@/lib/formErrorText'
 import {
   Table,
   TableBody,
@@ -144,6 +146,9 @@ const grant = handleSubmit(async (formValues) => {
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not grant delegation.')
   }
+}, ({ errors: submitErrors }) => {
+  const message = formErrorText(submitErrors)
+  if (message) toast.warning(message)
 })
 
 function requestRevoke(row: Delegation) {
@@ -242,42 +247,40 @@ function selectTab(tab: TabKey) {
             <p v-if="ownPositionsLabel" class="text-xs text-muted-foreground">
               Delegating {{ ownPositionsLabel }}
             </p>
-            <div class="grid gap-1.5">
-              <Label>Delegates</Label>
-              <DelegateSelect
-                v-model:many="delegateCcgids"
-                multiple
-                :invalid="Boolean(errors.delegateCcgids)"
-              />
-              <p v-if="errors.delegateCcgids" class="text-xs text-destructive">
-                {{ errors.delegateCcgids }}
-              </p>
-            </div>
-            <div class="grid gap-1.5">
-              <Label>From</Label>
-              <DatePicker
-                v-model="validFrom"
-                aria-label="Choose start date"
-                placeholder="Optional"
-                class="w-full"
-                :invalid="Boolean(errors.validFrom)"
-              />
-              <p v-if="errors.validFrom" class="text-xs text-destructive">{{ errors.validFrom }}</p>
-            </div>
-            <div class="grid gap-1.5">
-              <Label>Until</Label>
-              <DatePicker
-                v-model="validUntil"
-                aria-label="Choose end date"
-                placeholder="Optional"
-                class="w-full"
-                :invalid="Boolean(errors.validUntil)"
-              />
-              <p v-if="errors.validUntil" class="text-xs text-destructive">
-                {{ errors.validUntil }}
-              </p>
-              <p class="text-xs text-muted-foreground">Leave blank for ongoing access.</p>
-            </div>
+            <FieldGroup>
+              <Field :data-invalid="Boolean(errors.delegateCcgids) || undefined">
+                <FieldLabel>Delegates</FieldLabel>
+                <DelegateSelect
+                  v-model:many="delegateCcgids"
+                  multiple
+                  :invalid="Boolean(errors.delegateCcgids)"
+                />
+                <FieldError :errors="fieldErrors(errors.delegateCcgids)" />
+              </Field>
+              <Field :data-invalid="Boolean(errors.validFrom) || undefined">
+                <FieldLabel>From</FieldLabel>
+                <DatePicker
+                  v-model="validFrom"
+                  aria-label="Choose start date"
+                  placeholder="Optional"
+                  class="w-full"
+                  :invalid="Boolean(errors.validFrom)"
+                />
+                <FieldError :errors="fieldErrors(errors.validFrom)" />
+              </Field>
+              <Field :data-invalid="Boolean(errors.validUntil) || undefined">
+                <FieldLabel>Until</FieldLabel>
+                <DatePicker
+                  v-model="validUntil"
+                  aria-label="Choose end date"
+                  placeholder="Optional"
+                  class="w-full"
+                  :invalid="Boolean(errors.validUntil)"
+                />
+                <FieldError :errors="fieldErrors(errors.validUntil)" />
+                <FieldDescription>Leave blank for ongoing access.</FieldDescription>
+              </Field>
+            </FieldGroup>
             <Button type="submit" :loading="createDelegation.isPending.value" @click="notifySeatBlock">
               Grant access
             </Button>

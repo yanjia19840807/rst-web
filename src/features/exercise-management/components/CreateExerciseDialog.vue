@@ -17,9 +17,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { MonthPicker } from '@/components/ui/month-picker'
 import { NativeSelect } from '@/components/ui/native-select'
+import { fieldErrors } from '@/lib/fieldErrors'
+import { formErrorText } from '@/lib/formErrorText'
 import TimesheetAlignmentAlert from '@/features/timesheet-alignment/components/TimesheetAlignmentAlert.vue'
 import { formatHc } from '@/lib/hcFormat'
 import type { SupervisorToolkit } from '@/features/toolkit-management/types'
@@ -138,10 +140,7 @@ const create = handleSubmit(
     }
   },
   ({ errors: submitErrors }) => {
-    const first = Object.values(submitErrors).find((message) => Boolean(message))
-    toast.error(
-      typeof first === 'string' ? first : 'Complete the toolkit and Sizing Month.',
-    )
+    toast.warning(formErrorText(submitErrors) ?? 'Complete the toolkit and Sizing Month.')
   },
 )
 </script>
@@ -185,41 +184,40 @@ const create = handleSubmit(
             </template>
           </DetailTable>
 
-          <div v-if="!lockToolkit" class="grid gap-1.5">
-            <Label for="create-exercise-toolkit">Toolkit</Label>
-            <NativeSelect
-              id="create-exercise-toolkit"
-              v-model="toolkitId"
-              class="max-w-xs"
-              :aria-invalid="Boolean(errors.toolkitId)"
-            >
-              <option value="">Select toolkit</option>
-              <option
-                v-for="toolkit in toolkits"
-                :key="toolkit.id"
-                :value="toolkit.id"
-                :disabled="toolkit.outOfSync"
+          <FieldGroup>
+            <Field v-if="!lockToolkit" :data-invalid="Boolean(errors.toolkitId) || undefined">
+              <FieldLabel for="create-exercise-toolkit">Toolkit</FieldLabel>
+              <NativeSelect
+                id="create-exercise-toolkit"
+                v-model="toolkitId"
+                class="max-w-xs"
+                :aria-invalid="Boolean(errors.toolkitId) || undefined"
               >
-                {{ toolkit.name }}{{ toolkit.outOfSync ? ' (scope changed)' : '' }}
-              </option>
-            </NativeSelect>
-            <p v-if="errors.toolkitId" class="text-xs text-destructive">
-              {{ errors.toolkitId }}
-            </p>
-          </div>
+                <option value="">Select toolkit</option>
+                <option
+                  v-for="toolkit in toolkits"
+                  :key="toolkit.id"
+                  :value="toolkit.id"
+                  :disabled="toolkit.outOfSync"
+                >
+                  {{ toolkit.name }}{{ toolkit.outOfSync ? ' (scope changed)' : '' }}
+                </option>
+              </NativeSelect>
+              <FieldError :errors="fieldErrors(errors.toolkitId)" />
+            </Field>
 
-          <div class="grid gap-1.5">
-            <Label>Sizing Month</Label>
-            <MonthPicker
-              v-model="sizingMonth"
-              aria-label="Choose sizing month"
-              placeholder="Select sizing month"
-              class="w-[200px]"
-            />
-            <p v-if="errors.sizingMonth" class="text-xs text-destructive">
-              {{ errors.sizingMonth }}
-            </p>
-          </div>
+            <Field :data-invalid="Boolean(errors.sizingMonth) || undefined">
+              <FieldLabel>Sizing Month</FieldLabel>
+              <MonthPicker
+                v-model="sizingMonth"
+                aria-label="Choose sizing month"
+                placeholder="Select sizing month"
+                class="w-[200px]"
+                :invalid="Boolean(errors.sizingMonth)"
+              />
+              <FieldError :errors="fieldErrors(errors.sizingMonth)" />
+            </Field>
+          </FieldGroup>
         </div>
       </div>
 

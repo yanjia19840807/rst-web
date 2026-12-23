@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useSlots, watch } from 'vue'
+import { toast } from 'vue-sonner'
 
 import {
   AlertDialog,
@@ -11,8 +12,10 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
+import { fieldErrors } from '@/lib/fieldErrors'
+import { cn } from '@/lib/utils'
 import { Spinner } from '@/components/ui/spinner'
 
 import DetailTable, { type DetailRow } from './DetailTable.vue'
@@ -33,6 +36,8 @@ const props = withDefaults(
     reasonPlaceholder?: string
     pending?: boolean
     elevated?: boolean
+    /** Wider, scrollable layout for import previews with longer values. */
+    wide?: boolean
   }>(),
   {
     confirmLabel: 'Confirm',
@@ -43,6 +48,7 @@ const props = withDefaults(
     reasonPlaceholder: 'Enter a reason',
     pending: false,
     elevated: false,
+    wide: false,
   },
 )
 
@@ -107,6 +113,7 @@ function onConfirm() {
   const trimmed = reason.value.trim()
   if (props.requireReason && !trimmed) {
     reasonError.value = 'Enter a reason.'
+    toast.warning(reasonError.value)
     return
   }
   reasonError.value = ''
@@ -118,7 +125,14 @@ function onConfirm() {
 <template>
   <AlertDialog v-model:open="open">
     <AlertDialogContent
-      :class="elevated ? 'z-[80]' : undefined"
+      :class="
+        cn(
+          elevated ? 'z-[80]' : undefined,
+          wide
+            ? 'max-h-[min(90dvh,36rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto data-[size=default]:max-w-md data-[size=default]:sm:max-w-md'
+            : undefined,
+        )
+      "
       :overlay-class="elevated ? 'z-[80]' : undefined"
       :aria-busy="pending || undefined"
       @escape-key-down="
@@ -134,19 +148,19 @@ function onConfirm() {
 
       <div v-if="hasExtra" class="grid gap-3">
         <p v-if="extraWarning" class="text-sm font-medium text-destructive">{{ extraWarning }}</p>
-        <DetailTable v-if="rows?.length" :rows="rows" />
-        <div v-if="requireReason" class="grid gap-1.5 text-left">
-          <Label for="confirm-reason">{{ reasonLabel }} *</Label>
+        <DetailTable v-if="rows?.length" :rows="rows" wrap="normal" />
+        <Field v-if="requireReason" class="text-left" :data-invalid="Boolean(reasonError) || undefined">
+          <FieldLabel for="confirm-reason">{{ reasonLabel }} *</FieldLabel>
           <Textarea
             id="confirm-reason"
             v-model="reason"
             :placeholder="reasonPlaceholder"
             rows="3"
             :disabled="pending"
-            :aria-invalid="Boolean(reasonError)"
+            :aria-invalid="Boolean(reasonError) || undefined"
           />
-          <p v-if="reasonError" class="text-xs text-destructive">{{ reasonError }}</p>
-        </div>
+          <FieldError :errors="fieldErrors(reasonError)" />
+        </Field>
         <slot />
       </div>
 

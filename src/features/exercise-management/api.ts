@@ -87,6 +87,7 @@ async function uploadVolumeExcel<T>(exerciseId: string, suffix: string, file: Fi
   form.append('file', file)
   const response = await fetch(`${API_BASE_URL}${exercisePath(exerciseId, suffix)}`, {
     method: 'POST',
+    credentials: 'include',
     headers: apiHeaders(undefined, { json: false }),
     body: form,
   })
@@ -297,7 +298,12 @@ export const exerciseApi = {
     form.append('file', file)
     const response = await fetch(
       `${API_BASE_URL}${exercisePath(exerciseId, '/cycle-time/support-files')}`,
-      { method: 'POST', headers: apiHeaders(undefined, { json: false }), body: form },
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: apiHeaders(undefined, { json: false }),
+        body: form,
+      },
     )
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null

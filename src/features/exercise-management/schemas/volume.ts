@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { missingDateMessage, missingMonthMessage } from '../importPreviewKeys'
 import { addDaysIso, shiftYearMonth } from '../periodWindows'
 
 const MONTH_RE = /^\d{4}-\d{2}$/
@@ -92,7 +93,7 @@ export function monthlyVolumeContextIssue(
   if (!monthsAreContinuous([...ctx.otherMonths, month])) {
     return {
       path: 'month',
-      message: 'Months must be consecutive. Add the month before the first or after the last row.',
+      message: missingMonthMessage([...ctx.otherMonths, month]),
     }
   }
   return null
@@ -111,7 +112,7 @@ export function dailyVolumeContextIssue(
   if (!datesAreContinuous([...ctx.otherDates, volumeDate])) {
     return {
       path: 'volumeDate',
-      message: 'Dates must be consecutive. Add the date before the first or after the last row.',
+      message: missingDateMessage([...ctx.otherDates, volumeDate]),
     }
   }
   return null

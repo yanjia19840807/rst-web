@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
 
 import { useSaveTimesheetSyncAlert } from '../api/mutations'
@@ -83,24 +83,31 @@ async function onSave() {
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
         <ListLoading v-if="alertQuery.isPending.value && !alertQuery.data.value" />
-        <div v-else-if="!alertQuery.isError.value" class="grid gap-4">
-          <Label class="flex items-center gap-2 text-sm font-normal">
-            <input v-model="enabled" type="checkbox" />
-            Enable failure emails
-          </Label>
-          <label class="grid gap-1.5 text-sm">
-            Recipients
+        <FieldGroup v-else-if="!alertQuery.isError.value">
+          <Field orientation="horizontal">
+            <input
+              id="timesheet-alert-enabled"
+              v-model="enabled"
+              type="checkbox"
+              class="size-4 accent-primary"
+            />
+            <FieldLabel for="timesheet-alert-enabled" class="font-normal">
+              Enable failure emails
+            </FieldLabel>
+          </Field>
+          <Field class="text-sm">
+            <FieldLabel>Recipients</FieldLabel>
             <Textarea
               v-model="recipientsText"
               :disabled="saveMutation.isPending.value"
               class="min-h-32"
               placeholder="one.email@cma-cgm.com"
             />
-            <span class="text-xs text-muted-foreground">
+            <FieldDescription>
               One email per line. At most 20 addresses.
-            </span>
-          </label>
-        </div>
+            </FieldDescription>
+          </Field>
+        </FieldGroup>
       </div>
 
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">

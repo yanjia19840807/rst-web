@@ -405,7 +405,7 @@ async function onReturn(reason: string) {
 function requestReturn() {
   const reason = comments.value.trim()
   if (!reason) {
-    toast.error('Comment is required when returning a submission.')
+    toast.warning('Comment is required when returning a submission.')
     return
   }
   void onReturn(reason)

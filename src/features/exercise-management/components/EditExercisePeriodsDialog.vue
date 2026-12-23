@@ -14,8 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { MonthPicker } from '@/components/ui/month-picker'
+import { fieldErrors } from '@/lib/fieldErrors'
+import { formErrorText } from '@/lib/formErrorText'
 import { showOperationNotices } from '@/composables/useOperationNotices'
 
 import { useExerciseMutations } from '../api/mutations'
@@ -61,13 +63,19 @@ watch(open, (value) => {
   })
 })
 
-const requestSave = handleSubmit(() => {
-  if (!sizingChanged.value) {
-    open.value = false
-    return
-  }
-  confirmOpen.value = true
-})
+const requestSave = handleSubmit(
+  () => {
+    if (!sizingChanged.value) {
+      open.value = false
+      return
+    }
+    confirmOpen.value = true
+  },
+  ({ errors: submitErrors }) => {
+    const message = formErrorText(submitErrors)
+    if (message) toast.warning(message)
+  },
+)
 
 async function confirmSave() {
   try {
@@ -108,18 +116,17 @@ async function confirmSave() {
 
       <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div class="grid gap-4 rounded-lg border bg-card p-4">
-          <div class="grid gap-1.5">
-            <Label>Sizing Month</Label>
+          <Field :data-invalid="Boolean(errors.sizingMonth) || undefined">
+            <FieldLabel>Sizing Month</FieldLabel>
             <MonthPicker
               v-model="sizingMonth"
               aria-label="Choose sizing month"
               placeholder="Select sizing month"
               class="w-[200px]"
+              :invalid="Boolean(errors.sizingMonth)"
             />
-            <p v-if="errors.sizingMonth" class="text-xs text-destructive">
-              {{ errors.sizingMonth }}
-            </p>
-          </div>
+            <FieldError :errors="fieldErrors(errors.sizingMonth)" />
+          </Field>
         </div>
       </div>
 

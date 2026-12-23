@@ -80,7 +80,7 @@ const SIZING_NOMINAL: LogicSection = {
     {
       symbol: 'Volume',
       source: 'Monthly Volume',
-      rule: 'For historical months, use Actual Volume. For forecast months, use the system-generated forecast value from SARIMAX or the baseline method.',
+      rule: 'For historical months, use Actual Volume. Sizing Simulation requires Actual Volume for the Sizing Month. For forecast months, use the system-generated forecast value from SARIMAX or the baseline method.',
     },
     { symbol: 'Commercial', source: 'Monthly Volume', rule: 'Commercial ratio for that month.' },
     { symbol: 'Automation', source: 'Team Setup', rule: 'Automation ratio.' },
@@ -97,7 +97,9 @@ const SIZING_NOMINAL: LogicSection = {
       'Nominal HC (w/o OT) = Manual Volume × Cycle Time / 3600 / (Work Days × Working Hours × Availability × Capacity)',
     ),
   ],
-  remarks: [],
+  remarks: [
+    'Sizing Simulation requires Actual Volume for the Sizing Month. Months before that month are optional and do not replace it.',
+  ],
 }
 
 const SIZING_DAILY_RESULTS: LogicSection = {
@@ -110,7 +112,7 @@ const SIZING_DAILY_RESULTS: LogicSection = {
     {
       symbol: 'Volume',
       source: 'Daily Volume',
-      rule: 'Use Daily Actual Volume when available. Otherwise, use the applicable system-generated forecast value from SARIMAX or the baseline method. If neither is available, use zero.',
+      rule: 'Use Daily Actual Volume when available. Otherwise, use the applicable system-generated forecast value from SARIMAX or the baseline method. If neither is available, use zero. Daily Volume is optional; if any day is entered, Actual Volume on the last day of the Sizing Month is required.',
     },
     { symbol: 'Daily Adj', source: 'Daily Volume', rule: 'Daily adjustment ratio.' },
     {
@@ -247,7 +249,7 @@ const SLOT_RESULTS: LogicSection = {
   group: 'results',
   note: 'These figures are shown in Results after the Slot simulation runs. Shift Setup is the number of configured shifts. Sizing rows, Right size, Commercial ratio, Daily adjustment and the holiday calendar are not used in the Slot calculation.',
   sources: [
-    { symbol: 'Raw', source: 'Per-slot Volume', rule: 'Actual volume of the slot.' },
+    { symbol: 'Raw', source: 'Per-slot Volume', rule: 'Actual Volume of the slot. Required on every slot in the Slot Period. Enter 0 when a slot has no volume.' },
     { symbol: 'Slot Minutes', source: 'Per-slot Volume', rule: 'Length of the slot. Usually 30.' },
     { symbol: 'Automation', source: 'Team Setup', rule: 'Automation ratio.' },
     { symbol: 'Availability', source: 'Team Setup', rule: 'Availability ratio.' },
@@ -292,6 +294,7 @@ const SLOT_RESULTS: LogicSection = {
     ),
   ],
   remarks: [
+    'Slot Simulation requires Actual Volume on every slot in the Slot Period. Enter 0 when a slot has no volume. Blank slots cannot run.',
     'Both calculations cover the full Slot Period and do not reset each day. TAT on period uses Manual Volume and is marked below target when it is lower than SLA Target.',
     'Manual Volume enters a queue in slot order. Capacity clears the oldest batch first. If a batch remains unfinished after the applicable number of SLA Slots, the full remaining batch is counted as Out of SLA for that slot.',
   ],

@@ -165,6 +165,7 @@ export interface SlotImportPreview {
   weeks: number
   fileRowCount: number
   paddedCount: number
+  blankVolumeCount: number
   totalSlots: number
   currentStartDate: string | null
   currentWeeks: number | null
@@ -175,6 +176,7 @@ export interface SlotImportResult {
   weeks: number
   fileRowCount: number
   paddedCount: number
+  blankVolumeCount: number
   totalSlots: number
   volumes: SlotVolume[]
   notices: string[]

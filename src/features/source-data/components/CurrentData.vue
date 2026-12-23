@@ -11,6 +11,7 @@ import TableTextLink from '@/components/TableTextLink.vue'
 import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { DataTable } from '@/components/ui/data-table'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { triggerDownload } from '@/features/exercise-management/downloadBlob'
 import { formatCivilDate } from '@/lib/datetime'
@@ -471,8 +472,8 @@ async function download(file: SourceFile) {
 
 <template>
   <div class="grid min-w-0 gap-4">
-    <label class="grid w-fit gap-1.5 text-sm">
-      <span class="text-muted-foreground">Center</span>
+    <Field class="w-fit">
+        <FieldLabel>Center</FieldLabel>
       <div v-if="lockCenter" class="font-medium">{{ lockCenter }}</div>
       <NativeSelect
         v-else
@@ -485,7 +486,7 @@ async function download(file: SourceFile) {
           {{ item.center }}
         </option>
       </NativeSelect>
-    </label>
+    </Field>
 
     <ListLoading v-if="centersQuery.isPending.value && !center" />
     <p v-else-if="!center" class="text-sm text-muted-foreground">Select a center.</p>
@@ -523,13 +524,13 @@ async function download(file: SourceFile) {
 
       <TabStrip v-model="tab" :tabs="tabs" />
 
-      <label v-if="showKeyword" class="grid w-full max-w-xl gap-1.5 text-xs text-muted-foreground">
-        Search
+      <Field v-if="showKeyword" class="w-full max-w-xl">
+        <FieldLabel>Search</FieldLabel>
         <Input :key="tab" v-model="keyword" :placeholder="keywordPlaceholder" />
-      </label>
+      </Field>
       <div v-else-if="isTimesheet && (tab === 'process' || tab === 'hc')" class="flex flex-wrap gap-3">
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Supervisor
+        <Field class="w-auto">
+        <FieldLabel>Supervisor</FieldLabel>
           <Input
             v-if="tab === 'process'"
             v-model="processList.supervisor"
@@ -542,9 +543,9 @@ async function download(file: SourceFile) {
             class="w-[200px]"
             placeholder="Position or name"
           />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          PL3
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>PL3</FieldLabel>
           <Input
             v-if="tab === 'process'"
             v-model="processList.pl3"
@@ -552,25 +553,25 @@ async function download(file: SourceFile) {
             placeholder="Code or name"
           />
           <Input v-else v-model="hcList.pl3" class="w-[200px]" placeholder="Code or name" />
-        </label>
+        </Field>
       </div>
       <div v-else-if="isInterim && tab === 'hc'" class="flex flex-wrap gap-3">
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          PL3 code
+        <Field class="w-auto">
+        <FieldLabel>PL3 code</FieldLabel>
           <Input v-model="hcList.code" class="w-[180px]" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Carrier
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
           <Input v-model="hcList.carrier" class="w-[180px]" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Site
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Site</FieldLabel>
           <Input v-model="hcList.site" class="w-[180px]" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Country
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Country</FieldLabel>
           <Input v-model="hcList.country" class="w-[180px]" />
-        </label>
+        </Field>
       </div>
 
       <template v-if="isTimesheet">

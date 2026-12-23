@@ -7,8 +7,9 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -104,7 +105,7 @@ function cancelAdd() {
 async function confirmAdd() {
   const name = draftName.value.trim()
   if (!name) {
-    toast.error('Enter a subtask name.')
+    toast.warning('Enter a subtask name.')
     return
   }
   if (!props.toolkitId) return
@@ -132,7 +133,7 @@ function cancelEdit() {
 async function confirmEdit() {
   const name = editName.value.trim()
   if (!name) {
-    toast.error('Enter a subtask name.')
+    toast.warning('Enter a subtask name.')
     return
   }
   if (!props.toolkitId || !editingId.value) return
@@ -201,8 +202,8 @@ function applyToolkit(toolkit: SupervisorToolkit) {
       </div>
     </CardHeader>
     <CardContent class="grid gap-4">
-      <div class="grid gap-1.5">
-        <Label>Combine Subtask Time</Label>
+      <Field>
+        <FieldLabel>Combine Subtask Time</FieldLabel>
         <div class="flex h-9 items-center gap-4 text-sm">
           <label class="inline-flex cursor-pointer items-center gap-2">
             <input
@@ -225,11 +226,11 @@ function applyToolkit(toolkit: SupervisorToolkit) {
             Yes
           </label>
         </div>
-        <p class="text-xs text-muted-foreground">
+        <FieldDescription>
           Yes: SYSTEM baseline is the sum of each subtask's median.
           No: SYSTEM baseline is the median of all included sessions.
-        </p>
-      </div>
+        </FieldDescription>
+      </Field>
       <div class="grid gap-2">
         <div class="flex justify-end">
           <Button
@@ -255,10 +256,10 @@ function applyToolkit(toolkit: SupervisorToolkit) {
             <TableBody>
               <TableRow v-if="isEdit && adding" class="bg-muted/30">
                 <TableCell :colspan="isEdit ? 4 : 3" class="whitespace-normal">
-                  <label class="grid max-w-md gap-1">
-                    <span class="text-xs text-muted-foreground">Subtask name</span>
+                  <Field class="max-w-md">
+                    <FieldLabel>Subtask name</FieldLabel>
                     <Input v-model="draftName" size="sm" placeholder="Enter subtask name" />
-                  </label>
+                  </Field>
                   <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="busy" @click="confirmAdd">Confirm</TableTextLink>
                     <TableTextLink :disabled="busy" @click="cancelAdd">Cancel</TableTextLink>
@@ -273,10 +274,10 @@ function applyToolkit(toolkit: SupervisorToolkit) {
               >
                 <template v-if="isEdit && editingId === subtask.id">
                   <TableCell colspan="4" class="whitespace-normal">
-                    <label class="grid max-w-md gap-1">
-                      <span class="text-xs text-muted-foreground">Subtask name</span>
+                    <Field class="max-w-md">
+                      <FieldLabel>Subtask name</FieldLabel>
                       <Input v-model="editName" size="sm" placeholder="Enter subtask name" />
-                    </label>
+                    </Field>
                     <div class="mt-3 flex justify-end gap-3">
                       <TableTextLink :disabled="busy" @click="confirmEdit">Confirm</TableTextLink>
                       <TableTextLink :disabled="busy" @click="cancelEdit">Cancel</TableTextLink>
@@ -291,17 +292,17 @@ function applyToolkit(toolkit: SupervisorToolkit) {
                   </span>
                 </TableCell>
                 <TableCell v-else>
-                  <Input
-                    :id="`subtask-name-${subtask.id}`"
-                    size="sm"
-                    :model-value="subtask.name"
-                    placeholder="Enter subtask name"
-                    :aria-invalid="Boolean(nameError(subtask.id))"
-                    @update:model-value="updateName(subtask.id, String($event ?? ''))"
-                  />
-                  <p v-if="nameError(subtask.id)" class="mt-1 text-xs text-destructive">
-                    {{ nameError(subtask.id) }}
-                  </p>
+                  <Field :data-invalid="Boolean(nameError(subtask.id)) || undefined">
+                    <Input
+                      :id="`subtask-name-${subtask.id}`"
+                      size="sm"
+                      :model-value="subtask.name"
+                      placeholder="Enter subtask name"
+                      :aria-invalid="Boolean(nameError(subtask.id)) || undefined"
+                      @update:model-value="updateName(subtask.id, String($event ?? ''))"
+                    />
+                    <FieldError :errors="fieldErrors(nameError(subtask.id))" />
+                  </Field>
                 </TableCell>
                 <TableCell v-if="isEdit">
                   <StatusBadge :status="subtask.enabled === false ? 'Disabled' : 'Enabled'" />

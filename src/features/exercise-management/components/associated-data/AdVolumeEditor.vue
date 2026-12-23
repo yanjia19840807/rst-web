@@ -19,9 +19,11 @@ import {
 } from '../../forecastHints'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { MonthPicker } from '@/components/ui/month-picker'
 import { NativeSelect } from '@/components/ui/native-select'
 import { NumberFieldControl } from '@/components/ui/number-field'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -74,6 +76,7 @@ import type {
   SlotVolume,
   SlotVolumeRequest,
 } from '../../types'
+import { formatImportKeyList } from '../../importPreviewKeys'
 import { formatNumber, formatPercent, numOrNull, percentToRatio, ratioToPercent } from './adTypes'
 
 type VolumeTab = 'monthly' | 'daily' | 'slot'
@@ -838,17 +841,9 @@ const slotImportConfirmRows = computed(() => {
   return [
     { label: 'New Slot Period', value: deriveSlotPeriodLabel(preview.startDate, preview.weeks) },
     { label: 'Current Slot Period', value: current },
-    { label: 'File rows', value: String(preview.fileRowCount) },
-    { label: 'Empty slots to fill', value: String(preview.paddedCount) },
-    { label: 'Total slots', value: String(preview.totalSlots) },
+    { label: 'Slots', value: String(preview.totalSlots) },
   ]
 })
-
-function formatKeyList(keys: string[] | undefined) {
-  if (!keys || keys.length === 0) return 'None'
-  if (keys.length <= 12) return keys.join(', ')
-  return `${keys.length} (${keys[0]} – ${keys[keys.length - 1]})`
-}
 
 const seriesImportConfirmRows = computed(() => {
   const preview = seriesImportPreview.value
@@ -856,9 +851,9 @@ const seriesImportConfirmRows = computed(() => {
   const unit = preview.grain === 'DAILY' ? 'dates' : 'months'
   return [
     { label: 'File rows', value: String(preview.fileRowCount) },
-    { label: `Overwrite ${unit}`, value: formatKeyList(preview.overwritten) },
-    { label: `Add ${unit}`, value: formatKeyList(preview.added) },
-    { label: `Keep from Toolkit`, value: formatKeyList(preview.kept) },
+    { label: `Overwrite ${unit}`, value: formatImportKeyList(preview.overwritten) },
+    { label: `Add ${unit}`, value: formatImportKeyList(preview.added) },
+    { label: `Keep from Toolkit`, value: formatImportKeyList(preview.kept) },
   ]
 })
 
@@ -901,7 +896,7 @@ async function onImportFile(event: Event) {
               file,
             })
       pendingSeriesFile.value = file
-      pendingSeriesGrain.value = tab.value
+      pendingSeriesGrain.value = tab.value === 'daily' ? 'daily' : 'monthly'
       seriesImportPreview.value = preview
       confirmSeriesImportOpen.value = true
     })
@@ -1015,8 +1010,8 @@ async function confirmSlotImport() {
       v-else-if="tab === 'slot'"
       class="flex flex-wrap items-end gap-3 rounded-md border bg-muted/30 px-3 py-3"
     >
-      <div class="grid gap-1.5">
-        <span class="text-xs text-muted-foreground">Start date</span>
+      <Field class="w-auto">
+        <FieldLabel>Start date</FieldLabel>
         <DatePicker
           v-model="draftSlotStartDate"
           aria-label="Choose slot start date"
@@ -1024,9 +1019,9 @@ async function confirmSlotImport() {
           class="w-[180px]"
           :disabled="busy"
         />
-      </div>
-      <label class="grid gap-1.5 text-xs text-muted-foreground">
-        Weeks
+      </Field>
+      <Field class="w-auto">
+        <FieldLabel>Weeks</FieldLabel>
         <NativeSelect
           v-model="draftSlotWeeks"
           class="w-20"
@@ -1035,7 +1030,7 @@ async function confirmSlotImport() {
           <option value="">—</option>
           <option v-for="week in 12" :key="week" :value="week">{{ week }}</option>
         </NativeSelect>
-      </label>
+      </Field>
       <Button
         :disabled="busy || !periodReady"
         :loading="busyAction === 'period'"
@@ -1123,31 +1118,29 @@ async function confirmSlotImport() {
           >
             <template v-if="editKey === row.key">
               <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
-                <div class="grid gap-3 sm:grid-cols-3">
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Month</span>
+                <FieldGroup class="grid items-start gap-3 sm:grid-cols-3">
+                  <Field :data-invalid="Boolean(monthlyErrors.month) || undefined">
+                    <FieldLabel>Month</FieldLabel>
                     <MonthPicker
                       v-model="month"
                       size="sm"
                       class="w-full text-sm"
                       :invalid="Boolean(monthlyErrors.month)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">{{
-                      withUnit('Actual Volume', FieldUnit.transactions)
-                    }}</span>
+                    <FieldError :errors="fieldErrors(monthlyErrors.month)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(monthlyErrors.actualVolume) || undefined">
+                    <FieldLabel>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</FieldLabel>
                     <NumberFieldControl
                       v-model="monthlyActualVolume"
                       size="sm"
                       class="w-full text-right"
                       :invalid="Boolean(monthlyErrors.actualVolume)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">{{
-                      withUnit('Commercial Ratio', FieldUnit.percent)
-                    }}</span>
+                    <FieldError :errors="fieldErrors(monthlyErrors.actualVolume)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(monthlyErrors.commercialRatio) || undefined">
+                    <FieldLabel>{{ withUnit('Commercial Ratio', FieldUnit.percent) }}</FieldLabel>
                     <NumberFieldControl
                       v-model="commercialPercent"
                       size="sm"
@@ -1156,8 +1149,9 @@ async function confirmSlotImport() {
                       :min="RATIO_PERCENT_MIN"
                       :invalid="Boolean(monthlyErrors.commercialRatio)"
                     />
-                  </label>
-                </div>
+                    <FieldError :errors="fieldErrors(monthlyErrors.commercialRatio)" />
+                  </Field>
+                </FieldGroup>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
@@ -1212,9 +1206,9 @@ async function confirmSlotImport() {
           >
             <template v-if="editKey === row.key">
               <TableCell :colspan="readOnly ? 4 : 5" class="whitespace-normal">
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Date</span>
+                <FieldGroup class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field :data-invalid="Boolean(dailyErrors.volumeDate) || undefined">
+                    <FieldLabel>Date</FieldLabel>
                     <DatePicker
                       v-model="volumeDate"
                       size="sm"
@@ -1223,26 +1217,24 @@ async function confirmSlotImport() {
                       class="w-full text-sm"
                       :invalid="Boolean(dailyErrors.volumeDate)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Day</span>
+                    <FieldError :errors="fieldErrors(dailyErrors.volumeDate)" />
+                  </Field>
+                  <Field>
+                    <FieldLabel>Day</FieldLabel>
                     <ReadOnlyField class="h-8 min-h-8" :value="dayName(volumeDate)" />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">{{
-                      withUnit('Actual Volume', FieldUnit.transactions)
-                    }}</span>
+                  </Field>
+                  <Field :data-invalid="Boolean(dailyErrors.actualVolume) || undefined">
+                    <FieldLabel>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</FieldLabel>
                     <NumberFieldControl
                       v-model="dailyActualVolume"
                       size="sm"
                       class="w-full text-right"
                       :invalid="Boolean(dailyErrors.actualVolume)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">{{
-                      withUnit('Daily Adj. Ratio', FieldUnit.percent)
-                    }}</span>
+                    <FieldError :errors="fieldErrors(dailyErrors.actualVolume)" />
+                  </Field>
+                  <Field :data-invalid="Boolean(dailyErrors.dailyAdjustmentRatio) || undefined">
+                    <FieldLabel>{{ withUnit('Daily Adj. Ratio', FieldUnit.percent) }}</FieldLabel>
                     <NumberFieldControl
                       v-model="dailyAdjPercent"
                       size="sm"
@@ -1251,8 +1243,9 @@ async function confirmSlotImport() {
                       :min="RATIO_PERCENT_MIN"
                       :invalid="Boolean(dailyErrors.dailyAdjustmentRatio)"
                     />
-                  </label>
-                </div>
+                    <FieldError :errors="fieldErrors(dailyErrors.dailyAdjustmentRatio)" />
+                  </Field>
+                </FieldGroup>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
@@ -1307,30 +1300,29 @@ async function confirmSlotImport() {
           >
             <template v-if="slotEditingIndex === index">
               <TableCell :colspan="readOnly ? 3 : 4" class="whitespace-normal">
-                <div class="grid gap-3 sm:grid-cols-3">
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Date</span>
+                <FieldGroup class="grid items-start gap-3 sm:grid-cols-3">
+                  <Field>
+                    <FieldLabel>Date</FieldLabel>
                     <ReadOnlyField class="h-8 min-h-8" :value="row.slotStartAt.slice(0, 10)" />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">Slot</span>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Slot</FieldLabel>
                     <ReadOnlyField
                       class="h-8 min-h-8"
                       :value="formatSlotTime(row.slotStartAt, row.slotEndAt)"
                     />
-                  </label>
-                  <label class="grid gap-1">
-                    <span class="text-xs text-muted-foreground">{{
-                      withUnit('Actual Volume', FieldUnit.transactions)
-                    }}</span>
+                  </Field>
+                  <Field :data-invalid="Boolean(slotErrors.actualVolume) || undefined">
+                    <FieldLabel>{{ withUnit('Actual Volume', FieldUnit.transactions) }}</FieldLabel>
                     <NumberFieldControl
                       v-model="slotActualVolume"
                       size="sm"
                       class="w-full text-right"
                       :invalid="Boolean(slotErrors.actualVolume)"
                     />
-                  </label>
-                </div>
+                    <FieldError :errors="fieldErrors(slotErrors.actualVolume)" />
+                  </Field>
+                </FieldGroup>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="busy" @click="confirmSlotEdit">
                     {{ busyAction === 'save' ? 'Saving…' : 'Confirm' }}
@@ -1426,6 +1418,7 @@ async function confirmSlotImport() {
       description="This resets the grid from Toolkit volume, then merges the file. All edits on this Exercise Volume grid are discarded, including rows already saved."
       confirm-label="Import"
       confirm-variant="default"
+      wide
       :rows="seriesImportConfirmRows"
       :pending="busyAction === 'import'"
       @confirm="confirmSeriesImport"
@@ -1437,6 +1430,7 @@ async function confirmSlotImport() {
       description="This replaces the current Per-slot grid, applies the inferred Slot Period, and clears saved Slot Simulation. Forecast and Sizing results are kept."
       confirm-label="Import"
       confirm-variant="default"
+      wide
       :rows="slotImportConfirmRows"
       :pending="busyAction === 'import'"
       @confirm="confirmSlotImport"

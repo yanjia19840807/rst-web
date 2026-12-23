@@ -754,6 +754,19 @@ async function runSlot() {
     return
   }
   clearShiftFieldErrors()
+  if (slotVolumesQuery.isPending.value) {
+    toast.warning('Volume data is still loading.')
+    return
+  }
+  const blankSlots = slotVolumes.value.filter((row) => row.actualVolume == null).length
+  if (slotVolumes.value.length === 0 || blankSlots > 0) {
+    toast.warning(
+      slotVolumes.value.length === 0
+        ? 'Set a Slot Period in Associated Data → Volume Input → Per-slot before slot simulation.'
+        : `Enter Actual Volume for every slot in Associated Data → Volume Input → Per-slot. Enter 0 when a slot has no volume. ${blankSlots} slot(s) are still blank.`,
+    )
+    return
+  }
   try {
     const slotView = await runSlotSimulation.mutateAsync({
       exerciseId: props.exerciseId,

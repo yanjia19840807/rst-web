@@ -8,6 +8,7 @@ import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 
 import { apiRequest } from '@/api/client'
+import { formErrorText } from '@/lib/formErrorText'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 import { consumeSessionExpiredRecovery } from '@/auth/sso'
@@ -361,6 +362,9 @@ const startSession = handleSubmit(async (values) => {
     startError = error
   }
   if (startError) await rejectUnlessConflict(startError, 'Could not start the session.')
+}, ({ errors: submitErrors }) => {
+  const message = formErrorText(submitErrors)
+  if (message) toast.warning(message)
 })
 
 const pauseSession = handleSubmit(async (values) => {
@@ -380,6 +384,9 @@ const pauseSession = handleSubmit(async (values) => {
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not pause the session.')
   }
+}, ({ errors: submitErrors }) => {
+  const message = formErrorText(submitErrors)
+  if (message) toast.warning(message)
 })
 
 async function resumeSession() {
@@ -416,6 +423,9 @@ const endSession = handleSubmit(async (values) => {
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Could not end the session.')
   }
+}, ({ errors: submitErrors }) => {
+  const message = formErrorText(submitErrors)
+  if (message) toast.warning(message)
 })
 
 const recoveryElapsed = computed(() => {

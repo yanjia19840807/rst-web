@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
@@ -145,9 +146,9 @@ async function confirmDelete() {
             <TableBody>
               <TableRow v-if="adding" class="bg-muted/30">
                 <TableCell colspan="4" class="whitespace-normal">
-                  <div class="grid gap-3 sm:grid-cols-3">
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">GBS site</span>
+                  <FieldGroup class="grid items-start gap-3 sm:grid-cols-3">
+                    <Field>
+                      <FieldLabel>GBS site</FieldLabel>
                       <Input
                         v-model="draft.gbsSite"
                         maxlength="80"
@@ -155,9 +156,9 @@ async function confirmDelete() {
                         :disabled="saving"
                         @keydown.enter.prevent="confirmSave"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Site code</span>
+                    </Field>
+                    <Field>
+                      <FieldLabel>Site code</FieldLabel>
                       <Input
                         v-model="draft.siteCode"
                         maxlength="5"
@@ -165,9 +166,9 @@ async function confirmDelete() {
                         :disabled="saving"
                         @keydown.enter.prevent="confirmSave"
                       />
-                    </label>
-                    <label class="grid gap-1">
-                      <span class="text-xs text-muted-foreground">Center</span>
+                    </Field>
+                    <Field>
+                      <FieldLabel>Center</FieldLabel>
                       <NativeSelect
                         :model-value="draft.center"
                         class="w-full"
@@ -179,8 +180,8 @@ async function confirmDelete() {
                           {{ item.center }}
                         </option>
                       </NativeSelect>
-                    </label>
-                  </div>
+                    </Field>
+                  </FieldGroup>
                   <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmSave">
                       {{ saving ? 'Saving…' : 'Confirm' }}
@@ -196,13 +197,13 @@ async function confirmDelete() {
               >
                 <template v-if="editingKey === row.gbsSite">
                   <TableCell colspan="4" class="whitespace-normal">
-                    <div class="grid gap-3 sm:grid-cols-3">
-                      <label class="grid gap-1">
-                        <span class="text-xs text-muted-foreground">GBS site</span>
+                    <FieldGroup class="grid items-start gap-3 sm:grid-cols-3">
+                      <Field>
+                        <FieldLabel>GBS site</FieldLabel>
                         <ReadOnlyField class="h-8 min-h-8 font-medium" :value="row.gbsSite" />
-                      </label>
-                      <label class="grid gap-1">
-                        <span class="text-xs text-muted-foreground">Site code</span>
+                      </Field>
+                      <Field>
+                        <FieldLabel>Site code</FieldLabel>
                         <Input
                           v-model="draft.siteCode"
                           maxlength="5"
@@ -210,9 +211,9 @@ async function confirmDelete() {
                           :disabled="saving"
                           @keydown.enter.prevent="confirmSave"
                         />
-                      </label>
-                      <label class="grid gap-1">
-                        <span class="text-xs text-muted-foreground">Center</span>
+                      </Field>
+                      <Field>
+                        <FieldLabel>Center</FieldLabel>
                         <NativeSelect
                           :model-value="draft.center"
                           class="w-full"
@@ -224,8 +225,8 @@ async function confirmDelete() {
                             {{ item.center }}
                           </option>
                         </NativeSelect>
-                      </label>
-                    </div>
+                      </Field>
+                    </FieldGroup>
                     <div class="mt-3 flex justify-end gap-3">
                       <TableTextLink :disabled="saving" @click="confirmSave">
                         {{ saving ? 'Saving…' : 'Confirm' }}

@@ -13,6 +13,7 @@ import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/colu
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { MonthPicker } from '@/components/ui/month-picker'
 import { NativeSelect } from '@/components/ui/native-select'
 import AdMetric from '@/features/exercise-management/components/associated-data/AdMetric.vue'
@@ -254,16 +255,16 @@ watch(
       </CardHeader>
       <CardContent class="space-y-3">
         <QueryPanel :key="activeTab" @search="applySearch" @clear="clearFilters">
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Exercise No
+          <Field class="w-auto">
+        <FieldLabel>Exercise No</FieldLabel>
             <Input
               v-model="draft.exerciseCode"
               :class="fieldClass"
               placeholder="Search exercise no"
             />
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Toolkit
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Toolkit</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -274,58 +275,58 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Sizing Month
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Sizing Month</FieldLabel>
             <MonthPicker
               v-model="draft.sizingMonth"
               aria-label="Sizing month"
               placeholder="All months"
               :class="fieldClass"
             />
-          </label>
+          </Field>
           <template v-if="activeTab === 'Awaiting Review'">
-            <label class="grid gap-1.5 text-xs text-muted-foreground">
-              Submitted From
+            <Field class="w-auto">
+        <FieldLabel>Submitted From</FieldLabel>
               <DatePicker
                 v-model="draft.submittedFrom"
                 aria-label="Submitted date from"
                 placeholder="From"
                 :class="fieldClass"
               />
-            </label>
-            <label class="grid gap-1.5 text-xs text-muted-foreground">
-              Submitted To
+            </Field>
+            <Field class="w-auto">
+        <FieldLabel>Submitted To</FieldLabel>
               <DatePicker
                 v-model="draft.submittedTo"
                 aria-label="Submitted date to"
                 placeholder="To"
                 :class="fieldClass"
               />
-            </label>
+            </Field>
           </template>
           <template v-else>
-            <label class="grid gap-1.5 text-xs text-muted-foreground">
-              Completed From
+            <Field class="w-auto">
+        <FieldLabel>Completed From</FieldLabel>
               <DatePicker
                 v-model="draft.completedFrom"
                 aria-label="Completed date from"
                 placeholder="From"
                 :class="fieldClass"
               />
-            </label>
-            <label class="grid gap-1.5 text-xs text-muted-foreground">
-              Completed To
+            </Field>
+            <Field class="w-auto">
+        <FieldLabel>Completed To</FieldLabel>
               <DatePicker
                 v-model="draft.completedTo"
                 aria-label="Completed date to"
                 placeholder="To"
                 :class="fieldClass"
               />
-            </label>
+            </Field>
           </template>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            GBS Center
+          <Field class="w-auto">
+        <FieldLabel>GBS Center</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -336,9 +337,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Domain
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Domain</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -349,9 +350,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            PL3
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>PL3</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -362,9 +363,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Carrier
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -375,9 +376,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            GBS Site
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>GBS Site</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -388,9 +389,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Customer Country
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Customer Country</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -401,12 +402,9 @@ watch(
                 {{ option }}
               </option>
             </NativeSelect>
-          </label>
-          <label
-            v-if="activeTab === 'Completed Task'"
-            class="grid gap-1.5 text-xs text-muted-foreground"
-          >
-            My Decision
+          </Field>
+          <Field v-if="activeTab === 'Completed Task'" class="w-auto">
+        <FieldLabel>My Decision</FieldLabel>
             <NativeSelect
               placeholder="All"
               :class="fieldClass"
@@ -416,7 +414,7 @@ watch(
               <option>Approved</option>
               <option>Returned</option>
             </NativeSelect>
-          </label>
+          </Field>
         </QueryPanel>
 
         <DataTable

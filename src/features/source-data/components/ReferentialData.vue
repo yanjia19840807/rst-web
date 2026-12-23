@@ -11,6 +11,7 @@ import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { DataTable } from '@/components/ui/data-table'
 import '@/components/ui/data-table/types'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 
 import {
@@ -221,30 +222,30 @@ watch(
 
     <template v-if="tab === 'process'">
       <div class="flex flex-wrap gap-3">
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Search
+        <Field class="w-auto">
+        <FieldLabel>Search</FieldLabel>
           <Input
             v-model="processFilters.q"
             class="w-[280px]"
             placeholder="PL3 code, Level 3, Domain, PL1, or PL2"
           />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          RST Applicability
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>RST Applicability</FieldLabel>
           <NativeSelect v-model="processFilters.applicability" class="w-[140px]">
             <option value="all">All</option>
             <option value="yes">Yes</option>
             <option value="no">No</option>
           </NativeSelect>
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Status
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Status</FieldLabel>
           <NativeSelect v-model="processFilters.status" class="w-[140px]">
             <option value="all">All</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </NativeSelect>
-        </label>
+        </Field>
       </div>
       <p v-if="processQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(processQuery.data.value) }}
@@ -277,18 +278,18 @@ watch(
 
     <template v-else-if="tab === 'country'">
       <div class="flex flex-wrap gap-3">
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Search
+        <Field class="w-auto">
+        <FieldLabel>Search</FieldLabel>
           <Input v-model="countryFilters.q" class="w-[240px]" placeholder="Country" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Status
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Status</FieldLabel>
           <NativeSelect v-model="countryFilters.status" class="w-[140px]">
             <option value="all">All</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </NativeSelect>
-        </label>
+        </Field>
       </div>
       <p v-if="countryQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(countryQuery.data.value) }}
@@ -321,18 +322,18 @@ watch(
 
     <template v-else>
       <div class="flex flex-wrap gap-3">
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Carrier
+        <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
           <Input v-model="mappingFilters.carrier" class="w-[180px]" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Customer Country
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Customer Country</FieldLabel>
           <Input v-model="mappingFilters.customerCountry" class="w-[180px]" />
-        </label>
-        <label class="grid gap-1.5 text-xs text-muted-foreground">
-          Converted Country
+        </Field>
+        <Field class="w-auto">
+        <FieldLabel>Converted Country</FieldLabel>
           <Input v-model="mappingFilters.convertedCountry" class="w-[180px]" />
-        </label>
+        </Field>
       </div>
       <p v-if="mappingQuery.data.value" class="text-sm text-muted-foreground">
         {{ sourceLine(mappingQuery.data.value) }}

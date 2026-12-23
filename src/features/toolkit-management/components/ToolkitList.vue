@@ -13,6 +13,7 @@ import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/colu
 import { DataTable } from '@/components/ui/data-table'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 
 import CreateExerciseDialog from '@/features/exercise-management/components/CreateExerciseDialog.vue'
@@ -192,16 +193,16 @@ async function confirmExport() {
     <Card>
       <CardContent class="space-y-3">
         <QueryPanel @search="applySearch" @clear="clearFilters">
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Toolkit
+          <Field class="w-auto">
+        <FieldLabel>Toolkit</FieldLabel>
             <Input
               v-model="draft.name"
               :class="fieldClass"
               placeholder="Search toolkit name"
             />
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            GBS Center
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>GBS Center</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.center"
@@ -211,9 +212,9 @@ async function confirmExport() {
                 {{ center }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Domain
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Domain</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.domain"
@@ -223,9 +224,9 @@ async function confirmExport() {
                 {{ domain }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            PL3
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>PL3</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.pl3Code"
@@ -235,9 +236,9 @@ async function confirmExport() {
                 {{ pl3.name }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Carrier
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.carrier"
@@ -247,9 +248,9 @@ async function confirmExport() {
                 {{ carrier }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            GBS Site
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>GBS Site</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.site"
@@ -259,9 +260,9 @@ async function confirmExport() {
                 {{ site }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Customer Country
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Customer Country</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.customerCountry"
@@ -275,9 +276,9 @@ async function confirmExport() {
                 {{ country }}
               </option>
             </NativeSelect>
-          </label>
-          <label class="grid gap-1.5 text-xs text-muted-foreground">
-            Status
+          </Field>
+          <Field class="w-auto">
+        <FieldLabel>Status</FieldLabel>
             <NativeSelect
               :class="fieldClass"
               :model-value="draft.enabled"
@@ -286,7 +287,7 @@ async function confirmExport() {
               <option value="true">Enabled</option>
               <option value="false">Disabled</option>
             </NativeSelect>
-          </label>
+          </Field>
         </QueryPanel>
 
         <DataTable

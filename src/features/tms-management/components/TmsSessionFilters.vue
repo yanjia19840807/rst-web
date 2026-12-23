@@ -4,6 +4,7 @@ import { computed, reactive } from 'vue'
 import QueryPanel from '@/components/QueryPanel.vue'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { distinctCommaTokens } from '@/lib/commaTokens'
 
@@ -124,16 +125,16 @@ function onClear() {
     @clear="onClear"
     @export="emit('export')"
   >
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Session No
+    <Field class="w-auto">
+        <FieldLabel>Session No</FieldLabel>
       <Input
         v-model="draft.sessionNo"
         :class="fieldClass"
         placeholder="Search session no"
       />
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Toolkit
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Toolkit</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.toolkitId"
@@ -147,9 +148,9 @@ function onClear() {
           {{ toolkit.name }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      GBS Center
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>GBS Center</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.center"
@@ -159,9 +160,9 @@ function onClear() {
           {{ center }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Domain
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Domain</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.domain"
@@ -171,9 +172,9 @@ function onClear() {
           {{ domain }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      PL3
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>PL3</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.pl3Code"
@@ -187,9 +188,9 @@ function onClear() {
           {{ pl3.name }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Carrier
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.carrier"
@@ -199,9 +200,9 @@ function onClear() {
           {{ carrier }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      GBS Site
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>GBS Site</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.site"
@@ -211,9 +212,9 @@ function onClear() {
           {{ site }}
         </option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Customer Country
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Customer Country</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.customerCountry"
@@ -227,28 +228,25 @@ function onClear() {
           {{ country }}
         </option>
       </NativeSelect>
-    </label>
-    <label
-      v-if="showTeamFilters"
-      class="grid gap-1.5 text-xs text-muted-foreground"
-    >
-      Created by
+    </Field>
+    <Field v-if="showTeamFilters" class="w-auto">
+        <FieldLabel>Created by</FieldLabel>
       <TeamAgentPicker
         :model-value="draft.agentCcgid || null"
         :agents="agents ?? []"
         @update:model-value="draft.agentCcgid = $event ?? ''"
       />
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Reference
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Reference</FieldLabel>
       <Input
         v-model="draft.reference"
         :class="fieldClass"
         placeholder="Search reference"
       />
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Status
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Status</FieldLabel>
       <NativeSelect
         :class="fieldClass"
         :model-value="draft.enabled"
@@ -257,24 +255,24 @@ function onClear() {
         <option value="true">Enabled</option>
         <option value="false">Disabled</option>
       </NativeSelect>
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Session From
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Session From</FieldLabel>
       <DatePicker
         v-model="draft.dateFrom"
         aria-label="Choose session start date"
         placeholder="Select start date"
         :class="fieldClass"
       />
-    </label>
-    <label class="grid gap-1.5 text-xs text-muted-foreground">
-      Session To
+    </Field>
+    <Field class="w-auto">
+        <FieldLabel>Session To</FieldLabel>
       <DatePicker
         v-model="draft.dateTo"
         aria-label="Choose session end date"
         placeholder="Select end date"
         :class="fieldClass"
       />
-    </label>
+    </Field>
   </QueryPanel>
 </template>

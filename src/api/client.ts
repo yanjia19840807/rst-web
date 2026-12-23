@@ -8,6 +8,8 @@ import {
 } from '@/auth/sso'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+const CSRF_COOKIE = 'XSRF-TOKEN'
+const CSRF_HEADER = 'X-XSRF-TOKEN'
 
 export class ApiError extends Error {
   constructor(
@@ -35,6 +37,29 @@ function problemCode(type?: string) {
   return index >= 0 ? type.slice(index + marker.length) : undefined
 }
 
+function readCookie(name: string) {
+  if (typeof document === 'undefined') return undefined
+  const prefix = `${name}=`
+  for (const part of document.cookie.split(';')) {
+    const trimmed = part.trim()
+    if (!trimmed.startsWith(prefix)) continue
+    const value = trimmed.slice(prefix.length)
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+  return undefined
+}
+
+function applyCsrfHeader(headers: Headers) {
+  const token = readCookie(CSRF_COOKIE)
+  if (token && !headers.has(CSRF_HEADER)) {
+    headers.set(CSRF_HEADER, token)
+  }
+}
+
 export function apiHeaders(init?: HeadersInit, options?: { json?: boolean }): Headers {
   const headers = new Headers(init)
   if (options?.json !== false && !headers.has('Content-Type')) {
@@ -45,6 +70,7 @@ export function apiHeaders(init?: HeadersInit, options?: { json?: boolean }): He
     headers.set(DELEGATION_HEADER, delegationId)
   }
   applyDevIdentityHeaders(headers)
+  applyCsrfHeader(headers)
   return headers
 }
 

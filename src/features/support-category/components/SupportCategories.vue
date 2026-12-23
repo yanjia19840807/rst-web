@@ -12,7 +12,9 @@ import PageActions from '@/components/PageActions.vue'
 import { formatInstantForCenter } from '@/lib/datetime'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -110,6 +112,7 @@ function cancelEdit() {
 function trimmedName() {
   const name = draftName.value.trim()
   nameInvalid.value = !name
+  if (!name) toast.warning('Category name is required.')
   return name
 }
 
@@ -218,17 +221,18 @@ async function saveUpdate(
           <TableBody v-if="adding">
             <TableRow class="bg-muted/30">
               <TableCell colspan="6" class="whitespace-normal">
-                <label class="grid max-w-md gap-1">
-                  <span class="text-xs text-muted-foreground">Name</span>
+                <Field class="max-w-md" :data-invalid="nameInvalid || undefined">
+                  <FieldLabel>Name</FieldLabel>
                   <Input
                     v-model="draftName"
                     maxlength="120"
                     placeholder="Name"
                     :disabled="saving"
-                    :aria-invalid="nameInvalid"
+                    :aria-invalid="nameInvalid || undefined"
                     @keydown.enter.prevent="confirmAdd"
                   />
-                </label>
+                  <FieldError :errors="fieldErrors(nameInvalid ? 'Category name is required.' : undefined)" />
+                </Field>
                 <div class="mt-3 flex justify-end gap-3">
                   <TableTextLink :disabled="saving" @click="confirmAdd">
                     {{ saving ? 'Saving…' : 'Confirm' }}
@@ -271,17 +275,18 @@ async function saveUpdate(
               </TableCell>
               <template v-if="editingId === row.id">
                 <TableCell colspan="5" class="whitespace-normal">
-                  <label class="grid max-w-md gap-1">
-                    <span class="text-xs text-muted-foreground">Name</span>
+                  <Field class="max-w-md" :data-invalid="nameInvalid || undefined">
+                    <FieldLabel>Name</FieldLabel>
                     <Input
                       v-model="draftName"
                       maxlength="120"
                       placeholder="Name"
                       :disabled="saving"
-                      :aria-invalid="nameInvalid"
+                      :aria-invalid="nameInvalid || undefined"
                       @keydown.enter.prevent="confirmEdit"
                     />
-                  </label>
+                    <FieldError :errors="fieldErrors(nameInvalid ? 'Category name is required.' : undefined)" />
+                  </Field>
                   <div class="mt-3 flex justify-end gap-3">
                     <TableTextLink :disabled="saving" @click="confirmEdit">
                       {{ saving ? 'Saving…' : 'Confirm' }}

@@ -126,7 +126,7 @@ export function volumeMonthlyHint(sizingMonth: string): string {
   const month = formatMonth(sizingMonth)
   const floor = formatMonth(volumeHistoryFloorMonth(sizingMonth))
   const forecast = `${formatMonth(shiftYearMonth(sizingMonth, 1))} – ${formatMonth(shiftYearMonth(sizingMonth, 3))}`
-  return `Sizing Simulation requires Actual Volume for ${month}. Months before ${month} are optional and do not replace it. Keep months consecutive, unique, and on or before ${month}. Filled months from ${floor} through ${month} are used for the forecast. History shorter than 24 months uses a baseline forecast. ${forecast} is calculated and cannot be entered. Commercial Ratio is optional; blank means 0%.`
+  return `Sizing Simulation requires Actual Volume for ${month}. Months before ${month} are optional and do not replace it. Actual Volume is required on every entered or imported month. Keep months consecutive, unique, and on or before ${month}. Import must overlap or adjoin existing Toolkit months. Missing months are listed in the error. Filled months from ${floor} through ${month} are used for the forecast. History shorter than 24 months uses a baseline forecast. ${forecast} is calculated and cannot be entered. Commercial Ratio is optional; blank means 0%.`
 }
 
 /**
@@ -136,7 +136,7 @@ export function volumeDailyHint(sizingMonth: string): string {
   const end = formatCivilDate(sizingMonthEndDate(sizingMonth))
   const nextMonth = shiftYearMonth(sizingMonth, 1)
   const forecast = monthDayRange(nextMonth)
-  return `Daily Volume is optional. Leave it empty to run Monthly sizing only; Submit records that Daily sizing was skipped. If you enter any day, Actual Volume on ${end} (the last day of ${formatMonth(sizingMonth)}) is required. Earlier dates are optional and do not replace that day. Keep dates consecutive, unique, and on or before ${end}. History shorter than 28 days uses a baseline forecast. ${forecast} is forecast and cannot be entered. Daily Volume Adjustment Ratio is optional; blank means 0%.`
+  return `Daily Volume is optional. Leave it empty to run Monthly sizing only; Submit records that Daily sizing was skipped. If you enter any day, Actual Volume on ${end} (the last day of ${formatMonth(sizingMonth)}) is required. Earlier dates are optional and do not replace that day. Actual Volume is required on every entered or imported date. Keep dates consecutive, unique, and on or before ${end}. Import must overlap or adjoin existing Toolkit dates. Missing dates are listed in the error. History shorter than 28 days uses a baseline forecast. ${forecast} is forecast and cannot be entered. Daily Volume Adjustment Ratio is optional; blank means 0%.`
 }
 
 /**
@@ -151,7 +151,7 @@ export function volumeSlotHint(
     window === '—'
       ? 'Set a Slot Period of 1–12 weeks first.'
       : `Current Slot Period is ${window}.`
-  return `${period} Slot Simulation requires Actual Volume on at least one slot. A blank slot counts as 0. Sizing Simulation does not use this grid. Each day is 00:00–24:00 in 30-minute slots. Applying a period rebuilds the grid.`
+  return `${period} Slot Simulation requires Actual Volume on every slot. Enter 0 when a slot has no volume. Import requires Actual Volume on every row and must cover a whole number of weeks, with every 30-minute slot present. Sizing Simulation does not use this grid. Each day is 00:00–24:00 in 30-minute slots. Applying a period rebuilds the grid.`
 }
 
 export const TMS_PERIOD_HINT_DESCRIPTION =

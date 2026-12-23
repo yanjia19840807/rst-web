@@ -10,7 +10,7 @@ import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/columnSort'
 import { DataTable } from '@/components/ui/data-table'
 import { DatePicker } from '@/components/ui/date-picker'
-import { Label } from '@/components/ui/label'
+import { Field, FieldLabel } from '@/components/ui/field'
 import {
   createTmsSessionColumns,
   type TmsSessionTableRow,
@@ -247,10 +247,10 @@ async function clearPeriod() {
       ]"
     />
     <template v-else>
-      <Label>TMS period</Label>
+      <FieldLabel>TMS period</FieldLabel>
       <div class="flex flex-wrap items-end gap-3 rounded-md border bg-muted/30 px-3 py-3">
-        <div class="grid gap-1.5">
-          <span class="text-xs text-muted-foreground">From</span>
+        <Field class="w-auto">
+          <FieldLabel>From</FieldLabel>
           <DatePicker
             v-model="draftTmsFrom"
             aria-label="Choose TMS period start"
@@ -258,9 +258,9 @@ async function clearPeriod() {
             class="w-[180px]"
             :disabled="busy"
           />
-        </div>
-        <div class="grid gap-1.5">
-          <span class="text-xs text-muted-foreground">To</span>
+        </Field>
+        <Field class="w-auto">
+          <FieldLabel>To</FieldLabel>
           <DatePicker
             v-model="draftTmsTo"
             aria-label="Choose TMS period end"
@@ -268,7 +268,7 @@ async function clearPeriod() {
             class="w-[180px]"
             :disabled="busy"
           />
-        </div>
+        </Field>
         <Button
           :disabled="busy || !periodReady"
           :loading="busyAction === 'period'"

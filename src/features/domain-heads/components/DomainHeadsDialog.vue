@@ -14,8 +14,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
+import { fieldErrors } from '@/lib/fieldErrors'
 import {
   Table,
   TableBody,
@@ -233,6 +235,7 @@ function askSave() {
     centerError.value = usesAdminPicker.value
       ? 'Select a Center.'
       : 'Current identity has no Center.'
+    toast.warning(centerError.value)
     return
   }
   if (!dirty.value) {
@@ -284,21 +287,21 @@ async function confirmSave() {
 
       <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-5 py-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
-          <div class="grid gap-1.5 text-sm">
-            <span class="text-muted-foreground">Center</span>
+          <Field class="text-sm" :data-invalid="Boolean(centerError) || undefined">
+            <FieldLabel>Center</FieldLabel>
             <NativeSelect
               v-if="usesAdminPicker"
               :model-value="selectedCenter"
               class="w-[240px]"
-              :aria-invalid="Boolean(centerError)"
+              :aria-invalid="Boolean(centerError) || undefined"
               @update:model-value="onCenterChange"
             >
               <option value="">Select center</option>
               <option v-for="item in centers" :key="item" :value="item">{{ item }}</option>
             </NativeSelect>
             <div v-else class="font-medium">{{ center || '—' }}</div>
-            <p v-if="centerError" class="text-xs text-destructive">{{ centerError }}</p>
-          </div>
+            <FieldError :errors="fieldErrors(centerError)" />
+          </Field>
           <Input
             v-if="page?.domains.length"
             v-model="domainFilter"

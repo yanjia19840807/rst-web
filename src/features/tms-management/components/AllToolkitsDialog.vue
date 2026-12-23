@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import ListLoading from '@/components/ListLoading.vue'
 import ToolkitInfoPanel from '@/features/exercise-management/components/ToolkitInfoPanel.vue'
@@ -230,16 +231,16 @@ function clearFilters() {
       <div class="flex min-h-0 min-w-0 flex-1 flex-col px-5 py-4">
           <div v-show="!selectedToolkitId" class="flex min-h-0 flex-1 flex-col gap-3">
             <QueryPanel class="shrink-0" @search="applySearch" @clear="clearFilters">
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                Toolkit
+              <Field class="w-auto">
+        <FieldLabel>Toolkit</FieldLabel>
                 <Input
                   v-model="draft.name"
                   :class="fieldClass"
                   placeholder="Search toolkit name"
                 />
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                GBS Center
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>GBS Center</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.center"
@@ -249,9 +250,9 @@ function clearFilters() {
                     {{ center }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                Domain
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>Domain</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.domain"
@@ -261,9 +262,9 @@ function clearFilters() {
                     {{ domain }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                PL3
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>PL3</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.pl3Code"
@@ -273,9 +274,9 @@ function clearFilters() {
                     {{ pl3.name }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                Carrier
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>Carrier</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.carrier"
@@ -285,9 +286,9 @@ function clearFilters() {
                     {{ carrier }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                GBS Site
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>GBS Site</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.site"
@@ -297,9 +298,9 @@ function clearFilters() {
                     {{ site }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                Customer Country
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>Customer Country</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.customerCountry"
@@ -313,9 +314,9 @@ function clearFilters() {
                     {{ country }}
                   </option>
                 </NativeSelect>
-              </label>
-              <label class="grid gap-1.5 text-xs text-muted-foreground">
-                Status
+              </Field>
+              <Field class="w-auto">
+        <FieldLabel>Status</FieldLabel>
                 <NativeSelect
                   :class="fieldClass"
                   :model-value="draft.enabled"
@@ -324,7 +325,7 @@ function clearFilters() {
                   <option value="true">Enabled</option>
                   <option value="false">Disabled</option>
                 </NativeSelect>
-              </label>
+              </Field>
             </QueryPanel>
 
             <DataTable
