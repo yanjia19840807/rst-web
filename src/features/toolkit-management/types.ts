@@ -66,11 +66,26 @@ export interface ToolkitScopeAgent {
   positionId: string
 }
 
+export interface ToolkitScopeAgentsQuery {
+  center: string
+  supervisorPositionId: string
+  pl3Code: string
+  query?: string
+  page?: number
+  pageSize?: number
+  sort?: string
+  direction?: string
+}
+
 export interface ToolkitScopeAgentsView {
   sourceMode: 'TIMESHEET' | 'MYHR_SKPI' | string
   processInScope: boolean
   emptyReason: 'NO_AGENTS' | 'PROCESS_OUT_OF_SCOPE' | null
-  agents: ToolkitScopeAgent[]
+  items: ToolkitScopeAgent[]
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
 }
 
 /** One supervisor position can own multiple PL3s; the select value must include both. */

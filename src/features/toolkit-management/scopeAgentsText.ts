@@ -10,8 +10,12 @@ export function scopeAgentsEmptyText(view: ToolkitScopeAgentsView | undefined, r
   if (view.emptyReason === 'PROCESS_OUT_OF_SCOPE') {
     return 'This PL3 is no longer in the current process scope, so no Agent can use this Toolkit.'
   }
-  if (view.emptyReason === 'NO_AGENTS' || view.agents.length === 0) {
+  if (view.emptyReason === 'NO_AGENTS' || view.total === 0) {
     return 'No occupied Agent seat currently reports to this Supervisor position.'
   }
   return ''
+}
+
+export function scopeAgentsFilterEmptyText() {
+  return 'No Agents match this filter.'
 }

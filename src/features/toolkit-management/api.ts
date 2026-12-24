@@ -8,6 +8,7 @@ import type {
   ToolkitLatestState,
   ToolkitListQuery,
   ToolkitListView,
+  ToolkitScopeAgentsQuery,
   ToolkitScopeAgentsView,
 } from './types'
 
@@ -42,8 +43,18 @@ export const toolkitApi = {
   get: (id: string) => apiRequest<SupervisorToolkit>(`${toolkits}/${id}`),
   latestState: (id: string) => apiRequest<ToolkitLatestState>(`${toolkits}/${id}/latest-state`),
   hierarchy: () => apiRequest<HierarchyOption[]>('/api/v1/timesheet/toolkit-hierarchy'),
-  scopeAgents: (center: string, supervisorPositionId: string, pl3Code: string) => {
-    const params = new URLSearchParams({ center, supervisorPositionId, pl3Code })
+  scopeAgents: (query: ToolkitScopeAgentsQuery) => {
+    const params = new URLSearchParams({
+      center: query.center,
+      supervisorPositionId: query.supervisorPositionId,
+      pl3Code: query.pl3Code,
+    })
+    const text = query.query?.trim()
+    if (text) params.set('query', text)
+    if (query.sort) params.set('sort', query.sort)
+    if (query.direction) params.set('direction', query.direction)
+    params.set('page', String(query.page ?? 1))
+    params.set('pageSize', String(query.pageSize ?? 10))
     return apiRequest<ToolkitScopeAgentsView>(`${toolkits}/scope-agents?${params.toString()}`)
   },
   candidates: (pl3Code: string, supervisorPositionId: string, countries: string[]) => {

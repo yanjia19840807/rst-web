@@ -38,6 +38,7 @@ export const COLUMN_LAYOUT = {
   toolkitAssociatedMonthlyVolume: 'toolkit-associated-monthly-volume',
   toolkitAssociatedDailyVolume: 'toolkit-associated-daily-volume',
   toolkitAssociatedSlotVolume: 'toolkit-associated-slot-volume',
+  toolkitScopeAgents: 'toolkit-scope-agents',
 } as const
 
 export type ColumnSizeMap = Record<string, number>

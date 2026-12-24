@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 
 import { toolkitApi } from '../api'
-import type { ToolkitListQuery } from '../types'
+import type { ToolkitListQuery, ToolkitScopeAgentsQuery } from '../types'
 
 export const toolkitQueryKeys = {
   all: ['toolkit'] as const,
@@ -27,8 +27,19 @@ export const toolkitQueryKeys = {
   detail: (id: string) => [...toolkitQueryKeys.all, 'detail', id] as const,
   latestState: (id: string) => [...toolkitQueryKeys.all, 'latest-state', id] as const,
   hierarchy: () => [...toolkitQueryKeys.all, 'hierarchy'] as const,
-  scopeAgents: (center: string, supervisorPositionId: string, pl3Code: string) =>
-    [...toolkitQueryKeys.all, 'scope-agents', center, supervisorPositionId, pl3Code] as const,
+  scopeAgents: (query: ToolkitScopeAgentsQuery) =>
+    [
+      ...toolkitQueryKeys.all,
+      'scope-agents',
+      query.center,
+      query.supervisorPositionId,
+      query.pl3Code,
+      query.query ?? '',
+      query.page ?? 1,
+      query.pageSize ?? 10,
+      query.sort ?? '',
+      query.direction ?? '',
+    ] as const,
   candidates: (
     scope: 'catalog' | 'lines',
     pl3Code: string,
@@ -82,22 +93,21 @@ export function useToolkitHierarchyQuery() {
 }
 
 export function useToolkitScopeAgentsQuery(
-  center: MaybeRefOrGetter<string>,
-  supervisorPositionId: MaybeRefOrGetter<string>,
-  pl3Code: MaybeRefOrGetter<string>,
+  query: MaybeRefOrGetter<ToolkitScopeAgentsQuery>,
+  enabled: MaybeRefOrGetter<boolean> = true,
 ) {
-  const resolvedCenter = computed(() => toValue(center))
-  const resolvedPosition = computed(() => toValue(supervisorPositionId))
-  const resolvedPl3 = computed(() => toValue(pl3Code))
+  const resolved = computed(() => toValue(query))
   return useQuery({
-    queryKey: computed(() =>
-      toolkitQueryKeys.scopeAgents(resolvedCenter.value, resolvedPosition.value, resolvedPl3.value),
-    ),
-    queryFn: () =>
-      toolkitApi.scopeAgents(resolvedCenter.value, resolvedPosition.value, resolvedPl3.value),
+    queryKey: computed(() => toolkitQueryKeys.scopeAgents(resolved.value)),
+    queryFn: () => toolkitApi.scopeAgents(resolved.value),
     enabled: computed(
-      () => Boolean(resolvedCenter.value && resolvedPosition.value && resolvedPl3.value),
+      () =>
+        Boolean(toValue(enabled)) &&
+        Boolean(
+          resolved.value.center && resolved.value.supervisorPositionId && resolved.value.pl3Code,
+        ),
     ),
+    placeholderData: keepPreviousData,
   })
 }
 
