@@ -46,7 +46,7 @@ npx playwright install
 - The browser calls `rst-api`; it does not call `rst-forecast` or Microsoft Graph directly.
 - Pinia stores client/session state; TanStack Query manages server state.
 - Forms use VeeValidate with Zod schemas.
-- API clients are generated from the Spring Boot OpenAPI contract with `@hey-api/openapi-ts`.
+- API clients are hand-written wrappers around `apiRequest`; they follow the Spring Boot OpenAPI contract.
 - shadcn-vue components are copied into `src/components/ui` as needed.
 - Business code is grouped by capability under `src/features`; route-level pages only compose
   features and layouts.
@@ -64,7 +64,6 @@ src/
 ├── lib/             # Framework-independent utilities
 ├── pages/           # Route entries that compose features
 ├── router/          # Route declarations and navigation guards
-├── stores/          # Client and session state only
 ├── App.vue          # Root application shell
 └── main.ts          # Application bootstrap
 ```
@@ -88,8 +87,6 @@ The first implemented vertical slice follows the Agent workflow from `rst-protot
   is read-only and recalculated from the ACTIVE Timesheet; it is not part of the save payload.
 - `/supervisor/exercises` creates an Exercise and freezes Toolkit, active Subtasks, selected KPI
   rows and Delivery HC from the ACTIVE Timesheet.
-- Until login integration is available, route metadata drives the role badge while both Agent and
-  Supervisor navigation remain visible for development.
 
 `npm run dev` sends the browser to `/api/sso/auth` when the address has no test
 identity. `?ccgid=&role=` (optional `&center=`) is kept for that browser tab and
