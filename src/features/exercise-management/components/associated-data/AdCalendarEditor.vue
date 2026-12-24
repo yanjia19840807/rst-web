@@ -308,7 +308,7 @@ async function onImportFile(event: Event) {
       page.value = 1
       adding.value = false
       editingId.value = null
-      toast.success('Excel imported. Existing rows were updated or added; other rows were kept.')
+      toast.success('Excel imported. Existing rows were updated or added.')
     })
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Import failed.')
@@ -347,11 +347,11 @@ async function onImportFile(event: Event) {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h3 class="text-sm font-bold">Holidays and Makeup Days</h3>
       <div v-if="!readOnly" class="flex flex-wrap gap-2">
-        <Button variant="outline" :disabled="busy || formLocked" @click="startAdd">
+        <Button variant="ghost" :disabled="busy || formLocked" @click="startAdd">
           Add day
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           :disabled="busy"
           :loading="busyAction === 'template'"
           @click="templateOpen = true"
@@ -359,7 +359,7 @@ async function onImportFile(event: Event) {
           {{ busyAction === 'template' ? 'Downloading…' : 'Download Excel Template' }}
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           :disabled="busy"
           :loading="busyAction === 'export'"
           @click="exportOpen = true"

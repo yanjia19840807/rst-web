@@ -265,8 +265,7 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
           <CardTitle>ACTIVE snapshots</CardTitle>
           <CardDescription>
             The SKPI upload with the latest data period becomes the current snapshot. A new
-            successful MyHR upload replaces the current MyHR snapshot. Previous uploads are kept
-            in history.
+            successful MyHR upload replaces the current MyHR snapshot.
           </CardDescription>
         </div>
       </CardHeader>

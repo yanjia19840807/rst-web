@@ -223,6 +223,13 @@ export function useExerciseMutations() {
     },
   })
 
+  const refreshToolkit = useMutation({
+    mutationFn: (id: string) => exerciseApi.refreshToolkit(id),
+    onSuccess: (result) => {
+      applyPeriodMutation(queryClient, result)
+    },
+  })
+
   const updateTmsPeriod = useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdateTmsPeriodInput }) =>
       exerciseApi.updateTmsPeriod(id, body),
@@ -276,6 +283,7 @@ export function useExerciseMutations() {
   return {
     create,
     updatePeriods,
+    refreshToolkit,
     updateTmsPeriod,
     clearTmsPeriod,
     remove,

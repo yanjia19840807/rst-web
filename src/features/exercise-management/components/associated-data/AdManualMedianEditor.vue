@@ -207,7 +207,7 @@ const readOnlyRows = computed(() => [
             />
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               :disabled="uploading"
               @click="fileInput?.click()"
             >

@@ -27,6 +27,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   editPeriods: []
+  refreshToolkit: []
 }>()
 
 const toolkit = computed(() => props.exercise.snapshot.toolkit)
@@ -85,8 +86,9 @@ const toolkitRows = computed(() => [
   <Card>
     <CardHeader class="items-center">
       <CardTitle class="text-base">Exercise Info</CardTitle>
-      <CardAction v-if="!locked">
-        <Button variant="outline" @click="emit('editPeriods')">Edit Periods</Button>
+      <CardAction v-if="!locked" class="gap-2">
+        <Button variant="ghost" @click="emit('refreshToolkit')">Refresh from Toolkit</Button>
+        <Button variant="ghost" @click="emit('editPeriods')">Edit Periods</Button>
       </CardAction>
     </CardHeader>
     <CardContent class="grid gap-4">

@@ -308,7 +308,7 @@ async function onImportFile(event: Event) {
       emit('update:items', saved)
       adding.value = false
       editingId.value = null
-      toast.success('Excel imported. Existing rows were updated or added; other rows were kept.')
+      toast.success('Excel imported. Existing rows were updated or added.')
     })
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Import failed.')
@@ -343,11 +343,11 @@ async function onImportFile(event: Event) {
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-sm font-bold">Workload Registry</h3>
         <div v-if="!readOnly" class="flex flex-wrap gap-2">
-          <Button variant="outline" :disabled="formLocked || excelBusy" @click="startAdd">
+          <Button variant="ghost" :disabled="formLocked || excelBusy" @click="startAdd">
             Add Workload
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             :disabled="busy || excelBusy"
             :loading="excelAction === 'template'"
             @click="templateOpen = true"
@@ -355,7 +355,7 @@ async function onImportFile(event: Event) {
             {{ excelAction === 'template' ? 'Downloading…' : 'Download Excel Template' }}
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             :disabled="busy || excelBusy"
             :loading="excelAction === 'export'"
             @click="exportOpen = true"

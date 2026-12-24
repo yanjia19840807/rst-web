@@ -37,7 +37,7 @@ const emit = defineEmits<{
 
       <div class="grid gap-2">
         <div class="flex justify-end">
-          <Button variant="outline" :disabled="!canSelect" @click="emit('select')">
+          <Button variant="ghost" :disabled="!canSelect" @click="emit('select')">
             Select KPI Lines
           </Button>
         </div>

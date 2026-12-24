@@ -52,7 +52,9 @@ const title = computed(() => {
 
 const lead = computed(() => {
   if (!structural.value) {
-    return `This exercise froze ${formatHc(props.frozenDeliveryHc, 2)}. Current ${hcSource} is ${formatHc(currentHc.value, 2)} (sync ${currentDate.value}). The exercise keeps the frozen value.`
+    return props.audience === 'exercise'
+      ? `This exercise froze ${formatHc(props.frozenDeliveryHc, 2)}. Current ${hcSource} is ${formatHc(currentHc.value, 2)} (sync ${currentDate.value}). Refresh from Toolkit to update this exercise, or continue with the frozen value.`
+      : `This exercise froze ${formatHc(props.frozenDeliveryHc, 2)}. Current ${hcSource} is ${formatHc(currentHc.value, 2)} (sync ${currentDate.value}). The exercise keeps the frozen value.`
   }
   const count = missing.value.length
   const lines = count
@@ -72,7 +74,7 @@ const lead = computed(() => {
   if (props.audience === 'approval') {
     return `${prefix} Approve to continue with the frozen scope, or Return it to the Supervisor.`
   }
-  return `${prefix} You can continue this exercise, or delete it and create a new one after updating the Toolkit.`
+  return `${prefix} Update the Toolkit if needed, then Refresh from Toolkit. You can also continue with the frozen scope.`
 })
 </script>
 

@@ -53,6 +53,7 @@ import { sumSupportFte } from './associated-data/supportOptions'
 import AssociatedDataPanel from './AssociatedDataPanel.vue'
 import EditExercisePeriodsDialog from './EditExercisePeriodsDialog.vue'
 import ExerciseDetailHeader from './ExerciseDetailHeader.vue'
+import RefreshToolkitDialog from './RefreshToolkitDialog.vue'
 import ScenarioForm from './ScenarioForm.vue'
 import ScenarioIdentityDialog from './ScenarioIdentityDialog.vue'
 import SubmitDialog from './SubmitDialog.vue'
@@ -105,6 +106,7 @@ const newScenarioOpen = ref(false)
 const officialOpen = ref(false)
 const submitOpen = ref(false)
 const periodsEditOpen = ref(false)
+const toolkitRefreshOpen = ref(false)
 const pageTab = ref<'exercise' | 'approval'>('exercise')
 
 const hasApprovalHistory = computed(
@@ -301,6 +303,10 @@ function formatSigned(value: number | null) {
 }
 
 function onPeriodsSaved() {
+  exerciseWorkspace.notifyAssociatedDataChanged()
+}
+
+function onToolkitRefreshed() {
   exerciseWorkspace.notifyAssociatedDataChanged()
 }
 
@@ -507,6 +513,7 @@ watch(
         :exercise="exercise"
         :locked="locked"
         @edit-periods="periodsEditOpen = true"
+        @refresh-toolkit="toolkitRefreshOpen = true"
       />
 
       <EditExercisePeriodsDialog
@@ -514,6 +521,13 @@ watch(
         v-model:open="periodsEditOpen"
         :exercise="exercise"
         @saved="onPeriodsSaved"
+      />
+
+      <RefreshToolkitDialog
+        v-if="exercise"
+        v-model:open="toolkitRefreshOpen"
+        :exercise="exercise"
+        @saved="onToolkitRefreshed"
       />
 
       <AssociatedDataPanel
@@ -538,12 +552,12 @@ watch(
           />
           <div v-else class="min-h-9 min-w-0 flex-1" />
           <div v-if="!locked" class="mb-1.5 flex shrink-0 flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" @click="newScenarioOpen = true">
+            <Button variant="ghost" @click="newScenarioOpen = true">
               New Scenario
             </Button>
             <Button
               v-if="activeScenarioId && !isActiveOfficial"
-              variant="outline"
+              variant="ghost"
               @click="openOfficialDialog"
             >
               Set as Official

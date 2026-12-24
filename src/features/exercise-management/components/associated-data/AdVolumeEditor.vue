@@ -1061,14 +1061,14 @@ async function confirmSlotImport() {
       <div v-if="!readOnly" class="flex flex-wrap gap-2">
         <Button
           v-if="tab !== 'slot'"
-          variant="outline"
+          variant="ghost"
           :disabled="busy || Boolean(editKey)"
           @click="addRow"
         >
           Add row
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           :disabled="busy || (tab === 'slot' && !periodSet)"
           :loading="busyAction === 'template'"
           @click="openTemplateConfirm"
@@ -1076,7 +1076,7 @@ async function confirmSlotImport() {
           {{ busyAction === 'template' ? 'Downloading…' : 'Download Excel Template' }}
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           :disabled="busy || (tab === 'slot' && !periodSet)"
           :loading="busyAction === 'export'"
           @click="exportOpen = true"
@@ -1394,7 +1394,7 @@ async function confirmSlotImport() {
     <ConfirmDialog
       v-model:open="confirmPeriodOpen"
       title="Change Slot Period"
-      description="Changing the period rebuilds the Per-slot grid and clears saved Slot Simulation. Forecast and Sizing results are kept."
+      description="Changing the period rebuilds the Per-slot grid and clears saved Slot Simulation."
       confirm-label="Apply Period"
       confirm-variant="default"
       :pending="busyAction === 'period'"
@@ -1404,7 +1404,7 @@ async function confirmSlotImport() {
     <ConfirmDialog
       v-model:open="confirmClearPeriodOpen"
       title="Clear Slot Period"
-      description="Clearing the period removes the Per-slot grid and saved Slot Simulation. Forecast and Sizing results are kept."
+      description="Clearing the period removes the Per-slot grid and saved Slot Simulation."
       confirm-label="Clear"
       :pending="busyAction === 'clear-period'"
       @confirm="clearPeriod"
@@ -1427,7 +1427,7 @@ async function confirmSlotImport() {
     <ConfirmDialog
       v-model:open="confirmSlotImportOpen"
       title="Import Per-slot Volume"
-      description="This replaces the current Per-slot grid, applies the inferred Slot Period, and clears saved Slot Simulation. Forecast and Sizing results are kept."
+      description="This replaces the current Per-slot grid, applies the inferred Slot Period, and clears saved Slot Simulation."
       confirm-label="Import"
       confirm-variant="default"
       wide

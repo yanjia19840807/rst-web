@@ -20,6 +20,7 @@ export interface ValidationDetail {
   tmsVolumeSum?: number | string | null
   dailyVolumeSum?: number | string | null
   missingDateCount?: number | null
+  missingDates?: string[] | null
   threshold?: number | string | null
 }
 

@@ -126,7 +126,7 @@ const description = computed(() => {
     case 'volume':
       return 'View and maintain the associated volume input data.'
     case 'calendar':
-      return 'Add, edit, or delete holiday dates — changes are saved immediately. Import Excel updates or adds dates; other dates are kept.'
+      return 'Add, edit, or delete holiday dates — changes are saved immediately. Import Excel updates or adds dates.'
     case 'support':
       return 'Add, edit, or delete workload rows — changes are saved immediately.'
     case 'tms':

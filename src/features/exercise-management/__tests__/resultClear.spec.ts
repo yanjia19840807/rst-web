@@ -9,45 +9,32 @@ import {
 
 const NOTICES: Record<ResultClearScope, string> = {
   SLOT: 'Cleared saved Slot Simulation for 1 scenario(s).',
-  DAILY:
-    'Cleared saved Daily forecast and Daily sizing for 1 scenario(s). Monthly forecast, Monthly sizing, and Slot simulation were kept.',
-  MONTHLY:
-    'Cleared saved Monthly forecast, Monthly sizing, and Daily sizing for 1 scenario(s). Daily forecast and Slot simulation were kept.',
-  SIZING:
-    'Cleared saved Monthly and Daily forecast and sizing for 1 scenario(s). Slot simulation was kept.',
-  SUPPORT:
-    'Cleared saved Monthly sizing for 1 scenario(s). Forecasts, Daily sizing, and Slot simulation were kept.',
+  DAILY: 'Cleared saved Daily forecast and Daily sizing for 1 scenario(s).',
+  MONTHLY: 'Cleared saved Monthly forecast, Monthly sizing, and Daily sizing for 1 scenario(s).',
+  SIZING: 'Cleared saved Monthly and Daily forecast and sizing for 1 scenario(s).',
+  SUPPORT: 'Cleared saved Monthly sizing for 1 scenario(s).',
   ALL: 'Cleared saved Monthly and Daily forecast and sizing, and Slot simulation for 1 scenario(s).',
 }
 
 describe('result clear prompts', () => {
-  it('names the results each edit clears and the results it keeps', () => {
+  it('names the results each edit clears', () => {
     expect(resultClearPrompt('SLOT', 'Saving Per-slot Volume').description).toBe(
-      'Saving Per-slot Volume will clear saved Slot Simulation on all scenarios. Monthly and Daily forecast and sizing stay. Scenario inputs (name, Right Sizing HC, shifts) stay.',
+      'Saving Per-slot Volume will clear saved Slot Simulation on all scenarios.',
     )
     expect(resultClearPrompt('DAILY', 'Saving Daily Volume').description).toContain(
       'Daily forecast and Daily sizing',
     )
-    expect(resultClearPrompt('DAILY', 'Deleting Daily Volume').description).toContain(
-      'Monthly forecast, Monthly sizing, and Slot simulation stay.',
-    )
     expect(resultClearPrompt('MONTHLY', 'Saving Monthly Volume').description).toContain(
       'Monthly forecast, Monthly sizing, and Daily sizing',
     )
-    expect(resultClearPrompt('MONTHLY', 'Importing Monthly Volume').description).toContain(
-      'Daily forecast and Slot simulation stay.',
-    )
     expect(resultClearPrompt('SIZING', 'Saving Calendar').description).toContain(
-      'Slot simulation stays.',
+      'Monthly and Daily forecast and sizing',
     )
     expect(resultClearPrompt('SUPPORT', 'Saving Production Support').description).toContain(
-      'Forecasts, Daily sizing, and Slot simulation stay.',
+      'saved Monthly sizing',
     )
     expect(resultClearPrompt('ALL', 'Saving Team Setup').description).toContain(
       'Monthly and Daily forecast and sizing, and Slot simulation',
-    )
-    expect(resultClearPrompt('ALL', 'Saving the Cycle Time median').description).toContain(
-      'Scenario inputs (name, Right Sizing HC, shifts) stay.',
     )
   })
 })

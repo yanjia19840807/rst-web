@@ -886,7 +886,7 @@ async function saveIdentity(payload: { name: string; description: string | null 
       <CardHeader class="items-center">
         <CardTitle class="text-base">Scenario Info</CardTitle>
         <CardAction v-if="!readOnly">
-          <Button variant="outline" @click="identityOpen = true">Edit</Button>
+          <Button variant="ghost" @click="identityOpen = true">Edit</Button>
         </CardAction>
       </CardHeader>
       <CardContent class="grid gap-3">

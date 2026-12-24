@@ -403,7 +403,7 @@ async function confirmSave() {
   <ConfirmDialog
     v-model:open="confirmSaveOpen"
     title="Save Center Roles?"
-    description="Domain Head changes apply the next time a reviewer chooses the handler. A review already on a Domain Head is not affected. Approved steps stay as they are."
+    description="Domain Head changes apply the next time a reviewer chooses the handler."
     confirm-label="Save"
     confirm-variant="default"
     :pending="saveMutation.isPending.value"

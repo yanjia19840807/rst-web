@@ -185,7 +185,7 @@ function formatShiftTime(value?: string | null) {
         <FieldError v-if="shiftsError" class="mb-2" :errors="fieldErrors(shiftsError)" />
         <div v-if="!readOnly" class="mb-2.5 flex flex-wrap items-center gap-2">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             :disabled="busy || atShiftLimit"
             @click="emit('addShift')"

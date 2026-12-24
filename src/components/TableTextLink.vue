@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { HTMLAttributes } from 'vue'
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-import { Spinner } from '@/components/ui/spinner'
+import { Button } from '@/components/ui/button'
 
 const props = defineProps<{
   destructive?: boolean
@@ -10,25 +11,22 @@ const props = defineProps<{
   loading?: boolean
   title?: string
   to?: RouteLocationRaw
+  class?: HTMLAttributes['class']
 }>()
 
 const isLink = computed(() => Boolean(props.to) && !props.disabled && !props.loading)
-
-const linkClass =
-  'inline-flex items-center gap-1.5 cursor-pointer border-0 bg-transparent p-0 font-semibold hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline'
 </script>
 
 <template>
-  <component
-    :is="isLink ? RouterLink : 'button'"
+  <Button
+    :as="isLink ? RouterLink : 'button'"
     :to="isLink ? to : undefined"
-    :type="isLink ? undefined : 'button'"
-    :disabled="isLink ? undefined : disabled || loading"
-    :aria-busy="loading || undefined"
+    :variant="destructive ? 'link-destructive' : 'link'"
+    :disabled="disabled"
+    :loading="loading"
     :title="title"
-    :class="[linkClass, destructive ? 'text-destructive' : 'text-primary']"
+    :class="['h-auto px-0 py-0', props.class]"
   >
-    <Spinner v-if="loading" class="size-3" />
     <slot />
-  </component>
+  </Button>
 </template>

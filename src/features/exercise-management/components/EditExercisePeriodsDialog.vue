@@ -109,8 +109,7 @@ async function confirmSave() {
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-6 py-4">
         <DialogTitle>Edit Exercise Periods</DialogTitle>
         <DialogDescription>
-          Update Sizing Month. Toolkit remains frozen from create. TMS period is set in Associated
-          Data when using the SYSTEM median.
+          Update Sizing Month. Monthly and Daily Volume are refilled from the current Toolkit.
         </DialogDescription>
       </DialogHeader>
 
@@ -142,7 +141,7 @@ async function confirmSave() {
   <ConfirmDialog
     v-model:open="confirmOpen"
     title="Update Exercise Periods"
-    description="Sizing Month change resets Monthly and Daily Volume from Toolkit (last 36 months). Volume edits on this Exercise are discarded. Saved Monthly and Daily forecast and sizing are cleared. Slot simulation stays. Scenario inputs (name, Right Sizing HC, shifts) stay."
+    description="Changing Sizing Month resets Monthly and Daily Volume from the current Toolkit volume. Volume edits on this Exercise are discarded. Saved forecast, sizing, and Slot simulation are cleared. Official is cleared. Re-run simulation and set Official again before Submit."
     confirm-label="Save"
     confirm-variant="default"
     :pending="busy"

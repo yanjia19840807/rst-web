@@ -45,7 +45,7 @@ function showGroupLabel(sections: LogicSection[], index: number) {
 </script>
 
 <template>
-  <Button variant="outline" size="sm" type="button" @click="open = true">
+  <Button variant="ghost" size="sm" type="button" @click="open = true">
     <Info />
     How this works
   </Button>

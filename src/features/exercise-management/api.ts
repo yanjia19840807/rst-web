@@ -10,6 +10,7 @@ import type {
   CreateExerciseResult,
   CreateScenarioRequest,
   UpdateScenarioIdentityRequest,
+  ToolkitRefreshPreview,
   UpdateExercisePeriodsInput,
   UpdateExercisePeriodsResult,
   UpdateTmsPeriodInput,
@@ -143,6 +144,12 @@ export const exerciseApi = {
     apiRequest<UpdateExercisePeriodsResult>(exercisePath(id, '/periods'), {
       method: 'PUT',
       body: JSON.stringify(body),
+    }),
+  previewToolkitRefresh: (id: string) =>
+    apiRequest<ToolkitRefreshPreview>(exercisePath(id, '/toolkit-refresh')),
+  refreshToolkit: (id: string) =>
+    apiRequest<UpdateExercisePeriodsResult>(exercisePath(id, '/toolkit-refresh'), {
+      method: 'POST',
     }),
   updateTmsPeriod: (id: string, body: UpdateTmsPeriodInput) =>
     apiRequest<UpdateExercisePeriodsResult>(exercisePath(id, '/tms-period'), {

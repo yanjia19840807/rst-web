@@ -169,3 +169,18 @@ export interface UpdateExercisePeriodsResult {
   exercise: Exercise
   notices: string[]
 }
+
+export interface ToolkitRefreshDiff {
+  field: string
+  currentValue: string
+  nextValue: string
+}
+
+export interface ToolkitRefreshPreview {
+  changed: boolean
+  blocked: boolean
+  blockReason: string | null
+  diffs: ToolkitRefreshDiff[]
+  willRecalculateSystemMedian: boolean
+  manualMedianKept: boolean
+}

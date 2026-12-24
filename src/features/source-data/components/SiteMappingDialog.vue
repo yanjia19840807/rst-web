@@ -128,7 +128,7 @@ async function confirmDelete() {
       </DialogHeader>
       <div class="grid min-h-0 flex-1 gap-3 overflow-auto px-5 py-4">
         <div class="flex justify-end">
-          <Button type="button" variant="outline" :disabled="formLocked || saving" @click="startAdd">
+          <Button type="button" variant="ghost" :disabled="formLocked || saving" @click="startAdd">
             Add row
           </Button>
         </div>

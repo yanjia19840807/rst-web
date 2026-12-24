@@ -55,6 +55,8 @@ const reasonLabel: Record<string, string> = {
 
 const mismatchOpen = ref(false)
 const mismatchRows = ref<MonthMismatch[]>([])
+const missingDatesOpen = ref(false)
+const missingDateRows = ref<string[]>([])
 
 function findingDetail(finding: ValidationFinding): string {
   const reason = finding.detail?.reason
@@ -69,7 +71,7 @@ function findingDetail(finding: ValidationFinding): string {
       if (mismatchCount > 0) {
         return `${mismatchCount} overlapping month${mismatchCount === 1 ? '' : 's'} do not match`
       }
-      return reasonLabel.mismatch
+      return reasonLabel.mismatch ?? 'Overlapping months do not match'
     }
     if (reason === 'matched' && compared > 0) {
       return `${compared} overlapping month${compared === 1 ? '' : 's'} match`
@@ -91,14 +93,30 @@ function mismatchesOf(finding: ValidationFinding) {
   return finding.detail?.mismatches ?? []
 }
 
+function missingDatesOf(finding: ValidationFinding) {
+  if (finding.ruleCode !== 'TMS_RATIO') return []
+  if (finding.detail?.reason !== TMS_RATIO_REASONS.incompleteCoverage) return []
+  return finding.detail.missingDates ?? []
+}
+
 function mismatchLinkLabel(finding: ValidationFinding) {
   const count = mismatchesOf(finding).length
   return `View ${count} month${count === 1 ? '' : 's'}`
 }
 
+function missingDatesLinkLabel(finding: ValidationFinding) {
+  const count = missingDatesOf(finding).length
+  return `View ${count} day${count === 1 ? '' : 's'}`
+}
+
 function openMismatches(finding: ValidationFinding) {
   mismatchRows.value = mismatchesOf(finding)
   mismatchOpen.value = true
+}
+
+function openMissingDates(finding: ValidationFinding) {
+  missingDateRows.value = missingDatesOf(finding)
+  missingDatesOpen.value = true
 }
 
 function formatVolume(value: string) {
@@ -134,6 +152,13 @@ function formatVolume(value: string) {
                 @click="openMismatches(finding)"
               >
                 {{ mismatchLinkLabel(finding) }}
+              </TableTextLink>
+              <TableTextLink
+                v-if="missingDatesOf(finding).length"
+                class="mt-1"
+                @click="openMissingDates(finding)"
+              >
+                {{ missingDatesLinkLabel(finding) }}
               </TableTextLink>
             </TableCell>
           </TableRow>
@@ -182,6 +207,38 @@ function formatVolume(value: string) {
 
         <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
           <Button type="button" variant="outline" @click="mismatchOpen = false">Close</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="missingDatesOpen">
+      <DialogContent class="flex max-h-[85vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none px-6 py-4">
+          <DialogTitle>Missing Daily volume dates</DialogTitle>
+          <DialogDescription>
+            Dates in the TMS period without Daily volume.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <div class="min-w-0 overflow-x-auto rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="date in missingDateRows" :key="date">
+                  <TableCell>{{ date }}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+
+        <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
+          <Button type="button" variant="outline" @click="missingDatesOpen = false">Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

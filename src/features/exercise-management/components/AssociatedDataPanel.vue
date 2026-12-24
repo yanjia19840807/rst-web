@@ -155,7 +155,7 @@ function onAssociatedDataWritten() {
         </p>
       </div>
       <CardAction>
-        <Button variant="outline" :disabled="loading" @click="openEditor(activeTab)">
+        <Button variant="ghost" :disabled="loading" @click="openEditor(activeTab)">
           {{ editorActionLabel }}
         </Button>
       </CardAction>

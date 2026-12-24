@@ -167,7 +167,7 @@ const {
       :description="
         toolkitEnabled
           ? undefined
-          : `This will enable ${syncSessionCount()} TMS sessions to match the Toolkit. Discarded sessions stay discarded.`
+          : `This will enable ${syncSessionCount()} TMS sessions to match the Toolkit.`
       "
       :rows="[{ label: 'Toolkit', value: values.name, strong: true }]"
       :confirm-label="toolkitEnabled ? 'Disable' : 'Enable'"

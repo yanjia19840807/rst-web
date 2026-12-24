@@ -240,13 +240,13 @@ function applyToolkit(toolkit: SupervisorToolkit) {
         <div class="flex justify-end">
           <Button
             v-if="isEdit"
-            variant="outline"
+            variant="ghost"
             :disabled="formLocked || busy"
             @click="startAdd"
           >
             Add Subtask
           </Button>
-          <Button v-else variant="outline" @click="addDraft">Add Subtask</Button>
+          <Button v-else variant="ghost" @click="addDraft">Add Subtask</Button>
         </div>
         <div class="min-w-0 overflow-x-auto rounded-lg border">
           <Table>
@@ -354,7 +354,7 @@ function applyToolkit(toolkit: SupervisorToolkit) {
     "
     :description="
       toggleTarget?.enabled === false
-        ? `This will enable ${syncCount(toggleTarget)} TMS sessions to match the TASK. Discarded sessions stay discarded.`
+        ? `This will enable ${syncCount(toggleTarget)} TMS sessions to match the TASK.`
         : undefined
     "
     :rows="[{ label: 'Subtask', value: toggleTarget?.name ?? '', strong: true }]"

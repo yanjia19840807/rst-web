@@ -4,42 +4,32 @@ export type SimForgetTarget =
   | { kind: 'monthly' | 'daily' | 'slot' }
   | { kind: 'forecast'; level: 'MONTHLY' | 'DAILY' }
 
-const EFFECTS: Record<ResultClearScope, { clears: string; keeps: string }> = {
+const EFFECTS: Record<ResultClearScope, { clears: string }> = {
   SLOT: {
     clears: 'saved Slot Simulation',
-    keeps: 'Monthly and Daily forecast and sizing stay.',
   },
   DAILY: {
     clears: 'saved Daily forecast and Daily sizing',
-    keeps: 'Monthly forecast, Monthly sizing, and Slot simulation stay.',
   },
   MONTHLY: {
     clears: 'saved Monthly forecast, Monthly sizing, and Daily sizing',
-    keeps: 'Daily forecast and Slot simulation stay.',
   },
   SIZING: {
     clears: 'saved Monthly and Daily forecast and sizing',
-    keeps: 'Slot simulation stays.',
   },
   SUPPORT: {
     clears: 'saved Monthly sizing',
-    keeps: 'Forecasts, Daily sizing, and Slot simulation stay.',
   },
   ALL: {
     clears: 'saved Monthly and Daily forecast and sizing, and Slot simulation',
-    keeps: 'Scenario inputs (name, Right Sizing HC, shifts) stay.',
   },
 }
 
 export function resultClearPrompt(scope: ResultClearScope, action: string) {
   const effect = EFFECTS[scope]
-  const keeps =
-    scope === 'ALL'
-      ? effect.keeps
-      : `${effect.keeps} Scenario inputs (name, Right Sizing HC, shifts) stay.`
   return {
     title: 'Clear saved results?',
-    description: `${action} will clear ${effect.clears} on all scenarios. ${keeps}`,
+    description: `${action} will clear ${effect.clears} on all scenarios.`,
   }
 }
 

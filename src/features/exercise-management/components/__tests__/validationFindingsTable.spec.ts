@@ -54,6 +54,69 @@ describe('ValidationFindingsTable', () => {
     wrapper.unmount()
   })
 
+  it('opens missing TMS Daily volume dates in a dialog from the detail link', async () => {
+    const wrapper = mount(ValidationFindingsTable, {
+      attachTo: document.body,
+      props: {
+        findings: [
+          {
+            ruleCode: 'TMS_RATIO',
+            severity: 'WARNING',
+            detail: {
+              reason: 'incomplete-coverage',
+              missingDateCount: 2,
+              missingDates: ['2026-08-02', '2026-08-03'],
+            },
+          },
+        ],
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('2 days without Daily volume')
+    expect(dialog()).toBeNull()
+
+    const view = [...wrapper.findAll('button')].find((button) =>
+      button.text().includes('View 2 days'),
+    )
+    expect(view).toBeTruthy()
+    await view!.trigger('click')
+    await flushPromises()
+
+    const openDialog = dialog()
+    expect(openDialog).not.toBeNull()
+    expect(openDialog?.textContent).toContain('Missing Daily volume dates')
+    expect(openDialog?.textContent).toContain('2026-08-02')
+    expect(openDialog?.textContent).toContain('2026-08-03')
+
+    const close = [...document.body.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Close'),
+    )
+    close?.click()
+    await flushPromises()
+    expect(dialog()).toBeNull()
+
+    wrapper.unmount()
+  })
+
+  it('does not show a day link when missing dates were not stored', async () => {
+    const wrapper = mount(ValidationFindingsTable, {
+      props: {
+        findings: [
+          {
+            ruleCode: 'TMS_RATIO',
+            severity: 'WARNING',
+            detail: { reason: 'incomplete-coverage', missingDateCount: 3 },
+          },
+        ],
+      },
+    })
+
+    expect(wrapper.text()).toContain('3 days without Daily volume')
+    expect(wrapper.text()).not.toContain('View')
+    wrapper.unmount()
+  })
+
   it('does not show a month link when overlapping months match', async () => {
     const wrapper = mount(ValidationFindingsTable, {
       props: {
