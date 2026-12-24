@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
 import { formErrorText } from '@/lib/formErrorText'
+import { missingSharedKpiToast } from '@/lib/sourceCopy'
 
 import { useToolkitMutations } from '../api/mutations'
 import {
@@ -295,18 +296,24 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
         return
       }
       if (hasMissingKpis.value) {
-        toast.warning('Remove or replace Shared KPI lines that are missing from the ACTIVE Monthly Timesheet.')
+        toast.warning(missingSharedKpiToast())
         return
       }
       const input = { ...payload, sharedKpiSelections }
       try {
+        let savedId = resolvedId.value
         if (resolvedId.value) {
           await mutations.update.mutateAsync({ id: resolvedId.value, input })
         } else {
-          await mutations.create.mutateAsync(input)
+          const created = await mutations.create.mutateAsync(input)
+          savedId = created.id
         }
         toast.success(resolvedId.value ? 'Toolkit updated.' : 'Toolkit created.')
-        void router.push({ name: 'supervisor-toolkits' })
+        void router.push(
+          savedId
+            ? { name: 'supervisor-toolkit-detail', params: { id: savedId } }
+            : { name: 'supervisor-toolkits' },
+        )
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Toolkit could not be saved.')
       }

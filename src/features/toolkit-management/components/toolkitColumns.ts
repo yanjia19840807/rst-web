@@ -89,6 +89,7 @@ export function createToolkitColumns(
           h(ToolkitNameCell, {
             name: row.original.name || '—',
             canInfo: Boolean(row.original.id && row.original.name),
+            title: 'Open Toolkit',
             onInfo: () => options.onToolkitInfo?.(row.original),
           }),
           row.original.outOfSync ? h(ScopeChangedBadge) : null,

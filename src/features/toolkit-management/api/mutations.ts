@@ -22,6 +22,7 @@ export function useToolkitMutations() {
 
   const rememberToolkit = (toolkit: { id: string }) => {
     queryClient.setQueryData(toolkitQueryKeys.detail(toolkit.id), toolkit)
+    void queryClient.invalidateQueries({ queryKey: toolkitQueryKeys.latestState(toolkit.id) })
     invalidateToolkitLists()
   }
 

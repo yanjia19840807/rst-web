@@ -265,7 +265,7 @@ watch(
                   </TableRow>
                   <TableRow v-if="!data.centers.length">
                     <TableCell colspan="8" class="h-24 text-center text-muted-foreground">
-                      No ACTIVE Timesheet Delivery HC found.
+                      No ACTIVE Delivery HC found.
                     </TableCell>
                   </TableRow>
                 </TableBody>
@@ -333,7 +333,7 @@ watch(
                       {{
                         selectedGbs
                           ? `No domain rows for ${selectedGbs}.`
-                          : 'No ACTIVE Timesheet Delivery HC found.'
+                          : 'No ACTIVE Delivery HC found.'
                       }}
                     </TableCell>
                   </TableRow>

@@ -38,6 +38,12 @@ import {
 import { capacityTone, measuredRightSizingHc } from '@/lib/hcFormat'
 
 import { FieldUnit, withUnit } from '../fieldUnits'
+import {
+  preserveExerciseOriginQuery,
+  submissionLocationFromToolkit,
+  toolkitDetailLocation,
+  toolkitOriginId,
+} from '../exerciseOrigin'
 import { exerciseListBackLabel, exerciseListLocation } from '../workflowLabels'
 import { pickScenario, remainingScenarios } from '../scenarioSelection'
 import type { Scenario } from '../types'
@@ -164,6 +170,7 @@ usePageBreadcrumb(
       scenarioLabel: selectedScenario.value
         ? scenarioDisplayName(selectedScenario.value)
         : null,
+      query: route.query,
     }),
   ),
 )
@@ -181,10 +188,14 @@ function rememberScenario(id: string | null) {
   mountedScenarioIds.value = [...mountedScenarioIds.value, id]
 }
 
+const originToolkitId = computed(() => toolkitOriginId(route.query))
+const originQuery = computed(() => preserveExerciseOriginQuery(route.query))
+
 function scenarioRoute(scenarioId: string) {
   return {
     name: snapshotMode.value ? 'supervisor-scenario-snapshot' : 'supervisor-scenario-form',
     params: { id: props.exerciseId, scenarioId },
+    query: originQuery.value,
   }
 }
 
@@ -192,7 +203,18 @@ function exerciseRoute() {
   return {
     name: snapshotMode.value ? 'supervisor-exercise-snapshot' : 'supervisor-exercise-detail',
     params: { id: props.exerciseId },
+    query: originQuery.value,
   }
+}
+
+function exerciseBackLocation() {
+  if (originToolkitId.value) return toolkitDetailLocation(originToolkitId.value)
+  return exerciseListLocation(exercise.value?.workflowStatus)
+}
+
+function exerciseBackLabel() {
+  if (originToolkitId.value) return 'Back to Toolkit'
+  return exerciseListBackLabel(exercise.value?.workflowStatus)
 }
 
 function selectScenario(id: string) {
@@ -287,7 +309,7 @@ async function confirmDelete() {
     const id = props.exerciseId
     await remove.mutateAsync(id)
     deleteOpen.value = false
-    await router.replace(exerciseListLocation(exercise.value?.workflowStatus))
+    await router.replace(exerciseBackLocation())
     // Drop caches after leaving the detail page so observers are gone.
     queryClient.removeQueries({
       predicate: (query) =>
@@ -355,8 +377,15 @@ async function requestSubmit() {
   submitOpen.value = true
 }
 
+function submissionLocation() {
+  if (originToolkitId.value) {
+    return submissionLocationFromToolkit(props.exerciseId, originToolkitId.value)
+  }
+  return { name: 'supervisor-submission' as const, params: { id: props.exerciseId } }
+}
+
 function onSubmitted() {
-  void router.push({ name: 'supervisor-submission', params: { id: props.exerciseId } })
+  void router.push(submissionLocation())
 }
 
 watch(
@@ -413,7 +442,7 @@ watch(
         ? exerciseQuery.error.value.message
         : 'Could not load exercise.',
     )
-    void router.push(exerciseListLocation(exercise.value?.workflowStatus))
+    void router.push(exerciseBackLocation())
   },
 )
 </script>
@@ -425,14 +454,14 @@ watch(
       <PageBackButton
         @click="
           snapshotMode
-            ? router.push({ name: 'supervisor-submission', params: { id: exerciseId } })
-            : router.push(exerciseListLocation(exercise.workflowStatus))
+            ? router.push(submissionLocation())
+            : router.push(exerciseBackLocation())
         "
       >
         {{
           snapshotMode
             ? 'Back to Submitted Exercise Details'
-            : exerciseListBackLabel(exercise.workflowStatus)
+            : exerciseBackLabel()
         }}
       </PageBackButton>
       <Button
@@ -444,7 +473,7 @@ watch(
       </Button>
       <Button
         v-if="!snapshotMode && locked && exercise.submittedAt"
-        @click="router.push({ name: 'supervisor-submission', params: { id: exerciseId } })"
+        @click="router.push(submissionLocation())"
       >
         Submitted Exercise Details
       </Button>
@@ -580,8 +609,8 @@ watch(
           </DialogDescription>
         </DialogHeader>
         <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <DetailTable
-            v-if="selectedScenario"
+          <div v-if="selectedScenario" class="rounded-lg border bg-card p-4">
+            <DetailTable
               :rows="[
                 { label: 'Scenario', value: selectedScenario.name },
                 { label: withUnit('Actual size', FieldUnit.hc), value: actualSize.toFixed(2) },
@@ -611,7 +640,8 @@ watch(
                   {{ row.value || '—' }}
                 </span>
               </template>
-          </DetailTable>
+            </DetailTable>
+          </div>
         </div>
         <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
           <Button variant="outline" :disabled="officialPending" @click="officialOpen = false">

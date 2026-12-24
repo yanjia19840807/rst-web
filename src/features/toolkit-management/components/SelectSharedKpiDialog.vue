@@ -90,7 +90,7 @@ function confirm() {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
-      class="flex max-h-[80vh] w-full flex-col gap-0 overflow-hidden bg-card p-0 sm:max-w-3xl"
+      class="flex max-h-[80vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
     >
       <DialogHeader class="mx-0 mt-0 shrink-0 rounded-none py-4 pl-6 pr-12">
         <DialogTitle>Select Shared KPI Lines</DialogTitle>
@@ -101,7 +101,7 @@ function confirm() {
       </DialogHeader>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <div class="min-w-0 overflow-x-auto rounded-lg border">
+        <div class="min-w-0 overflow-x-auto rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>

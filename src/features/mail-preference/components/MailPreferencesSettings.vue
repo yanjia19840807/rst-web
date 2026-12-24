@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import ListLoading from '@/components/ListLoading.vue'
 import { Switch } from '@/components/ui/switch'
+import { missingMailBody, missingMailTitle } from '@/lib/sourceCopy'
 
 import { useSaveMailPreferences } from '../api/mutations'
 import { useMailPreferencesQuery } from '../api/queries'
@@ -44,9 +45,9 @@ async function onToggle(row: MailPreferenceType, enabled: boolean) {
       <template v-else>
         <Alert v-if="emailMissing" variant="warning">
           <TriangleAlert />
-          <AlertTitle>No Timesheet email on this account</AlertTitle>
+          <AlertTitle>{{ missingMailTitle() }}</AlertTitle>
           <AlertDescription>
-            RST will skip mail until Daily Timesheet includes emp_email for you. Preferences can still be saved.
+            {{ missingMailBody() }}
           </AlertDescription>
         </Alert>
         <p v-else class="text-sm text-muted-foreground">

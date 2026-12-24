@@ -13,6 +13,7 @@ import AppBreadcrumb from '@/components/AppBreadcrumb.vue'
 import { PAGE_ACTIONS_TARGET_ID } from '@/components/page-actions'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { mailAddressSource } from '@/lib/sourceCopy'
 import { breadcrumbsForRoute, withHomeCrumb } from '@/navigation/breadcrumbs'
 import { isAgentWorkspace, isMenuItemActive, menuItems } from '@/navigation/menu'
 import { useBreadcrumbOverride } from '@/navigation/pageBreadcrumb'
@@ -67,6 +68,9 @@ const title = computed(() => {
   return typeof value === 'string' ? value.trim() : ''
 })
 const subtitle = computed(() => {
+  if (route.name === 'settings-mail') {
+    return `Choose which RST mail this role should receive. Mail is sent to the address on your ${mailAddressSource()}.`
+  }
   const value = route.meta.subtitle
   return typeof value === 'string' ? value.trim() : ''
 })

@@ -5,8 +5,10 @@ import type {
   SharedKpiCandidate,
   SupervisorToolkit,
   ToolkitEditorPayload,
+  ToolkitLatestState,
   ToolkitListQuery,
   ToolkitListView,
+  ToolkitScopeAgentsView,
 } from './types'
 
 export interface SharedKpiResponse {
@@ -38,7 +40,12 @@ export const toolkitApi = {
     return apiRequest<ToolkitListView>(`${toolkits}/managed?${params.toString()}`)
   },
   get: (id: string) => apiRequest<SupervisorToolkit>(`${toolkits}/${id}`),
+  latestState: (id: string) => apiRequest<ToolkitLatestState>(`${toolkits}/${id}/latest-state`),
   hierarchy: () => apiRequest<HierarchyOption[]>('/api/v1/timesheet/toolkit-hierarchy'),
+  scopeAgents: (center: string, supervisorPositionId: string, pl3Code: string) => {
+    const params = new URLSearchParams({ center, supervisorPositionId, pl3Code })
+    return apiRequest<ToolkitScopeAgentsView>(`${toolkits}/scope-agents?${params.toString()}`)
+  },
   candidates: (pl3Code: string, supervisorPositionId: string, countries: string[]) => {
     const params = new URLSearchParams({ pl3Code, supervisorPositionId })
     countries.forEach((country) => params.append('customerCountry', country))
@@ -79,10 +86,16 @@ export const toolkitApi = {
       `${toolkits}/${id}/subtasks/${subtaskId}/${enabled ? 'enable' : 'disable'}`,
       { method: 'POST' },
     ),
-  exportWorkbook: async (id: string) => {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}${toolkits}/${id}/export`, {
-      headers: apiHeaders(undefined, { json: false }),
-    })
+  exportWorkbook: async (id: string, sections?: string[]) => {
+    const params = new URLSearchParams()
+    sections?.forEach((section) => params.append('sections', section))
+    const query = params.toString()
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL || ''}${toolkits}/${id}/export${query ? `?${query}` : ''}`,
+      {
+        headers: apiHeaders(undefined, { json: false }),
+      },
+    )
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null
       throw new ApiError(body?.detail || 'Export failed.', response.status)

@@ -40,13 +40,19 @@ import { FieldUnit, withUnit } from '../../fieldUnits'
 import AdMetric from './AdMetric.vue'
 import { formatNumber } from './adTypes'
 
-const props = defineProps<{
-  modelValue: TeamSetup | null
-  cycleTimeSeconds?: number | null
-  supportFte?: number | null
-  sizingMonth?: string | null
-  readOnly?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue: TeamSetup | null
+    cycleTimeSeconds?: number | null
+    supportFte?: number | null
+    sizingMonth?: string | null
+    readOnly?: boolean
+    audience?: 'exercise' | 'toolkit'
+  }>(),
+  { audience: 'exercise' },
+)
+
+const showExerciseContext = computed(() => props.audience !== 'toolkit')
 
 const { defineField, errors, resetForm, validate, values } = useForm<TeamSetupFormValues>({
   validationSchema: toTypedSchema(teamSetupFormSchema),
@@ -244,22 +250,27 @@ const slaRows = computed(() => [
   { label: withUnit('Working days / year', FieldUnit.days), value: formatNumber(workingDaysPerYear.value, 2) },
 ])
 
-const capacityRows = computed(() => [
-  { label: withUnit('Paid leave / year', FieldUnit.days), value: formatNumber(values.paidLeaveDays, 2) },
-  { label: withUnit('Other leave / year', FieldUnit.days), value: formatNumber(values.otherLeaveDays, 2) },
-  { label: withUnit('Max daily overtime', FieldUnit.minutes), value: formatNumber(values.maxOvertimeMinutes, 2) },
-  { label: withUnit('Weekend shift', FieldUnit.fte), value: formatNumber(values.weekendShiftHc, 2) },
-  { label: withUnit('Automation ratio', FieldUnit.percent), value: formatPercent(values.automationRatio) },
-  { label: withUnit('Max capacity days', FieldUnit.days), value: formatNumber(draftMaxCapacityDays.value, 2) },
-  {
-    label: withUnit('Production support', FieldUnit.fte),
-    value: props.supportFte != null ? formatNumber(props.supportFte, 2) : '—',
-  },
-  {
-    label: withUnit('Daily capacity / agent', FieldUnit.transactions),
-    value: formatNumber(draftDailyCapacityPerAgent.value, 0),
-  },
-])
+const capacityRows = computed(() => {
+  const rows = [
+    { label: withUnit('Paid leave / year', FieldUnit.days), value: formatNumber(values.paidLeaveDays, 2) },
+    { label: withUnit('Other leave / year', FieldUnit.days), value: formatNumber(values.otherLeaveDays, 2) },
+    { label: withUnit('Max daily overtime', FieldUnit.minutes), value: formatNumber(values.maxOvertimeMinutes, 2) },
+    { label: withUnit('Weekend shift', FieldUnit.fte), value: formatNumber(values.weekendShiftHc, 2) },
+    { label: withUnit('Automation ratio', FieldUnit.percent), value: formatPercent(values.automationRatio) },
+    { label: withUnit('Max capacity days', FieldUnit.days), value: formatNumber(draftMaxCapacityDays.value, 2) },
+    {
+      label: withUnit('Production support', FieldUnit.fte),
+      value: props.supportFte != null ? formatNumber(props.supportFte, 2) : '—',
+    },
+  ]
+  if (showExerciseContext.value) {
+    rows.push({
+      label: withUnit('Daily capacity / agent', FieldUnit.transactions),
+      value: formatNumber(draftDailyCapacityPerAgent.value, 0),
+    })
+  }
+  return rows
+})
 
 async function toRequest(): Promise<TeamSetupRequest | null> {
   const result = await validate()
@@ -276,7 +287,7 @@ defineExpose({ toRequest })
 
 <template>
   <div class="flex flex-col gap-4">
-    <Alert variant="info">
+    <Alert v-if="showExerciseContext" variant="info">
       <Info />
       <AlertDescription>
         These inputs are the capacity baseline shared by all scenarios. Cycle time comes from TMS.
@@ -284,8 +295,12 @@ defineExpose({ toRequest })
       </AlertDescription>
     </Alert>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div
+      class="grid gap-3 sm:grid-cols-2"
+      :class="showExerciseContext ? 'lg:grid-cols-4' : undefined"
+    >
       <AdMetric
+        v-if="showExerciseContext"
         :label="withUnit('Cycle time', FieldUnit.seconds)"
         :value="cycleTimeSeconds != null ? formatNumber(cycleTimeSeconds, 2) : '—'"
         hint="TMS-fed, override available"
@@ -296,6 +311,7 @@ defineExpose({ toRequest })
         hint="FTE from support registry"
       />
       <AdMetric
+        v-if="showExerciseContext"
         :label="withUnit('Daily capacity / agent', FieldUnit.transactions)"
         :value="formatNumber(draftDailyCapacityPerAgent, 0)"
       />

@@ -81,13 +81,13 @@ function showGroupLabel(sections: LogicSection[], index: number) {
             >
               {{ section.group === 'results' ? 'Results' : 'Charts' }}
             </p>
-            <section :id="section.id">
+            <section :id="section.id" class="rounded-lg border bg-card p-4">
               <h4 class="text-sm font-semibold">{{ section.title }}</h4>
               <p v-if="section.note" class="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {{ section.note }}
               </p>
 
-              <div v-if="section.sources.length" class="mt-3 overflow-x-auto rounded-md border bg-muted">
+              <div v-if="section.sources.length" class="mt-3 overflow-x-auto rounded-md border">
                 <Table>
                   <TableHeader>
                     <TableRow>

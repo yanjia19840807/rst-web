@@ -9,10 +9,13 @@ import PageBackButton from '@/components/PageBackButton.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 
+import { missingHierarchyBody, missingHierarchyTitle } from '@/lib/sourceCopy'
+
 import { useToolkitEditor } from '../composables/useToolkitEditor'
 import TimesheetAlignmentAlert from '@/features/timesheet-alignment/components/TimesheetAlignmentAlert.vue'
 
 import ProcessMappingCard from './ProcessMappingCard.vue'
+import ScopeAgentsCard from './ScopeAgentsCard.vue'
 import SelectSharedKpiDialog from './SelectSharedKpiDialog.vue'
 import SharedKpiCard from './SharedKpiCard.vue'
 import SubtaskEditorCard from './SubtaskEditorCard.vue'
@@ -68,16 +71,21 @@ const {
 
     <Alert v-if="noTimesheetHierarchy" variant="warning">
       <TriangleAlert />
-      <AlertTitle>No Timesheet sync data</AlertTitle>
+      <AlertTitle>{{ missingHierarchyTitle() }}</AlertTitle>
       <AlertDescription>
-        No ACTIVE Timesheet hierarchy is available. Process mapping lists will stay empty until a
-        snapshot is synced.
+        {{ missingHierarchyBody() }}
       </AlertDescription>
     </Alert>
 
     <PageActions>
-      <PageBackButton @click="router.push({ name: 'supervisor-toolkits' })">
-        Back to Toolkit List
+      <PageBackButton
+        @click="
+          toolkitId
+            ? router.push({ name: 'supervisor-toolkit-detail', params: { id: toolkitId } })
+            : router.push({ name: 'supervisor-toolkits' })
+        "
+      >
+        {{ toolkitId ? 'Back to Toolkit' : 'Back to Toolkit List' }}
       </PageBackButton>
       <Button
         v-if="toolkitId"
@@ -94,33 +102,40 @@ const {
 
     <ListLoading v-if="loading" class="h-48" />
     <div v-else class="grid gap-4">
-      <ProcessMappingCard
-        v-model:name="name"
-        v-model:center="center"
-        v-model:domain="domain"
-        v-model:pl1="pl1"
-        v-model:pl2="pl2"
-        v-model:supervisor-position-id="supervisorPositionId"
-        v-model:pl3-code="pl3Code"
-        v-model:selected-countries="selectedCountries"
-        :centers="centers"
-        :domains="domains"
-        :pl1s="pl1s"
-        :pl2s="pl2s"
-        :pl3s="pl3s"
-        :countries="countries"
-        :has-hierarchy="centers.length > 0"
-        :errors="errors"
-      >
-        <SharedKpiCard
-          :rows="selectedKpiRows"
-          :can-select="selectedCountries.length > 0"
-          :has-countries="selectedCountries.length > 0"
-          :error="sharedKpiError"
-          @select="kpiOpen = true"
-          @remove="removeKpi"
+      <div class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <ProcessMappingCard
+          v-model:name="name"
+          v-model:center="center"
+          v-model:domain="domain"
+          v-model:pl1="pl1"
+          v-model:pl2="pl2"
+          v-model:supervisor-position-id="supervisorPositionId"
+          v-model:pl3-code="pl3Code"
+          v-model:selected-countries="selectedCountries"
+          :centers="centers"
+          :domains="domains"
+          :pl1s="pl1s"
+          :pl2s="pl2s"
+          :pl3s="pl3s"
+          :countries="countries"
+          :has-hierarchy="centers.length > 0"
+          :errors="errors"
+        >
+          <SharedKpiCard
+            :rows="selectedKpiRows"
+            :can-select="selectedCountries.length > 0"
+            :has-countries="selectedCountries.length > 0"
+            :error="sharedKpiError"
+            @select="kpiOpen = true"
+            @remove="removeKpi"
+          />
+        </ProcessMappingCard>
+        <ScopeAgentsCard
+          :center="center"
+          :supervisor-position-id="supervisorPositionId"
+          :pl3-code="pl3Code"
         />
-      </ProcessMappingCard>
+      </div>
       <SubtaskEditorCard
         v-model:subtasks="subtasks"
         v-model:combine-subtasks-time="combineSubtasksTime"

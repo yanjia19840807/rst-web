@@ -1,6 +1,11 @@
 import type { RouteLocationRaw } from 'vue-router'
 
 import { approvalQueueLocation } from '@/features/approval/approvalQueueTabs'
+import {
+  preserveExerciseOriginQuery,
+  toolkitDetailLocation,
+  toolkitOriginId,
+} from '@/features/exercise-management/exerciseOrigin'
 import { exerciseListLocation } from '@/features/exercise-management/workflowLabels'
 
 export type BreadcrumbItem = {
@@ -26,22 +31,39 @@ export function exerciseDetailBreadcrumbs(input: {
   workflowStatus?: string | null
   scenarioId?: string | null
   scenarioLabel?: string | null
+  query?: Record<string, unknown> | null
 }): BreadcrumbItem[] {
-  const list: BreadcrumbItem = {
-    label: 'Exercises',
-    to: exerciseListLocation(input.workflowStatus),
-  }
+  const toolkitId = toolkitOriginId(input.query)
+  const originQuery = preserveExerciseOriginQuery(input.query)
+  const list: BreadcrumbItem = toolkitId
+    ? { label: 'Toolkits', to: { name: 'supervisor-toolkits' } }
+    : {
+        label: 'Exercises',
+        to: exerciseListLocation(input.workflowStatus),
+      }
+  const toolkitCrumb: BreadcrumbItem[] = toolkitId
+    ? [{ label: 'Toolkit', to: toolkitDetailLocation(toolkitId) }]
+    : []
   if (input.snapshot) {
     const crumbs: BreadcrumbItem[] = [
       list,
+      ...toolkitCrumb,
       {
         label: 'Submitted Exercise Details',
-        to: { name: 'supervisor-submission', params: { id: input.exerciseId } },
+        to: {
+          name: 'supervisor-submission',
+          params: { id: input.exerciseId },
+          query: originQuery,
+        },
       },
       {
         label: 'Exercise Snapshot',
         to: input.scenarioId
-          ? { name: 'supervisor-exercise-snapshot', params: { id: input.exerciseId } }
+          ? {
+              name: 'supervisor-exercise-snapshot',
+              params: { id: input.exerciseId },
+              query: originQuery,
+            }
           : undefined,
       },
     ]
@@ -53,10 +75,15 @@ export function exerciseDetailBreadcrumbs(input: {
 
   const crumbs: BreadcrumbItem[] = [
     list,
+    ...toolkitCrumb,
     {
       label: 'Exercise',
       to: input.scenarioId
-        ? { name: 'supervisor-exercise-detail', params: { id: input.exerciseId } }
+        ? {
+            name: 'supervisor-exercise-detail',
+            params: { id: input.exerciseId },
+            query: originQuery,
+          }
         : undefined,
     },
   ]
@@ -71,6 +98,7 @@ export function submittedDetailsBreadcrumbs(input: {
   workflowStatus?: string | null
   queueTab?: unknown
   workspaceMode?: string | null
+  query?: Record<string, unknown> | null
   list?: BreadcrumbItem
 }): BreadcrumbItem[] {
   if (input.list) {
@@ -83,6 +111,14 @@ export function submittedDetailsBreadcrumbs(input: {
         to: approvalQueueLocation(input.queueTab, input.workspaceMode),
       },
       { label: 'Submission Review' },
+    ]
+  }
+  const toolkitId = toolkitOriginId(input.query)
+  if (toolkitId) {
+    return [
+      { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
+      { label: 'Toolkit', to: toolkitDetailLocation(toolkitId) },
+      { label: 'Submitted Exercise Details' },
     ]
   }
   return [
@@ -124,12 +160,18 @@ export function breadcrumbsForRoute(route: CrumbRoute): BreadcrumbItem[] {
         { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
         { label: 'Edit Toolkit' },
       ]
+    case 'supervisor-toolkit-detail':
+      return [
+        { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
+        { label: 'Toolkit' },
+      ]
     case 'supervisor-exercise-detail':
     case 'supervisor-scenario-form':
       return exerciseDetailBreadcrumbs({
         exerciseId,
         snapshot: false,
         scenarioId: name === 'supervisor-scenario-form' ? scenarioId : null,
+        query: route.query,
       })
     case 'supervisor-exercise-snapshot':
     case 'supervisor-scenario-snapshot':
@@ -137,9 +179,13 @@ export function breadcrumbsForRoute(route: CrumbRoute): BreadcrumbItem[] {
         exerciseId,
         snapshot: true,
         scenarioId: name === 'supervisor-scenario-snapshot' ? scenarioId : null,
+        query: route.query,
       })
     case 'supervisor-submission':
-      return submittedDetailsBreadcrumbs({ approver: false })
+      return submittedDetailsBreadcrumbs({
+        approver: false,
+        query: route.query,
+      })
     case 'approver-review':
       return submittedDetailsBreadcrumbs({
         approver: true,

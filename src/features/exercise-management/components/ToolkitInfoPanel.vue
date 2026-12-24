@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { Info } from '@lucide/vue'
 import { computed } from 'vue'
 
 import DetailTable from '@/components/DetailTable.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   Table,
   TableBody,
@@ -14,6 +16,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/types'
 import { distinctCommaTokens } from '@/lib/commaTokens'
 import { formatHc } from '@/lib/hcFormat'
+import { toolkitInfoHint } from '@/lib/sourceCopy'
 
 import type { Exercise } from '../types'
 
@@ -29,6 +32,8 @@ const props = withDefaults(
   }>(),
   { embedded: false, showDeliveryHc: false, flat: false, showMapping: true },
 )
+
+const mappingHint = toolkitInfoHint()
 
 const toolkit = computed(() => props.snapshot?.toolkit ?? null)
 
@@ -90,7 +95,7 @@ const kpiMeta = computed(() => {
       <div v-if="!flat">
         <h3 class="text-sm font-semibold">Process Mapping</h3>
         <p class="mt-1 text-xs text-muted-foreground">
-          Timesheet hierarchy, customer countries, and Shared KPI split.
+          {{ mappingHint }}
         </p>
       </div>
 
@@ -201,10 +206,13 @@ const kpiMeta = computed(() => {
         </span>
       </div>
 
-      <p v-if="!flat" class="text-xs text-muted-foreground">
-        Yes: SYSTEM baseline is the sum of each subtask's median.
-        No: SYSTEM baseline is the median of all included sessions.
-      </p>
+      <Alert variant="info">
+        <Info />
+        <AlertDescription>
+          Yes: SYSTEM baseline is the sum of each subtask's median.
+          No: SYSTEM baseline is the median of all included sessions.
+        </AlertDescription>
+      </Alert>
 
       <div
         v-if="!visibleSubtasks.length"

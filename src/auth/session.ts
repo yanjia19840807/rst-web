@@ -35,6 +35,7 @@ export type CurrentUser = {
   roles: string[]
   scopes: string[]
   center?: string | null
+  sourceMode?: string | null
   jobRole?: string | null
   positionIds?: string[] | null
   actor?: { ccgid: string; displayName: string } | null
@@ -69,6 +70,7 @@ function userFromDevIdentity(): CurrentUser | null {
     roles: [role],
     scopes: ['TIMESHEET', 'SELF'],
     center: identity.center ?? null,
+    sourceMode: null,
     jobRole: null,
     positionIds: [],
     actor: { ccgid, displayName },
@@ -91,6 +93,7 @@ export const useSessionStore = defineStore('session', () => {
   const displayName = computed(() => user.value?.displayName ?? '')
   const ccgid = computed(() => user.value?.ccgid ?? '')
   const email = computed(() => user.value?.email ?? '')
+  const sourceMode = computed(() => user.value?.sourceMode ?? null)
   const jobRole = computed(() => user.value?.jobRole ?? '')
   const positionIds = computed(() =>
     (user.value?.positionIds ?? []).map((id) => id.trim()).filter(Boolean).join(', '),
@@ -233,6 +236,7 @@ export const useSessionStore = defineStore('session', () => {
           displayName: me.ccgid === local.ccgid && me.displayName ? me.displayName : local.displayName,
           email: me.ccgid === local.ccgid && me.email ? me.email : local.email,
           center: me.ccgid === local.ccgid && me.center ? me.center : local.center,
+          sourceMode: me.ccgid === local.ccgid && me.sourceMode ? me.sourceMode : local.sourceMode,
           jobRole: me.ccgid === local.ccgid && me.jobRole ? me.jobRole : local.jobRole,
           positionIds: me.ccgid === local.ccgid ? (me.positionIds ?? []) : local.positionIds,
           roles: me.ccgid === local.ccgid && me.roles?.length ? me.roles : local.roles,
@@ -315,6 +319,7 @@ export const useSessionStore = defineStore('session', () => {
     displayName,
     ccgid,
     email,
+    sourceMode,
     jobRole,
     positionIds,
     roles,

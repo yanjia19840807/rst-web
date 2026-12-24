@@ -35,6 +35,7 @@ import {
   useSupportQuery,
   useTeamSetupQuery,
 } from '../api/queries'
+import { preserveExerciseOriginQuery } from '../exerciseOrigin'
 import { FieldUnit, withUnit } from '../fieldUnits'
 import { deriveSlotPeriodLabel } from '../periodWindows'
 import { countHolidayTypes, DEFAULT_WEEKEND_CODE, normalizeWeekendCode, weekendCodeLabel } from '../weekendCodes'
@@ -810,7 +811,11 @@ async function confirmDelete() {
     })
     workspace?.dropDraft(props.scenarioId)
     toast.success('Scenario deleted.')
-    void router.push({ name: 'supervisor-exercise-detail', params: { id: props.exerciseId } })
+    void router.push({
+      name: 'supervisor-exercise-detail',
+      params: { id: props.exerciseId },
+      query: preserveExerciseOriginQuery(route.query),
+    })
   } catch (error) {
     toast.error(error instanceof Error ? error.message : 'Delete failed.')
   } finally {
@@ -821,6 +826,7 @@ async function confirmDelete() {
 const exerciseBackTo = computed(() => ({
   name: snapshotMode.value ? 'supervisor-exercise-snapshot' : 'supervisor-exercise-detail',
   params: { id: props.exerciseId },
+  query: preserveExerciseOriginQuery(route.query),
 }))
 
 function goBack() {

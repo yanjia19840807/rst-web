@@ -4,6 +4,7 @@ import TableTextLink from '@/components/TableTextLink.vue'
 defineProps<{
   name: string
   canInfo?: boolean
+  title?: string
 }>()
 
 const emit = defineEmits<{
@@ -13,5 +14,5 @@ const emit = defineEmits<{
 
 <template>
   <span v-if="!canInfo">{{ name }}</span>
-  <TableTextLink v-else title="Toolkit info" @click="emit('info')">{{ name }}</TableTextLink>
+  <TableTextLink v-else :title="title || 'Toolkit info'" @click="emit('info')">{{ name }}</TableTextLink>
 </template>

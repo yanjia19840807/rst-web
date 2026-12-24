@@ -8,6 +8,7 @@ import ListLoading from '@/components/ListLoading.vue'
 import TabStrip from '@/components/TabStrip.vue'
 import TablePager from '@/components/TablePager.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
+import { Card, CardContent } from '@/components/ui/card'
 import { COLUMN_LAYOUT } from '@/components/ui/data-table/columnSizingStorage'
 import { DataTable } from '@/components/ui/data-table'
 import { Input } from '@/components/ui/input'
@@ -471,7 +472,8 @@ async function download(file: SourceFile) {
 </script>
 
 <template>
-  <div class="grid min-w-0 gap-4">
+  <Card>
+    <CardContent class="grid min-w-0 gap-4">
     <Field class="w-fit">
         <FieldLabel>Center</FieldLabel>
       <div v-if="lockCenter" class="font-medium">{{ lockCenter }}</div>
@@ -684,5 +686,6 @@ async function download(file: SourceFile) {
         "
       />
     </template>
-  </div>
+    </CardContent>
+  </Card>
 </template>

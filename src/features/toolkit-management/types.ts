@@ -1,3 +1,4 @@
+import type { Holiday, SupportItem, TeamSetup } from '@/features/exercise-management/types/associatedData'
 import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/types'
 import type { AuditActor } from '@/lib/auditActor'
 
@@ -59,6 +60,19 @@ export interface HierarchyOption {
   pl3Name: string
 }
 
+export interface ToolkitScopeAgent {
+  ccgid: string
+  name: string
+  positionId: string
+}
+
+export interface ToolkitScopeAgentsView {
+  sourceMode: 'TIMESHEET' | 'MYHR_SKPI' | string
+  processInScope: boolean
+  emptyReason: 'NO_AGENTS' | 'PROCESS_OUT_OF_SCOPE' | null
+  agents: ToolkitScopeAgent[]
+}
+
 /** One supervisor position can own multiple PL3s; the select value must include both. */
 export function hierarchyOptionKey(
   item: Pick<HierarchyOption, 'supervisorPositionId' | 'pl3Code'>,
@@ -116,4 +130,51 @@ export interface ToolkitListView {
   carriers: string[]
   sites: string[]
   customerCountries: string[]
+}
+
+export interface ToolkitExerciseRef {
+  id: string
+  exerciseCode: string
+  sizingMonth: string
+  workflowStatus: string
+  createdAt: string | null
+  submittedAt: string | null
+  validatedAt: string | null
+}
+
+export interface ToolkitMonthlyVolume {
+  month: string
+  actualVolume: number | null
+  commercialRatio: number | null
+}
+
+export interface ToolkitDailyVolume {
+  volumeDate: string
+  actualVolume: number | null
+  dailyAdjustmentRatio: number | null
+}
+
+export interface ToolkitSlotVolume {
+  slotStartAt: string
+  slotEndAt: string
+  actualVolume: number | null
+}
+
+export interface ToolkitLatestState {
+  sourceExercise: ToolkitExerciseRef | null
+  teamSetup: TeamSetup | null
+  support: SupportItem[]
+  holidays: Holiday[]
+  volumeSummary: {
+    monthlyCount: number
+    monthlyFrom: string | null
+    monthlyTo: string | null
+    dailyCount: number
+    dailyFrom: string | null
+    dailyTo: string | null
+  }
+  monthlyVolumes: ToolkitMonthlyVolume[]
+  dailyVolumes: ToolkitDailyVolume[]
+  slotVolumes: ToolkitSlotVolume[]
+  exercises: ToolkitExerciseRef[]
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="TData, TValue">
 import type { ColumnDef, ColumnSizingState, Header, VisibilityState } from '@tanstack/vue-table'
 import { FlexRender, getCoreRowModel, useVueTable } from '@tanstack/vue-table'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { CSSProperties, HTMLAttributes } from 'vue'
 
 import ListLoading from '@/components/ListLoading.vue'
@@ -28,6 +28,7 @@ import {
 import './types'
 
 const MAX_CONTENT_COLUMN_SIZE = 480
+const RESIZE_HANDLE_SIZE = 12
 
 const props = withDefaults(
   defineProps<{
@@ -86,16 +87,6 @@ const table = useVueTable({
   onColumnSizingChange: (updater) => valueUpdater(updater, columnSizing),
 })
 
-if (props.resizable && props.columnLayoutKey) {
-  const saved = readColumnSizes(props.columnLayoutKey)
-  const ids = table.getVisibleLeafColumns().map((column) => column.id)
-  if (ids.length > 0 && ids.every((id) => saved[id] != null)) {
-    const restored: ColumnSizingState = {}
-    for (const id of ids) restored[id] = saved[id]!
-    columnSizing.value = restored
-  }
-}
-
 const sized = computed(
   () => Boolean(props.resizable) && Object.keys(columnSizing.value).length > 0,
 )
@@ -135,38 +126,76 @@ function visibleColumnIds() {
   return table.getVisibleLeafColumns().map((column) => column.id)
 }
 
+function headerAlignClass(headerClass?: string) {
+  if (headerClass?.includes('text-right')) return 'justify-end text-right'
+  if (headerClass?.includes('text-center')) return 'justify-center text-center'
+  return undefined
+}
+
+function measureCloneWidth(cell: HTMLElement) {
+  const clone = cell.cloneNode(true) as HTMLElement
+  clone.style.position = 'absolute'
+  clone.style.visibility = 'hidden'
+  clone.style.pointerEvents = 'none'
+  clone.style.left = '-99999px'
+  clone.style.top = '0'
+  clone.style.width = 'max-content'
+  clone.style.minWidth = 'max-content'
+  clone.style.maxWidth = 'none'
+  clone.style.overflow = 'visible'
+  clone.style.whiteSpace = 'nowrap'
+  for (const node of clone.querySelectorAll<HTMLElement>('*')) {
+    node.style.overflow = 'visible'
+    node.style.maxWidth = 'none'
+    node.style.minWidth = 'max-content'
+    node.style.textOverflow = 'clip'
+    node.style.whiteSpace = 'nowrap'
+    node.style.width = 'max-content'
+  }
+  document.body.appendChild(clone)
+  const width = Math.ceil(clone.getBoundingClientRect().width)
+  clone.remove()
+  return Math.max(MIN_COLUMN_SIZE, width)
+}
+
+function columnCells(columnId: string) {
+  const root = tableRoot.value
+  if (!root) return []
+  return [...root.querySelectorAll<HTMLElement>(`[data-col-id="${CSS.escape(columnId)}"]`)]
+}
+
+function measureHeaderMinWidth(columnId: string) {
+  const header = columnCells(columnId).find((cell) => cell.tagName === 'TH')
+  if (!header) return MIN_COLUMN_SIZE
+  const extra = props.resizable ? RESIZE_HANDLE_SIZE : 0
+  return Math.max(MIN_COLUMN_SIZE, measureCloneWidth(header) + extra)
+}
+
 function measureHeaderWidths(): ColumnSizeMap {
-  const headers = table.getHeaderGroups()[0]?.headers ?? []
-  const cells = tableRoot.value ? [...tableRoot.value.querySelectorAll('thead th')] : []
   const measured: ColumnSizeMap = {}
-  headers.forEach((header, index) => {
-    const cell = cells[index]
-    const width = cell instanceof HTMLElement ? cell.getBoundingClientRect().width : 0
-    measured[header.column.id] = Math.max(MIN_COLUMN_SIZE, Math.round(width) || header.getSize())
-  })
+  for (const id of visibleColumnIds()) {
+    measured[id] = measureHeaderMinWidth(id)
+  }
   return measured
 }
 
 function measureContentWidth(columnId: string) {
-  const root = tableRoot.value
-  if (!root) return MIN_COLUMN_SIZE
-  const cells = root.querySelectorAll<HTMLElement>(`[data-col-id="${CSS.escape(columnId)}"]`)
-  let max = 0
-  cells.forEach((cell) => {
-    const content = cell.querySelector<HTMLElement>('[data-col-content]') ?? cell
-    const range = document.createRange()
-    range.selectNodeContents(content)
-    const rect = range.getBoundingClientRect()
-    const style = getComputedStyle(cell)
-    const extra =
-      parseFloat(style.paddingLeft) +
-      parseFloat(style.paddingRight) +
-      parseFloat(style.borderLeftWidth) +
-      parseFloat(style.borderRightWidth)
-    max = Math.max(max, rect.width + extra)
-  })
-  if (!max) return MIN_COLUMN_SIZE
-  return Math.max(MIN_COLUMN_SIZE, Math.min(MAX_CONTENT_COLUMN_SIZE, Math.round(max)))
+  const headerMin = measureHeaderMinWidth(columnId)
+  let max = headerMin
+  for (const cell of columnCells(columnId)) {
+    if (cell.tagName === 'TH') continue
+    max = Math.max(max, Math.min(MAX_CONTENT_COLUMN_SIZE, measureCloneWidth(cell)))
+  }
+  return Math.max(headerMin, max)
+}
+
+function atLeastHeaderWidths(sizes: ColumnSizeMap): ColumnSizeMap {
+  const next: ColumnSizeMap = {}
+  for (const id of visibleColumnIds()) {
+    const size = sizes[id]
+    next[id] = Math.max(measureHeaderMinWidth(id), size ?? MIN_COLUMN_SIZE)
+  }
+  return next
 }
 
 function applySavedSizes() {
@@ -183,7 +212,7 @@ function applySavedSizes() {
   }
   const merged = mergeColumnSizes(ids, saved, measured, releasedColumns)
   if (!merged) return
-  columnSizing.value = merged
+  columnSizing.value = atLeastHeaderWidths(merged)
 }
 
 function persistSizes() {
@@ -209,7 +238,10 @@ function seedColumnSizes(event: Event) {
   headers.forEach((header, index) => {
     const cell = row.children.item(index)
     const measured = cell instanceof HTMLElement ? cell.getBoundingClientRect().width : 0
-    next[header.column.id] = Math.max(MIN_COLUMN_SIZE, Math.round(measured) || header.getSize())
+    next[header.column.id] = Math.max(
+      measureHeaderMinWidth(header.column.id),
+      Math.round(measured) || header.getSize(),
+    )
   })
   columnSizing.value = next
   initialSizing.value = { ...next }
@@ -277,12 +309,14 @@ function resetColumnSize(columnId: string) {
 }
 
 onMounted(() => {
-  applySavedSizes()
+  void nextTick(() => applySavedSizes())
 })
 
 watch(
   () => visibleColumnIds().join('\0'),
-  () => applySavedSizes(),
+  () => {
+    void nextTick(() => applySavedSizes())
+  },
   { flush: 'post' },
 )
 
@@ -357,7 +391,10 @@ const colCount = computed(() => {
               data-col-content
               :class="
                 sized
-                  ? 'flex w-full min-w-0 items-center overflow-hidden [&_button]:max-w-full [&_button]:min-w-0 [&_button]:shrink [&_button]:overflow-hidden [&_button>span]:min-w-0 [&_button>span]:truncate'
+                  ? cn(
+                      'flex w-full min-w-0 items-center overflow-hidden [&_button]:max-w-full [&_button]:min-w-0 [&_button]:shrink [&_button]:overflow-hidden [&_button>span]:min-w-0 [&_button>span]:truncate',
+                      headerAlignClass(header.column.columnDef.meta?.headerClass),
+                    )
                   : 'contents'
               "
             >

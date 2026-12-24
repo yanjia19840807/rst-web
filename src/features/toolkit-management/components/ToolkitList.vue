@@ -3,7 +3,6 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
-import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import PageActions from '@/components/PageActions.vue'
 import QueryPanel from '@/components/QueryPanel.vue'
 import TablePager from '@/components/TablePager.vue'
@@ -17,14 +16,13 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 
 import CreateExerciseDialog from '@/features/exercise-management/components/CreateExerciseDialog.vue'
-import ToolkitInfoDialog from '@/features/exercise-management/components/ToolkitInfoDialog.vue'
-import { snapshotFromToolkit } from '@/features/exercise-management/snapshotFromToolkit'
 import type { Exercise } from '@/features/exercise-management/types'
-import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/types'
 
 import { toolkitApi } from '../api'
 import { useManagedToolkitsQuery } from '../api/queries'
 import type { SupervisorToolkit, ToolkitListQuery } from '../types'
+import type { ToolkitExportSection } from '../exportSections'
+import ExportToolkitDialog from './ExportToolkitDialog.vue'
 import { createToolkitColumns, TOOLKIT_TEXT_SORT_COLUMNS } from './toolkitColumns'
 
 const router = useRouter()
@@ -84,9 +82,6 @@ const exportOpen = ref(false)
 const createOpen = ref(false)
 const createToolkit = ref<SupervisorToolkit | null>(null)
 const createToolkits = computed(() => (createToolkit.value ? [createToolkit.value] : []))
-const toolkitInfoOpen = ref(false)
-const toolkitSnapshot = ref<Exercise['snapshot'] | null>(null)
-const toolkitAlignment = ref<TimesheetAlignmentView | null>(null)
 
 function applySearch() {
   Object.assign(applied, { ...draft })
@@ -136,15 +131,13 @@ const columns = computed(() =>
         name: 'supervisor-toolkit-edit',
         params: { id },
       }),
-    onToolkitInfo: openToolkitInfo,
+    onToolkitInfo: (toolkit) =>
+      void router.push({
+        name: 'supervisor-toolkit-detail',
+        params: { id: toolkit.id },
+      }),
   }),
 )
-
-function openToolkitInfo(toolkit: SupervisorToolkit) {
-  toolkitSnapshot.value = snapshotFromToolkit(toolkit)
-  toolkitAlignment.value = toolkit.alignment ?? null
-  toolkitInfoOpen.value = true
-}
 
 function createExercise(toolkit: SupervisorToolkit) {
   if (toolkit.outOfSync || toolkit.enabled === false) return
@@ -163,12 +156,12 @@ function requestExport(toolkit: SupervisorToolkit) {
   exportOpen.value = true
 }
 
-async function confirmExport() {
+async function confirmExport(sections: ToolkitExportSection[]) {
   const toolkit = exportTarget.value
   if (!toolkit || exportingId.value) return
   exportingId.value = toolkit.id
   try {
-    const result = await toolkitApi.exportWorkbook(toolkit.id)
+    const result = await toolkitApi.exportWorkbook(toolkit.id, sections)
     const url = URL.createObjectURL(result.blob)
     const anchor = document.createElement('a')
     anchor.href = url
@@ -325,22 +318,9 @@ async function confirmExport() {
       @created="onCreated"
     />
 
-    <ToolkitInfoDialog
-      v-model:open="toolkitInfoOpen"
-      :snapshot="toolkitSnapshot"
-      :alignment="toolkitAlignment"
-    />
-
-    <ConfirmDialog
+    <ExportToolkitDialog
       v-model:open="exportOpen"
-      title="Export Toolkit"
-      :description="
-        exportTarget
-          ? `Download the Excel workbook for ${exportTarget.name}?`
-          : 'Download the Excel workbook?'
-      "
-      confirm-label="Export"
-      confirm-variant="default"
+      :toolkit-name="exportTarget?.name"
       :pending="Boolean(exportingId)"
       @confirm="confirmExport"
     />

@@ -380,19 +380,19 @@ async function onImportFile(event: Event) {
       </div>
 
       <div class="min-w-0 overflow-x-auto rounded-md border">
-        <Table class="table-fixed">
+        <Table class="w-max min-w-full table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead class="w-[12%]">Category</TableHead>
-              <TableHead class="w-[18%]">Activity</TableHead>
-              <TableHead class="w-[8%]">Frequency</TableHead>
-              <TableHead class="w-[8%] text-right">Volume</TableHead>
-              <TableHead class="w-[7%]">UOM</TableHead>
-              <TableHead class="w-[8%] text-right">Mins / unit</TableHead>
-              <TableHead class="w-[9%] text-right">Hours / year</TableHead>
-              <TableHead class="w-[6%] text-right">FTE</TableHead>
-              <TableHead>Comments</TableHead>
-              <TableHead v-if="!readOnly" class="w-[11%] text-right">Action</TableHead>
+              <TableHead class="min-w-max">Category</TableHead>
+              <TableHead class="min-w-max">Activity</TableHead>
+              <TableHead class="min-w-max">Frequency</TableHead>
+              <TableHead class="min-w-max text-right">Volume</TableHead>
+              <TableHead class="min-w-max">UOM</TableHead>
+              <TableHead class="min-w-max text-right">Mins / unit</TableHead>
+              <TableHead class="min-w-max text-right">Hours / year</TableHead>
+              <TableHead class="min-w-max text-right">FTE</TableHead>
+              <TableHead class="min-w-max">Comments</TableHead>
+              <TableHead v-if="!readOnly" class="min-w-max text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

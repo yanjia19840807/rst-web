@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { GripVertical } from '@lucide/vue'
-import { computed, ref, watch } from 'vue'
-import { VueDraggable } from 'vue-draggable-plus'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useDraggable } from 'vue-draggable-plus'
 import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -47,6 +47,16 @@ const deleteOpen = ref(false)
 const pendingDelete = ref<SupportCategoryAdminRow | null>(null)
 const localRows = ref<SupportCategoryAdminRow[]>([])
 const orderSnapshot = ref<string[]>([])
+const rowsBody = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
+const rowsEl = ref<HTMLElement | null>(null)
+const drag = useDraggable(rowsEl, localRows, {
+  immediate: false,
+  animation: 180,
+  handle: '.drag-handle',
+  disabled: true,
+  ghostClass: 'bg-muted/50',
+  onEnd: onDragEnd,
+})
 
 const loading = computed(() => pageQuery.isPending.value && !pageQuery.data.value)
 const saving = computed(
@@ -67,6 +77,36 @@ watch(
   },
   { immediate: true },
 )
+
+function resolveRowsElement() {
+  const value = rowsBody.value
+  if (!value) return null
+  if (value instanceof HTMLElement) return value
+  return value.$el instanceof HTMLElement ? value.$el : null
+}
+
+async function bindDrag() {
+  await nextTick()
+  rowsEl.value = resolveRowsElement()
+  if (!rowsEl.value || loading.value) {
+    drag.destroy()
+    return
+  }
+  drag.start()
+  drag.option('disabled', dragDisabled.value)
+}
+
+watch(
+  [loading, dragDisabled, rowsBody],
+  () => {
+    void bindDrag()
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => {
+  drag.destroy()
+})
 
 watch(
   () => pageQuery.isError.value,
@@ -242,16 +282,7 @@ async function saveUpdate(
               </TableCell>
             </TableRow>
           </TableBody>
-          <VueDraggable
-            v-model="localRows"
-            tag="tbody"
-            handle=".drag-handle"
-            :animation="180"
-            :disabled="dragDisabled"
-            ghost-class="bg-muted/50"
-            class="[&_tr:last-child]:border-0"
-            @end="onDragEnd"
-          >
+          <TableBody ref="rowsBody">
             <TableRow
               v-for="row in localRows"
               :key="row.id"
@@ -320,7 +351,7 @@ async function saveUpdate(
                 </TableCell>
               </template>
             </TableRow>
-          </VueDraggable>
+          </TableBody>
           <TableBody v-if="!localRows.length && !adding">
             <TableRow>
               <TableCell

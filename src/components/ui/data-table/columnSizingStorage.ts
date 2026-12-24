@@ -33,6 +33,11 @@ export const COLUMN_LAYOUT = {
   referentialCountries: 'referential-countries',
   referentialMappings: 'referential-mappings',
   auditEvents: 'audit-events',
+  toolkitAssociatedSupport: 'toolkit-associated-support',
+  toolkitAssociatedCalendar: 'toolkit-associated-calendar',
+  toolkitAssociatedMonthlyVolume: 'toolkit-associated-monthly-volume',
+  toolkitAssociatedDailyVolume: 'toolkit-associated-daily-volume',
+  toolkitAssociatedSlotVolume: 'toolkit-associated-slot-volume',
 } as const
 
 export type ColumnSizeMap = Record<string, number>

@@ -24,6 +24,7 @@ import { fieldErrors } from '@/lib/fieldErrors'
 import { formErrorText } from '@/lib/formErrorText'
 import TimesheetAlignmentAlert from '@/features/timesheet-alignment/components/TimesheetAlignmentAlert.vue'
 import { formatHc } from '@/lib/hcFormat'
+import { freezeSyncHint } from '@/lib/sourceCopy'
 import type { SupervisorToolkit } from '@/features/toolkit-management/types'
 import { showOperationNotices } from '@/composables/useOperationNotices'
 import { useContextTimeZone } from '@/composables/useContextTimeZone'
@@ -99,7 +100,9 @@ const infoRows = computed(() => {
     const sync = freezeSyncDate.value
     rows.push({
       label: 'Delivery HC to freeze',
-      value: sync ? `${freezeHc.value} (ACTIVE Monthly sync ${sync})` : freezeHc.value,
+      value: sync
+        ? `${freezeHc.value} (${freezeSyncHint(sync)})`
+        : freezeHc.value,
     })
   }
   return rows
@@ -232,7 +235,6 @@ const create = handleSubmit(
 
   <ToolkitInfoDialog
     v-model:open="toolkitInfoOpen"
-    show-delivery-hc
     :snapshot="toolkitSnapshot"
     :alignment="selectedToolkit?.alignment"
   />

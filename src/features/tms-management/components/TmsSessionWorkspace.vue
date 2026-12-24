@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 import { consumeSessionExpiredRecovery } from '@/auth/sso'
 import { useSessionStore } from '@/auth/session'
+import { noMatchingToolkitHint } from '@/lib/sourceCopy'
 
 import { useTmsSessionMutations } from '../api/mutations'
 import {
@@ -58,7 +59,8 @@ watch(
 const mutations = useTmsSessionMutations()
 const sessionStore = useTmsSessionStore()
 const { currentSession } = storeToRefs(sessionStore)
-const { ccgid } = storeToRefs(useSessionStore())
+const session = useSessionStore()
+const { ccgid } = storeToRefs(session)
 const { formattedElapsed } = useTmsTimer(currentSession)
 
 const defaultFormValues = (): SessionFormValues => ({
@@ -483,7 +485,7 @@ function endFromRecovery() {
       <TriangleAlert />
       <AlertTitle>No matching Toolkit</AlertTitle>
       <AlertDescription>
-        No active Toolkit matches your current ACTIVE Timesheet assignment.
+        {{ noMatchingToolkitHint() }}
       </AlertDescription>
     </Alert>
 

@@ -38,6 +38,7 @@ import type { ApprovalDetailView } from '@/features/approval/types'
 import { reportList, reportSourceFrom } from '@/features/governance-reports/reportSubmission'
 import { submittedDetailsBreadcrumbs } from '@/navigation/breadcrumbs'
 import { usePageBreadcrumb } from '@/navigation/pageBreadcrumb'
+import { toolkitDetailLocation, toolkitOriginId } from '../exerciseOrigin'
 
 import {
   useCycleTimeActiveQuery,
@@ -212,15 +213,21 @@ const queueLocation = computed(() =>
 const queueBackLabel = computed(() =>
   approvalQueueBackLabel(route.query.tab, workspace.value?.mode),
 )
+const originToolkitId = computed(() => toolkitOriginId(route.query))
 const backLabel = computed(() => {
   if (report.value) return report.value.backLabel
   if (isApprover.value) return queueBackLabel.value
+  if (originToolkitId.value) return 'Back to Toolkit'
   return exerciseListBackLabel(exercise.value?.workflowStatus ?? details.value?.workflowStatus)
 })
 
 function goBack() {
   if (report.value) {
     void router.push({ name: report.value.listName })
+    return
+  }
+  if (!isApprover.value && originToolkitId.value) {
+    void router.push(toolkitDetailLocation(originToolkitId.value))
     return
   }
   void router.push(
@@ -237,6 +244,7 @@ usePageBreadcrumb(
       workflowStatus: exercise.value?.workflowStatus ?? details.value?.workflowStatus,
       queueTab: route.query.tab,
       workspaceMode: workspace.value?.mode,
+      query: route.query,
       list: report.value
         ? { label: report.value.listLabel, to: { name: report.value.listName } }
         : undefined,

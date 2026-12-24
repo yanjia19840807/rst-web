@@ -197,18 +197,13 @@ function emptyMessage() {
       : 'No Center is configured.'
   }
   if (!center.value) return 'Current identity has no Center.'
-  if (page.value?.sourceMode === 'MYHR_SKPI' && !page.value.dailyAvailable) {
-    return 'No current MyHR people are available for this Center.'
-  }
   if (page.value && !page.value.dailyAvailable) {
-    return 'No ACTIVE Daily Timesheet snapshot is available.'
+    return 'No current organization data is available for this Center.'
   }
   if (page.value && !page.value.monthlyAvailable) {
-    return 'No ACTIVE Monthly Timesheet snapshot is available.'
+    return 'No current process list is available for this Center.'
   }
-  return page.value?.sourceMode === 'MYHR_SKPI'
-    ? 'This Center has no GBS Domain in the current SKPI file.'
-    : 'This Center has no GBS Domain in the ACTIVE Monthly Timesheet.'
+  return 'This Center has no GBS Domain in the current process list.'
 }
 
 function onCenterChange(next: unknown) {
@@ -353,11 +348,7 @@ async function confirmSave() {
                 v-if="!page.domains.length"
                 class="py-6 text-center text-sm text-muted-foreground"
               >
-                {{
-                  page.sourceMode === 'MYHR_SKPI'
-                    ? 'This Center has no GBS Domain in the current SKPI file.'
-                    : 'This Center has no GBS Domain in the ACTIVE Monthly Timesheet.'
-                }}
+                This Center has no GBS Domain in the current process list.
               </p>
               <Table v-else class="table-fixed">
                 <TableHeader>

@@ -104,6 +104,16 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/supervisor/toolkits/:id',
+    name: 'supervisor-toolkit-detail',
+    component: () => import('@/pages/supervisor/ToolkitDetailPage.vue'),
+    meta: {
+      title: 'Toolkit',
+      subtitle: 'Read-only Toolkit configuration, latest Associated Data, and related Exercises.',
+      roles: ['supervisor'],
+    },
+  },
+  {
     path: '/supervisor/exercises',
     name: 'supervisor-exercises',
     component: () => import('@/pages/supervisor/ExerciseManagementPage.vue'),
@@ -367,7 +377,7 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Email notifications',
       subtitle:
-        'Choose which RST mail this role should receive. Mail is sent to the address on your Timesheet person row.',
+        'Choose which RST mail this role should receive. Mail is sent to the address on your organization record.',
     },
   },
   {

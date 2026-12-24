@@ -25,7 +25,10 @@ export const toolkitQueryKeys = {
       query.direction ?? '',
     ] as const,
   detail: (id: string) => [...toolkitQueryKeys.all, 'detail', id] as const,
+  latestState: (id: string) => [...toolkitQueryKeys.all, 'latest-state', id] as const,
   hierarchy: () => [...toolkitQueryKeys.all, 'hierarchy'] as const,
+  scopeAgents: (center: string, supervisorPositionId: string, pl3Code: string) =>
+    [...toolkitQueryKeys.all, 'scope-agents', center, supervisorPositionId, pl3Code] as const,
   candidates: (
     scope: 'catalog' | 'lines',
     pl3Code: string,
@@ -62,10 +65,39 @@ export function useToolkitQuery(id: MaybeRefOrGetter<string | undefined>) {
   })
 }
 
+export function useToolkitLatestStateQuery(id: MaybeRefOrGetter<string | undefined>) {
+  const toolkitId = computed(() => toValue(id))
+  return useQuery({
+    queryKey: computed(() => toolkitQueryKeys.latestState(toolkitId.value ?? '')),
+    queryFn: () => toolkitApi.latestState(toolkitId.value!),
+    enabled: computed(() => Boolean(toolkitId.value)),
+  })
+}
+
 export function useToolkitHierarchyQuery() {
   return useQuery({
     queryKey: toolkitQueryKeys.hierarchy(),
     queryFn: toolkitApi.hierarchy,
+  })
+}
+
+export function useToolkitScopeAgentsQuery(
+  center: MaybeRefOrGetter<string>,
+  supervisorPositionId: MaybeRefOrGetter<string>,
+  pl3Code: MaybeRefOrGetter<string>,
+) {
+  const resolvedCenter = computed(() => toValue(center))
+  const resolvedPosition = computed(() => toValue(supervisorPositionId))
+  const resolvedPl3 = computed(() => toValue(pl3Code))
+  return useQuery({
+    queryKey: computed(() =>
+      toolkitQueryKeys.scopeAgents(resolvedCenter.value, resolvedPosition.value, resolvedPl3.value),
+    ),
+    queryFn: () =>
+      toolkitApi.scopeAgents(resolvedCenter.value, resolvedPosition.value, resolvedPl3.value),
+    enabled: computed(
+      () => Boolean(resolvedCenter.value && resolvedPosition.value && resolvedPl3.value),
+    ),
   })
 }
 

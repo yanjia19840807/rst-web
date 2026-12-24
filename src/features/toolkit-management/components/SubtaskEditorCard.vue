@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { Info } from '@lucide/vue'
 import { computed, nextTick, ref } from 'vue'
 import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { fieldErrors } from '@/lib/fieldErrors'
 import {
@@ -226,10 +228,13 @@ function applyToolkit(toolkit: SupervisorToolkit) {
             Yes
           </label>
         </div>
-        <FieldDescription>
-          Yes: SYSTEM baseline is the sum of each subtask's median.
-          No: SYSTEM baseline is the median of all included sessions.
-        </FieldDescription>
+        <Alert variant="info">
+          <Info />
+          <AlertDescription>
+            Yes: SYSTEM baseline is the sum of each subtask's median.
+            No: SYSTEM baseline is the median of all included sessions.
+          </AlertDescription>
+        </Alert>
       </Field>
       <div class="grid gap-2">
         <div class="flex justify-end">

@@ -96,35 +96,37 @@ async function commit() {
       </DialogHeader>
       <div class="min-h-0 flex-1 overflow-auto px-5 py-4">
         <ListLoading v-if="centersQuery.isPending.value && !rows.length" />
-        <Table v-else>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Center</TableHead>
-              <TableHead>Source</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="row in rows" :key="row.center">
-              <TableCell class="font-medium">{{ row.center }}</TableCell>
-              <TableCell>
-                <NativeSelect
-                  :model-value="drafts[row.center] ?? row.pendingMode ?? row.mode"
-                  class="w-[180px]"
-                  @update:model-value="drafts[row.center] = String($event) as CenterSourceMode"
-                >
-                  <option value="TIMESHEET">Timesheet</option>
-                  <option value="MYHR_SKPI">MyHR + SKPI</option>
-                </NativeSelect>
-                <p
-                  v-if="row.pendingMode && (drafts[row.center] ?? row.pendingMode) === row.pendingMode"
-                  class="mt-1 text-xs text-muted-foreground"
-                >
-                  Pending. Still reading {{ row.mode === 'TIMESHEET' ? 'Timesheet' : 'MyHR + SKPI' }}.
-                </p>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <div v-else class="min-w-0 overflow-x-auto rounded-lg border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Center</TableHead>
+                <TableHead>Source</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-for="row in rows" :key="row.center">
+                <TableCell class="font-medium">{{ row.center }}</TableCell>
+                <TableCell>
+                  <NativeSelect
+                    :model-value="drafts[row.center] ?? row.pendingMode ?? row.mode"
+                    class="w-[180px]"
+                    @update:model-value="drafts[row.center] = String($event) as CenterSourceMode"
+                  >
+                    <option value="TIMESHEET">Timesheet</option>
+                    <option value="MYHR_SKPI">MyHR + SKPI</option>
+                  </NativeSelect>
+                  <p
+                    v-if="row.pendingMode && (drafts[row.center] ?? row.pendingMode) === row.pendingMode"
+                    class="mt-1 text-xs text-muted-foreground"
+                  >
+                    Pending. Still reading {{ row.mode === 'TIMESHEET' ? 'Timesheet' : 'MyHR + SKPI' }}.
+                  </p>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
       </div>
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3 sm:items-center">
         <p class="text-left text-sm text-muted-foreground sm:mr-auto sm:max-w-xs">

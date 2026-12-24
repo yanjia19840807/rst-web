@@ -47,6 +47,10 @@ describe('breadcrumbsForRoute', () => {
       { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
       { label: 'Edit Toolkit' },
     ])
+    expect(breadcrumbsForRoute({ name: 'supervisor-toolkit-detail' })).toEqual([
+      { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
+      { label: 'Toolkit' },
+    ])
   })
 })
 
@@ -75,6 +79,30 @@ describe('exerciseDetailBreadcrumbs', () => {
     ).toEqual(['Exercises', 'Exercise', 'Peak week'])
   })
 
+  it('returns an exercise opened from Toolkit detail to that Toolkit', () => {
+    expect(
+      exerciseDetailBreadcrumbs({
+        exerciseId: 'ex-1',
+        snapshot: false,
+        scenarioId: 'sc-1',
+        scenarioLabel: 'Peak week',
+        query: { from: 'toolkit', toolkitId: 'tk-1' },
+      }),
+    ).toEqual([
+      { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
+      { label: 'Toolkit', to: { name: 'supervisor-toolkit-detail', params: { id: 'tk-1' } } },
+      {
+        label: 'Exercise',
+        to: {
+          name: 'supervisor-exercise-detail',
+          params: { id: 'ex-1' },
+          query: { from: 'toolkit', toolkitId: 'tk-1' },
+        },
+      },
+      { label: 'Peak week' },
+    ])
+  })
+
   it('returns a report submission review to the list that opened it', () => {
     expect(
       breadcrumbsForRoute({
@@ -101,6 +129,19 @@ describe('exerciseDetailBreadcrumbs', () => {
 })
 
 describe('submittedDetailsBreadcrumbs', () => {
+  it('returns a submitted exercise opened from Toolkit detail to that Toolkit', () => {
+    expect(
+      submittedDetailsBreadcrumbs({
+        approver: false,
+        query: { from: 'toolkit', toolkitId: 'tk-1' },
+      }),
+    ).toEqual([
+      { label: 'Toolkits', to: { name: 'supervisor-toolkits' } },
+      { label: 'Toolkit', to: { name: 'supervisor-toolkit-detail', params: { id: 'tk-1' } } },
+      { label: 'Submitted Exercise Details' },
+    ])
+  })
+
   it('follows the approval queue tab that opened the review', () => {
     expect(
       submittedDetailsBreadcrumbs({

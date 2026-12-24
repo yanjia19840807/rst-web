@@ -62,6 +62,7 @@ describe('allowsRoute', () => {
 
   it('lets Supervisor open toolkit child routes', () => {
     expect(allowsRoute(route('/supervisor/toolkits/new', ['supervisor']), ['SUPERVISOR'])).toBe(true)
+    expect(allowsRoute(route('/supervisor/toolkits/abc', ['supervisor']), ['SUPERVISOR'])).toBe(true)
     expect(allowsRoute(route('/approver/dashboard', ['approver', 'ho']), ['SUPERVISOR'])).toBe(false)
   })
 })

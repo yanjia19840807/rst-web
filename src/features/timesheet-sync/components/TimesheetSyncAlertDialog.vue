@@ -81,9 +81,9 @@ async function onSave() {
         </DialogDescription>
       </DialogHeader>
 
-      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+      <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <ListLoading v-if="alertQuery.isPending.value && !alertQuery.data.value" />
-        <FieldGroup v-else-if="!alertQuery.isError.value">
+        <FieldGroup v-else-if="!alertQuery.isError.value" class="rounded-lg border bg-card p-4">
           <Field orientation="horizontal">
             <input
               id="timesheet-alert-enabled"

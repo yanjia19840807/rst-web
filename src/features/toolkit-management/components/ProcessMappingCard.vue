@@ -8,6 +8,8 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { fieldErrors } from '@/lib/fieldErrors'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
+import { processMappingHint } from '@/lib/sourceCopy'
+
 import { hierarchyOptionKey, type HierarchyOption } from '../types'
 
 const name = defineModel<string>('name', { required: true })
@@ -54,7 +56,7 @@ const pl3Selection = computed({
       <div>
         <CardTitle>Process Mapping</CardTitle>
         <p class="mt-1 text-xs text-muted-foreground">
-          Map this toolkit to Timesheet hierarchy, customer countries, and Shared KPI split.
+          {{ processMappingHint() }}
         </p>
       </div>
     </CardHeader>

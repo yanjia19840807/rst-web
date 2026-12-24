@@ -56,7 +56,7 @@ const issues = computed<TimesheetSyncIssue[]>(() => {
       {
         id: `${header.id}-run-error`,
         code: header.errorCode || 'FAILED',
-        message: header.errorMessage || 'Timesheet sync failed.',
+        message: header.errorMessage || failedRunMessage(header.kind),
         empCcgid: null,
         positionId: null,
         pl3Code: null,
@@ -89,6 +89,12 @@ async function downloadFile() {
   } finally {
     downloadPending.value = false
   }
+}
+
+function failedRunMessage(kind: string | null | undefined) {
+  if (kind === 'MYHR') return 'MyHR sync failed.'
+  if (kind === 'SHARED_KPI') return 'SKPI sync failed.'
+  return 'Timesheet sync failed.'
 }
 
 function displayIssueMessage(issue: TimesheetSyncIssue) {

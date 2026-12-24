@@ -12,6 +12,7 @@ export interface TimesheetAlignmentView {
   currentMonthlySyncDate: string | null
   currentDeliveryHc: number | string | null
   lines: TimesheetAlignmentLine[]
+  sourceMode?: string | null
 }
 
 export function missingAlignmentLines(alignment?: TimesheetAlignmentView | null) {

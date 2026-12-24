@@ -23,6 +23,7 @@ import ToolkitInfoPanel from '@/features/exercise-management/components/ToolkitI
 import { snapshotFromToolkit } from '@/features/exercise-management/snapshotFromToolkit'
 import { useToolkitQuery } from '@/features/toolkit-management/api/queries'
 import { distinctCommaTokens } from '@/lib/commaTokens'
+import { agentToolkitScopeHint } from '@/lib/sourceCopy'
 
 import type { Toolkit } from '../types'
 import { AGENT_TOOLKIT_TEXT_SORT_COLUMNS, createAgentToolkitColumns } from './agentToolkitColumns'
@@ -224,7 +225,7 @@ function clearFilters() {
           {{
             selectedToolkitId
               ? 'Read-only Process Mapping, Shared KPI Scope Split, and Subtasks.'
-              : 'Toolkits authorized by your current ACTIVE Timesheet assignment.'
+              : agentToolkitScopeHint()
           }}
         </DialogDescription>
       </DialogHeader>

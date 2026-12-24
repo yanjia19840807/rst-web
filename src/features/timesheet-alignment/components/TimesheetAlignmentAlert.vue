@@ -4,6 +4,7 @@ import { computed } from 'vue'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { formatHc } from '@/lib/hcFormat'
+import { currentHcSource, currentScopeSnapshot } from '@/lib/sourceCopy'
 
 import {
   formatKpiLine,
@@ -25,6 +26,8 @@ const props = withDefaults(
   },
 )
 
+const snapshotName = currentScopeSnapshot()
+const hcSource = currentHcSource()
 const missing = computed(() => missingAlignmentLines(props.alignment))
 const structural = computed(() => Boolean(props.alignment?.structuralDrift))
 const currentHc = computed(() => props.alignment?.currentDeliveryHc)
@@ -41,20 +44,20 @@ const hcChanged = computed(() => {
 const title = computed(() => {
   if (structural.value && props.audience === 'create') return 'Reconfigure this Toolkit first'
   if (structural.value && props.audience === 'toolkit') {
-    return 'This Toolkit is out of sync with the ACTIVE Monthly Timesheet'
+    return `This Toolkit is out of sync with the ${snapshotName}`
   }
-  if (structural.value) return 'Scope no longer matches the ACTIVE Monthly Timesheet'
+  if (structural.value) return `Scope no longer matches the ${snapshotName}`
   return 'Frozen Delivery HC'
 })
 
 const lead = computed(() => {
   if (!structural.value) {
-    return `This exercise froze ${formatHc(props.frozenDeliveryHc, 2)}. Current Monthly Timesheet is ${formatHc(currentHc.value, 2)} (sync ${currentDate.value}). The exercise keeps the frozen value.`
+    return `This exercise froze ${formatHc(props.frozenDeliveryHc, 2)}. Current ${hcSource} is ${formatHc(currentHc.value, 2)} (sync ${currentDate.value}). The exercise keeps the frozen value.`
   }
   const count = missing.value.length
   const lines = count
     ? `${count} Shared KPI ${count === 1 ? 'line is' : 'lines are'} no longer in the snapshot.`
-    : 'The Supervisor position or PL3 is no longer in the ACTIVE Monthly Timesheet.'
+    : `The Supervisor position or PL3 is no longer in the ${snapshotName}.`
   if (props.audience === 'toolkit') {
     return `${lines} Remove or replace them before saving.`
   }
