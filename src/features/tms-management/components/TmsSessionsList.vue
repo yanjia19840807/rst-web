@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
@@ -34,15 +34,9 @@ import TmsSessionsTable from './TmsSessionsTable.vue'
 const props = withDefaults(
   defineProps<{
     mode?: TmsListMode
-    embedded?: boolean
   }>(),
-  { mode: 'agent', embedded: false },
+  { mode: 'agent' },
 )
-
-const emit = defineEmits<{
-  open: [id: string]
-  toolkitInfo: [toolkitId: string]
-}>()
 
 const router = useRouter()
 const queryClient = useQueryClient()
@@ -102,18 +96,52 @@ const toggleTarget = ref<{ id: string; enabled: boolean } | null>(null)
 const toggleOpen = ref(false)
 const exportOpen = ref(false)
 const exporting = ref(false)
+const searching = ref(false)
 const toolkitInfoOpen = ref(false)
 const toolkitSnapshot = ref<Exercise['snapshot'] | null>(null)
 const toolkitAlignment = ref<TimesheetAlignmentView | null>(null)
 
+async function waitForSessionsFetch() {
+  await nextTick()
+  if (sessionsQuery.isFetching.value) {
+    await new Promise<void>((resolve) => {
+      const stop = watch(
+        () => sessionsQuery.isFetching.value,
+        (fetching) => {
+          if (fetching) return
+          stop()
+          resolve()
+        },
+        { immediate: true },
+      )
+    })
+    return
+  }
+  await sessionsQuery.refetch()
+}
+
+async function runSearch(apply: () => void) {
+  apply()
+  searching.value = true
+  try {
+    await waitForSessionsFetch()
+  } finally {
+    searching.value = false
+  }
+}
+
 function applySearch(values: TmsSessionFilterValues) {
-  Object.assign(applied, values)
-  pagination.page = 1
+  void runSearch(() => {
+    Object.assign(applied, values)
+    pagination.page = 1
+  })
 }
 
 function clearFilters() {
-  Object.assign(applied, emptyFilterValues())
-  pagination.page = 1
+  void runSearch(() => {
+    Object.assign(applied, emptyFilterValues())
+    pagination.page = 1
+  })
 }
 
 function openToggle(id: string) {
@@ -159,10 +187,6 @@ async function openToolkitInfo(session: TmsSession) {
     toast.error('Could not load toolkit info.')
     return
   }
-  if (props.embedded) {
-    emit('toolkitInfo', session.toolkitId)
-    return
-  }
   try {
     const toolkit = await queryClient.fetchQuery({
       queryKey: toolkitQueryKeys.detail(session.toolkitId),
@@ -177,10 +201,6 @@ async function openToolkitInfo(session: TmsSession) {
 }
 
 function openDetail(id: string) {
-  if (props.embedded) {
-    emit('open', id)
-    return
-  }
   void router.push({
     name: isSupervisor.value ? 'supervisor-session-detail' : 'agent-session-detail',
     params: { id },
@@ -189,22 +209,15 @@ function openDetail(id: string) {
 </script>
 
 <template>
-  <div :class="embedded ? 'flex min-h-0 min-w-0 flex-1 flex-col' : undefined">
-    <Card
-      :class="
-        embedded
-          ? 'min-h-0 flex-1 overflow-visible bg-transparent py-0 ring-0'
-          : undefined
-      "
-    >
-      <CardContent
-        :class="embedded ? 'flex min-h-0 flex-1 flex-col gap-3 px-0' : 'grid gap-4'"
-      >
+  <div>
+    <Card>
+      <CardContent class="grid gap-4">
         <TmsSessionFilters
           class="shrink-0"
           :show-team-filters="isSupervisor"
           :show-export="true"
           :exporting="exporting"
+          :searching="searching"
           :agents="teamAgentsQuery.data.value ?? []"
           :toolkits="visibleToolkits"
           @search="applySearch"
@@ -218,7 +231,6 @@ function openDetail(id: string) {
           :toggling-id="togglingId"
           :show-toolkit-info="true"
           :can-toggle-enabled="isSupervisor"
-          :fill="embedded"
           resizable
           :column-layout-key="
             isSupervisor
@@ -260,7 +272,6 @@ function openDetail(id: string) {
     />
 
     <ToolkitInfoDialog
-      v-if="!embedded"
       v-model:open="toolkitInfoOpen"
       :snapshot="toolkitSnapshot"
       :alignment="toolkitAlignment"

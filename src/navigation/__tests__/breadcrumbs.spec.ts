@@ -33,7 +33,7 @@ describe('breadcrumbsForRoute', () => {
 
   it('links session detail back to the list that owns it', () => {
     expect(breadcrumbsForRoute({ name: 'agent-session-detail' })).toEqual([
-      { label: 'My TMS', to: { name: 'agent-session' } },
+      { label: 'Completed Sessions', to: { name: 'agent-sessions' } },
       { label: 'TMS Session Detail' },
     ])
     expect(breadcrumbsForRoute({ name: 'supervisor-session-detail' })).toEqual([

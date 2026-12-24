@@ -15,7 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { mailAddressSource } from '@/lib/sourceCopy'
 import { breadcrumbsForRoute, withHomeCrumb } from '@/navigation/breadcrumbs'
-import { isAgentWorkspace, isMenuItemActive, menuItems } from '@/navigation/menu'
+import { isMenuItemActive, menuItems } from '@/navigation/menu'
 import { useBreadcrumbOverride } from '@/navigation/pageBreadcrumb'
 import { appVersion } from '@/version'
 import ThemeToggle from './ThemeToggle.vue'
@@ -89,7 +89,6 @@ watch(
 const visibleMenu = computed(() =>
   menuItems.filter((item) => session.hasPermission(item.permission)),
 )
-const compactWorkspace = computed(() => isAgentWorkspace(visibleMenu.value))
 
 const linkClass =
   'block rounded-md px-3 py-2.5 text-sm font-medium text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
@@ -100,8 +99,7 @@ const copyrightYear = new Date().getFullYear()
 
 <template>
   <div
-    class="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground"
-    :class="compactWorkspace ? undefined : 'lg:grid lg:grid-cols-[240px_minmax(0,1fr)]'"
+    class="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground lg:grid lg:grid-cols-[240px_minmax(0,1fr)]"
   >
     <div
       v-if="busy"
@@ -122,7 +120,6 @@ const copyrightYear = new Date().getFullYear()
     </a>
 
     <aside
-      v-if="!compactWorkspace"
       class="relative z-40 min-h-0 shrink-0 bg-sidebar text-sidebar-foreground lg:z-auto lg:h-full lg:overflow-y-auto"
     >
       <div
@@ -179,7 +176,6 @@ const copyrightYear = new Date().getFullYear()
         <div class="flex min-h-16 items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6">
           <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:gap-6">
             <Button
-              v-if="!compactWorkspace"
               type="button"
               variant="ghost"
               size="icon"
@@ -195,8 +191,7 @@ const copyrightYear = new Date().getFullYear()
             <RouterLink
               :to="session.homePath"
               aria-label="Right Sizing Tool"
-              class="flex shrink-0 items-center"
-              :class="compactWorkspace ? undefined : 'lg:hidden'"
+              class="flex shrink-0 items-center lg:hidden"
             >
               <span
                 class="relative grid size-9 place-items-center rounded-md bg-white text-sm text-brand-navy ring-1 ring-foreground/10 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-1 after:rounded-b-md after:bg-brand-red"

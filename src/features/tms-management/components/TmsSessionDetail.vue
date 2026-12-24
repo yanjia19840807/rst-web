@@ -3,24 +3,15 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 
-import { queryClient } from '@/api/query-client'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import DetailTable from '@/components/DetailTable.vue'
 import ListLoading from '@/components/ListLoading.vue'
 import PageActions from '@/components/PageActions.vue'
 import PageBackButton from '@/components/PageBackButton.vue'
-import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { joinCommaTokens } from '@/lib/commaTokens'
 import { formatInstantForCenter } from '@/lib/datetime'
-
-import ToolkitInfoDialog from '@/features/exercise-management/components/ToolkitInfoDialog.vue'
-import { snapshotFromToolkit } from '@/features/exercise-management/snapshotFromToolkit'
-import type { Exercise } from '@/features/exercise-management/types'
-import { toolkitApi } from '@/features/toolkit-management/api'
-import { toolkitQueryKeys } from '@/features/toolkit-management/api/queries'
-import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/types'
 
 import { useTmsSessionMutations } from '../api/mutations'
 import { useTmsSessionDetailQuery } from '../api/queries'
@@ -33,9 +24,8 @@ const props = withDefaults(
   defineProps<{
     sessionId: string
     mode?: TmsListMode
-    embedded?: boolean
   }>(),
-  { mode: 'agent', embedded: false },
+  { mode: 'agent' },
 )
 
 const router = useRouter()
@@ -63,9 +53,6 @@ const canToggleEnabled = computed(
 )
 const isEnabled = computed(() => session.value?.enabled !== false)
 const toggleOpen = ref(false)
-const toolkitInfoOpen = ref(false)
-const toolkitSnapshot = ref<Exercise['snapshot'] | null>(null)
-const toolkitAlignment = ref<TimesheetAlignmentView | null>(null)
 
 function cycleTimeLabel() {
   const item = session.value
@@ -95,7 +82,7 @@ const rows = computed(() => {
     })
   }
   base.push(
-    { key: 'toolkit', label: 'Toolkit', value: item.toolkitName },
+    { label: 'Toolkit', value: item.toolkitName },
     { label: 'GBS Center', value: item.center || '—' },
     { label: 'Domain', value: item.domain || '—' },
     { label: 'PL1', value: item.pl1 || '—' },
@@ -131,37 +118,18 @@ async function confirmToggle() {
   }
 }
 
-async function openToolkitInfo() {
-  const toolkitId = session.value?.toolkitId
-  if (!toolkitId) {
-    toast.error('Could not load toolkit info.')
-    return
-  }
-  try {
-    const toolkit = await queryClient.fetchQuery({
-      queryKey: toolkitQueryKeys.detail(toolkitId),
-      queryFn: () => toolkitApi.get(toolkitId),
-    })
-    toolkitSnapshot.value = snapshotFromToolkit(toolkit)
-    toolkitAlignment.value = toolkit.alignment ?? null
-    toolkitInfoOpen.value = true
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : 'Could not load toolkit info.')
-  }
-}
-
 function goBack() {
   void router.push({
-    name: isSupervisor.value ? 'supervisor-sessions' : 'agent-session',
+    name: isSupervisor.value ? 'supervisor-sessions' : 'agent-sessions',
   })
 }
 </script>
 
 <template>
   <div class="grid gap-4">
-    <PageActions v-if="!embedded">
+    <PageActions>
       <PageBackButton @click="goBack">
-        {{ isSupervisor ? 'Back to Team TMS' : 'Back to My TMS' }}
+        {{ isSupervisor ? 'Back to Team TMS' : 'Back to Completed Sessions' }}
       </PageBackButton>
       <template v-if="canToggleEnabled">
         <Button
@@ -174,20 +142,10 @@ function goBack() {
       </template>
     </PageActions>
 
-    <Card :class="embedded ? 'bg-transparent py-0 ring-0' : undefined">
-      <CardContent :class="embedded ? 'px-0' : undefined">
+    <Card>
+      <CardContent>
         <ListLoading v-if="detailQuery.isPending.value" />
         <DetailTable v-else-if="!detailQuery.isError.value" :rows="rows">
-          <template #toolkit="{ row }">
-            <TableTextLink
-              v-if="row.value"
-              title="Toolkit info"
-              @click="openToolkitInfo"
-            >
-              {{ row.value }}
-            </TableTextLink>
-            <span v-else>—</span>
-          </template>
           <template #agent="{ row }">
             <span class="grid gap-0.5">
               <span>{{ row.value || '—' }}</span>
@@ -222,11 +180,6 @@ function goBack() {
       :confirm-variant="isEnabled ? 'destructive' : 'default'"
       :pending="setEnabled.isPending.value"
       @confirm="confirmToggle"
-    />
-    <ToolkitInfoDialog
-      v-model:open="toolkitInfoOpen"
-      :snapshot="toolkitSnapshot"
-      :alignment="toolkitAlignment"
     />
   </div>
 </template>

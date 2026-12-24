@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { permissionsForRoles, type AppRole } from '@/auth/permissions'
 
-import { isAgentWorkspace, isMenuItemActive, menuItems } from '../menu'
+import { isMenuItemActive, menuItems } from '../menu'
 
 function visibleLabels(roles: readonly AppRole[]) {
   const allowed = new Set(permissionsForRoles(roles))
@@ -10,6 +10,10 @@ function visibleLabels(roles: readonly AppRole[]) {
 }
 
 describe('menu order', () => {
+  it('shows TMS Session and Completed Sessions for Agent', () => {
+    expect(visibleLabels(['AGENT'])).toEqual(['TMS Session', 'Completed Sessions'])
+  })
+
   it('puts Global Dashboard first for HO, with reports after it', () => {
     expect(visibleLabels(['GOVERNANCE'])).toEqual([
       'Global Dashboard',
@@ -68,16 +72,11 @@ describe('report submission routes', () => {
       isMenuItemActive(item('RST Repository'), '/approver/support-repository/submissions/abc'),
     ).toBe(false)
   })
-})
 
-describe('isAgentWorkspace', () => {
-  it('is true when every visible item is an agent TMS route', () => {
-    const agentItems = menuItems.filter((item) => item.to.startsWith('/agent/'))
-    expect(isAgentWorkspace(agentItems)).toBe(true)
-  })
-
-  it('is false when the user also has other modules', () => {
-    expect(isAgentWorkspace(menuItems)).toBe(false)
-    expect(isAgentWorkspace([])).toBe(false)
+  it('keeps Completed Sessions active on agent session detail', () => {
+    const item = (label: string) => menuItems.find((entry) => entry.label === label)!
+    expect(isMenuItemActive(item('Completed Sessions'), '/agent/sessions/abc')).toBe(true)
+    expect(isMenuItemActive(item('TMS Session'), '/agent/sessions/abc')).toBe(false)
+    expect(isMenuItemActive(item('TMS Session'), '/agent/session')).toBe(true)
   })
 })

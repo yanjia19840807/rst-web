@@ -36,7 +36,6 @@ const emit = defineEmits<{
   'update:reference': [value: string]
   'update:remarks': [value: string]
   'open-paused': []
-  'open-sessions': []
   'open-toolkits': []
 }>()
 
@@ -79,13 +78,6 @@ function onToolkitChange(value: unknown) {
           @click="emit('open-toolkits')"
         >
           Team toolkits
-        </Button>
-        <Button
-          variant="link"
-          class="px-0 text-sm leading-none font-semibold"
-          @click="emit('open-sessions')"
-        >
-          Completed Sessions
         </Button>
         <Button
           variant="link"

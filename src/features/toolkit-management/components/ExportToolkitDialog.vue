@@ -155,35 +155,37 @@ function confirm() {
                 </span>
               </label>
 
-              <template v-if="group.key === 'associated'">
-                <label
-                  class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
-                >
-                  <input
-                    type="checkbox"
-                    class="size-4 accent-primary"
-                    :checked="volumeState.all"
-                    :indeterminate="volumeState.some"
-                    :disabled="pending"
-                    @change="onToggleVolume"
-                  />
-                  Volume Input
-                </label>
-                <label
-                  v-for="item in VOLUME_EXPORT_ITEMS"
-                  :key="item.id"
-                  class="flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm hover:bg-accent"
-                >
-                  <input
-                    type="checkbox"
-                    class="size-4 accent-primary"
-                    :checked="isSelected(item.id)"
-                    :disabled="pending"
-                    @change="onToggle(item.id, $event)"
-                  />
-                  {{ item.label }}
-                </label>
-              </template>
+            </section>
+
+            <section class="grid gap-1.5">
+              <h3 class="text-xs font-semibold text-muted-foreground">Volume Input</h3>
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+              >
+                <input
+                  type="checkbox"
+                  class="size-4 accent-primary"
+                  :checked="volumeState.all"
+                  :indeterminate="volumeState.some"
+                  :disabled="pending"
+                  @change="onToggleVolume"
+                />
+                Volume Input
+              </label>
+              <label
+                v-for="item in VOLUME_EXPORT_ITEMS"
+                :key="item.id"
+                class="flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-2 pl-8 text-sm hover:bg-accent"
+              >
+                <input
+                  type="checkbox"
+                  class="size-4 accent-primary"
+                  :checked="isSelected(item.id)"
+                  :disabled="pending"
+                  @change="onToggle(item.id, $event)"
+                />
+                {{ item.label }}
+              </label>
             </section>
           </div>
         </div>

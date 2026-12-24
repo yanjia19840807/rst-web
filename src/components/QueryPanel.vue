@@ -10,12 +10,14 @@ const props = withDefaults(
     defaultOpen?: boolean
     showExport?: boolean
     exporting?: boolean
+    searching?: boolean
   }>(),
   {
     title: 'Filters',
     defaultOpen: true,
     showExport: false,
     exporting: false,
+    searching: false,
   },
 )
 
@@ -61,7 +63,7 @@ function onSubmit(event: Event) {
         <slot />
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <Button type="submit">Search</Button>
+        <Button type="submit" :loading="searching">Search</Button>
         <Button type="button" variant="outline" @click="emit('clear')">Clear</Button>
         <Button
           v-if="showExport"

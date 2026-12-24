@@ -15,7 +15,6 @@ const props = withDefaults(
     showStatus?: boolean
     showToolkitInfo?: boolean
     canToggleEnabled?: boolean
-    fill?: boolean
     resizable?: boolean
     columnLayoutKey?: string
     sort?: SessionSort
@@ -65,7 +64,6 @@ const columnVisibility = computed(() => ({
     :pending="pending"
     empty-text="No sessions found."
     table-class="min-w-[2280px]"
-    :fill="fill"
     :resizable="resizable"
     :column-layout-key="columnLayoutKey"
     :get-row-id="(row) => row.id"

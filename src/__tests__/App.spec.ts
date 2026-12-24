@@ -84,7 +84,7 @@ describe('App', () => {
     queryClient.clear()
   }, 10_000)
 
-  it('hides the side menu for agent-only users and keeps the logo in the header', async () => {
+  it('shows the side menu for agent-only users', async () => {
     writeDevIdentity({
       ccgid: 'S00661142',
       role: 'AGENT',
@@ -110,9 +110,11 @@ describe('App', () => {
 
     await flushPromises()
 
-    expect(wrapper.find('nav[aria-label="Application"]').exists()).toBe(false)
-    expect(wrapper.get('a[aria-label="Right Sizing Tool"]').exists()).toBe(true)
-    expect(wrapper.get('h1').text()).toBe('My TMS')
+    expect(wrapper.get('nav[aria-label="Application"]').text()).toContain('TMS Session')
+    expect(wrapper.get('nav[aria-label="Application"]').text()).toContain('Completed Sessions')
+    expect(wrapper.get('nav[aria-label="Application"]').text()).not.toContain('Team TMS')
+    expect(wrapper.findAll('a[aria-label="Right Sizing Tool"]').length).toBeGreaterThan(0)
+    expect(wrapper.get('h1').text()).toBe('TMS Session')
     expect(wrapper.text()).toContain('WU Rongchan')
 
     wrapper.unmount()

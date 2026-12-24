@@ -49,6 +49,7 @@ const props = defineProps<{
   showTeamFilters?: boolean
   showExport?: boolean
   exporting?: boolean
+  searching?: boolean
   agents?: TeamAgentOption[]
   toolkits?: Toolkit[]
 }>()
@@ -121,6 +122,7 @@ function onClear() {
     title="Filters"
     :show-export="showExport"
     :exporting="exporting"
+    :searching="searching"
     @search="onSearch"
     @clear="onClear"
     @export="emit('export')"

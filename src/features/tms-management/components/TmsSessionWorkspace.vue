@@ -36,7 +36,6 @@ import { useTmsSessionStore } from '../stores/session'
 import type { TmsSession } from '../types'
 import CurrentSessionForm from './CurrentSessionForm.vue'
 import RunningSessionRecoveryDialog from './RunningSessionRecoveryDialog.vue'
-import AllSessionsDialog from './AllSessionsDialog.vue'
 import AllToolkitsDialog from './AllToolkitsDialog.vue'
 import PausedSessionsDialog from './PausedSessionsDialog.vue'
 import SessionTimer from './SessionTimer.vue'
@@ -115,7 +114,6 @@ const [processedVolume] = defineField('processedVolume')
 const [reference] = defineField('reference')
 const [remarks] = defineField('remarks')
 const pausedDialogOpen = ref(false)
-const sessionsDialogOpen = ref(false)
 const toolkitsDialogOpen = ref(false)
 const recoveryOpen = ref(false)
 const recoverySession = ref<TmsSession | null>(null)
@@ -508,7 +506,6 @@ function endFromRecovery() {
             : null
         "
         @open-paused="pausedDialogOpen = true"
-        @open-sessions="sessionsDialogOpen = true"
         @open-toolkits="toolkitsDialogOpen = true"
       />
       <SessionTimer
@@ -523,8 +520,6 @@ function endFromRecovery() {
         @end="endSession"
       />
     </div>
-
-    <AllSessionsDialog v-model:open="sessionsDialogOpen" />
 
     <AllToolkitsDialog
       v-model:open="toolkitsDialogOpen"

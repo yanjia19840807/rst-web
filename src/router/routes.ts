@@ -24,8 +24,8 @@ export const routes: RouteRecordRaw[] = [
     name: 'agent-session',
     component: () => import('@/pages/agent/TmsSessionPage.vue'),
     meta: {
-      title: 'My TMS',
-      subtitle: 'My Assigned Campaign',
+      title: 'TMS Session',
+      subtitle: 'Start, pause, and end a timing session',
       roles: ['agent'],
     },
   },

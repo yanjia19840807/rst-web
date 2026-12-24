@@ -142,7 +142,7 @@ export function breadcrumbsForRoute(route: CrumbRoute): BreadcrumbItem[] {
   switch (name) {
     case 'agent-session-detail':
       return [
-        { label: 'My TMS', to: { name: 'agent-session' } },
+        { label: 'Completed Sessions', to: { name: 'agent-sessions' } },
         { label: 'TMS Session Detail' },
       ]
     case 'supervisor-session-detail':

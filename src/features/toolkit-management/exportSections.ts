@@ -5,10 +5,10 @@ export const TOOLKIT_EXPORT_SECTIONS = [
   'teamSetup',
   'support',
   'calendar',
+  'tms',
   'monthlyVolume',
   'dailyVolume',
   'slotVolume',
-  'tms',
 ] as const
 
 export type ToolkitExportSection = (typeof TOOLKIT_EXPORT_SECTIONS)[number]

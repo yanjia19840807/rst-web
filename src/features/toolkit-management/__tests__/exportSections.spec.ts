@@ -18,18 +18,18 @@ describe('exportSections', () => {
       'teamSetup',
       'support',
       'calendar',
+      'tms',
       'monthlyVolume',
       'dailyVolume',
       'slotVolume',
-      'tms',
     ])
   })
 
   it('keeps selected sections in workbook order', () => {
     expect(orderedExportSections(['tms', 'toolkit', 'dailyVolume'])).toEqual([
       'toolkit',
-      'dailyVolume',
       'tms',
+      'dailyVolume',
     ])
   })
 
