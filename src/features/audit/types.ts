@@ -36,6 +36,7 @@ export const AUDIT_ENTITY_TYPES = [
   { value: 'CENTER_DOMAIN_HEAD', label: 'Domain Head' },
   { value: 'SUPPORT_CATEGORY', label: 'Support Category' },
   { value: 'DELEGATION', label: 'Delegation' },
+  { value: 'DATABASE', label: 'Database' },
 ] as const
 
 export const AUDIT_ACTIONS = [
@@ -52,6 +53,8 @@ export const AUDIT_ACTIONS = [
   { value: 'APPROVE', label: 'Approve' },
   { value: 'RETURN', label: 'Return' },
   { value: 'REVOKE', label: 'Revoke' },
+  { value: 'RESTORE', label: 'Restore' },
+  { value: 'UNDO', label: 'Undo' },
 ] as const
 
 type AuditActionValue = (typeof AUDIT_ACTIONS)[number]['value']
@@ -66,6 +69,7 @@ const ACTIONS_BY_ENTITY: Record<string, readonly AuditActionValue[]> = {
   CENTER_DOMAIN_HEAD: ['CREATE', 'UPDATE', 'DELETE'],
   SUPPORT_CATEGORY: ['CREATE', 'UPDATE', 'DELETE'],
   DELEGATION: ['CREATE', 'REVOKE', 'DISABLE'],
+  DATABASE: ['RESTORE', 'UNDO'],
 }
 
 const entityLabels = new Map(AUDIT_ENTITY_TYPES.map((item) => [item.value, item.label]))

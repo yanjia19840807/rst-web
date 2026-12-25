@@ -134,6 +134,6 @@ describe('audit filters', () => {
       'DISABLE',
       'REVOKE',
     ])
-    expect(auditActionsFor('').map((item) => item.value)).toHaveLength(13)
+    expect(auditActionsFor('').map((item) => item.value)).toHaveLength(15)
   })
 })

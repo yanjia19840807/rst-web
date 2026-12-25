@@ -18,7 +18,7 @@ describe('allowsRoute', () => {
     expect(allowsRoute(route('/admin/support-categories', ['admin']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/admin/regions', ['admin']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/admin/audit', ['admin']), ['ADMIN'])).toBe(true)
-    expect(allowsRoute(route('/admin/database-backup', ['admin']), ['ADMIN'])).toBe(true)
+    expect(allowsRoute(route('/admin/database', ['admin']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['ADMIN'])).toBe(true)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['GOVERNANCE'])).toBe(true)
   })
@@ -34,7 +34,7 @@ describe('allowsRoute', () => {
     expect(allowsRoute(route('/admin/support-categories', ['admin']), ['SR_MANAGER'])).toBe(false)
     expect(allowsRoute(route('/admin/regions', ['admin']), ['SR_MANAGER'])).toBe(false)
     expect(allowsRoute(route('/admin/audit', ['admin']), ['SR_MANAGER'])).toBe(false)
-    expect(allowsRoute(route('/admin/database-backup', ['admin']), ['SR_MANAGER'])).toBe(false)
+    expect(allowsRoute(route('/admin/database', ['admin']), ['SR_MANAGER'])).toBe(false)
     expect(allowsRoute(route('/approver/clusters', ['ho']), ['SR_MANAGER'])).toBe(false)
   })
 
