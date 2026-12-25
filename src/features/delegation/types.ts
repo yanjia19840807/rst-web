@@ -73,6 +73,11 @@ export function positionCoverageLabel(row: Pick<Delegation, 'subjectPositionId' 
   return row.subjectPositionId
 }
 
+/** A position with no role is listed only so its open delegations can be revoked. */
+export function delegablePositions(positions: PositionAssignment[]) {
+  return positions.filter((position) => position.roles.length > 0)
+}
+
 export function isOpenDelegation(row: Delegation) {
   return row.status === 'PENDING' || row.status === 'ACTIVE'
 }

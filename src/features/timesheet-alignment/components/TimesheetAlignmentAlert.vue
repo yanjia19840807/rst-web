@@ -59,12 +59,16 @@ const lead = computed(() => {
   const count = missing.value.length
   const lines = count
     ? `${count} Shared KPI ${count === 1 ? 'line is' : 'lines are'} no longer in the snapshot.`
-    : `The Supervisor position or PL3 is no longer in the ${snapshotName}.`
+    : 'The Supervisor position or PL3 is no longer valid for this Center.'
   if (props.audience === 'toolkit') {
-    return `${lines} Remove or replace them before saving.`
+    return count
+      ? `${lines} Remove or replace them before saving.`
+      : `${lines} Update the process mapping before saving.`
   }
   if (props.audience === 'create') {
-    return `${lines} Update the Toolkit Shared KPI selections, then try again.`
+    return count
+      ? `${lines} Update the Toolkit Shared KPI selections, then try again.`
+      : `${lines} Update the Toolkit process mapping, then try again.`
   }
   const frozen = props.frozenSyncDate || '—'
   const prefix = `Frozen ${frozen} · Current ${currentDate.value}. ${lines}`

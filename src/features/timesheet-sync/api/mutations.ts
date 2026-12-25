@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 
+import { sourceDataQueryKeys } from '@/features/source-data/queries'
+
 import { timesheetSyncApi } from '../api'
 import type { TimesheetSyncAlertConfig } from '../types'
 import { timesheetSyncQueryKeys } from './queries'
@@ -10,6 +12,8 @@ export function useUploadTimesheetSync() {
     mutationFn: (file: File) => timesheetSyncApi.upload(file),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: timesheetSyncQueryKeys.all })
+      // Daily and Monthly together can finish a pending switch onto Timesheet.
+      queryClient.invalidateQueries({ queryKey: sourceDataQueryKeys.all })
     },
   })
 }
@@ -32,6 +36,8 @@ export function useStartSharePointSync() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: timesheetSyncQueryKeys.all })
+      // Daily and Monthly together can finish a pending switch onto Timesheet.
+      queryClient.invalidateQueries({ queryKey: sourceDataQueryKeys.all })
     },
   })
 }

@@ -12,6 +12,7 @@ import CenterSourceDialog from './CenterSourceDialog.vue'
 import CurrentData from './CurrentData.vue'
 import InterimSources from './InterimSources.vue'
 import ReferentialData from './ReferentialData.vue'
+import { readyToSwitch } from '../centerSwitch'
 import { useCenterSourcesQuery } from '../queries'
 
 type SourceTab = 'timesheet' | 'interim' | 'current' | 'referential' | 'roles'
@@ -25,6 +26,7 @@ const ownMode = computed(
 )
 const tab = ref<SourceTab>(centerScoped.value ? 'current' : 'timesheet')
 const centerSourceOpen = ref(false)
+const readyCount = computed(() => (sourcesQuery.data.value ?? []).filter(readyToSwitch).length)
 
 const tabs = computed(() => {
   const items: Array<{ key: SourceTab; label: string }> = []
@@ -50,7 +52,9 @@ watch(tabs, (items) => {
 <template>
   <div class="grid min-w-0 gap-4">
     <PageActions v-if="!centerScoped">
-      <Button variant="outline" @click="centerSourceOpen = true">Center source</Button>
+      <Button variant="outline" @click="centerSourceOpen = true">
+        Center source<template v-if="readyCount"> ({{ readyCount }} ready to switch)</template>
+      </Button>
     </PageActions>
 
     <TabStrip v-model="tab" :tabs="tabs" />

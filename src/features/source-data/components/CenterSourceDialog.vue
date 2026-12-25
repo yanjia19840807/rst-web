@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 import { useQueryClient } from '@tanstack/vue-query'
+import { TriangleAlert } from '@lucide/vue'
 
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,8 +27,10 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ListLoading from '@/components/ListLoading.vue'
 
 import { sourceDataApi } from '../api'
+import { pendingSwitchBody, pendingSwitchTitle, readyToSwitch } from '../centerSwitch'
 import { sourceDataQueryKeys, useCenterSourcesQuery } from '../queries'
 import type { CenterSourceMode } from '../types'
+import SwitchPreviewDialog from './SwitchPreviewDialog.vue'
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -35,8 +39,11 @@ const centersQuery = useCenterSourcesQuery()
 const drafts = ref<Record<string, CenterSourceMode>>({})
 const saving = ref(false)
 const confirmOpen = ref(false)
+const previewOpen = ref(false)
+const previewCenter = ref('')
 
 const rows = computed(() => centersQuery.data.value ?? [])
+const pendingRows = computed(() => rows.value.filter((row) => row.pendingMode))
 function selectedMode(center: string, mode: CenterSourceMode, pendingMode: CenterSourceMode | null) {
   return drafts.value[center] ?? pendingMode ?? mode
 }
@@ -54,6 +61,11 @@ watch(
   },
   { immediate: true },
 )
+
+function openPreview(center: string) {
+  previewCenter.value = center
+  previewOpen.value = true
+}
 
 function save() {
   if (saving.value) return
@@ -74,7 +86,7 @@ async function commit() {
       await sourceDataApi.updateCenter(row.center, mode)
     }
     await queryClient.invalidateQueries({ queryKey: sourceDataQueryKeys.all })
-    toast.success('Center source saved. The current import stays in effect until the new source syncs.')
+    toast.success('Center source saved. The current source stays in effect until you confirm the switch.')
     confirmOpen.value = false
     open.value = false
   } catch (error) {
@@ -96,42 +108,51 @@ async function commit() {
       </DialogHeader>
       <div class="min-h-0 flex-1 overflow-auto px-5 py-4">
         <ListLoading v-if="centersQuery.isPending.value && !rows.length" />
-        <div v-else class="min-w-0 overflow-x-auto rounded-lg border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Center</TableHead>
-                <TableHead>Source</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="row in rows" :key="row.center">
-                <TableCell class="font-medium">{{ row.center }}</TableCell>
-                <TableCell>
-                  <NativeSelect
-                    :model-value="drafts[row.center] ?? row.pendingMode ?? row.mode"
-                    class="w-[180px]"
-                    @update:model-value="drafts[row.center] = String($event) as CenterSourceMode"
-                  >
-                    <option value="TIMESHEET">Timesheet</option>
-                    <option value="MYHR_SKPI">MyHR + SKPI</option>
-                  </NativeSelect>
-                  <p
-                    v-if="row.pendingMode && (drafts[row.center] ?? row.pendingMode) === row.pendingMode"
-                    class="mt-1 text-xs text-muted-foreground"
-                  >
-                    Pending. Still reading {{ row.mode === 'TIMESHEET' ? 'Timesheet' : 'MyHR + SKPI' }}.
-                  </p>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
+        <div v-else class="grid min-w-0 gap-4">
+          <Alert v-if="!pendingRows.length" variant="warning" role="note">
+            <TriangleAlert />
+            <AlertDescription>
+              A change stays pending until both files of the new source sync and you confirm the switch.
+            </AlertDescription>
+          </Alert>
+          <Alert v-for="row in pendingRows" :key="row.center" variant="warning" role="status">
+            <TriangleAlert />
+            <AlertTitle>{{ pendingSwitchTitle(row) }}</AlertTitle>
+            <AlertDescription>{{ pendingSwitchBody(row) }}</AlertDescription>
+            <AlertAction v-if="readyToSwitch(row)">
+              <Button type="button" size="sm" variant="outline" @click="openPreview(row.center)">
+                Preview impact
+              </Button>
+            </AlertAction>
+          </Alert>
+          <div class="min-w-0 overflow-x-auto rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Center</TableHead>
+                  <TableHead>Source</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="row in rows" :key="row.center">
+                  <TableCell class="font-medium">{{ row.center }}</TableCell>
+                  <TableCell>
+                    <NativeSelect
+                      :model-value="drafts[row.center] ?? row.pendingMode ?? row.mode"
+                      class="w-[180px]"
+                      @update:model-value="drafts[row.center] = String($event) as CenterSourceMode"
+                    >
+                      <option value="TIMESHEET">Timesheet</option>
+                      <option value="MYHR_SKPI">MyHR + SKPI</option>
+                    </NativeSelect>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </div>
-      <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3 sm:items-center">
-        <p class="text-left text-sm text-muted-foreground sm:mr-auto sm:max-w-xs">
-          A change stays pending until that source is synced. Switching back to the current source cancels it.
-        </p>
+      <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
         <Button type="button" variant="outline" :disabled="saving" @click="open = false">
           Cancel
         </Button>
@@ -144,10 +165,11 @@ async function commit() {
   <ConfirmDialog
     v-model:open="confirmOpen"
     title="Change center source"
-    description="Until the next sync of the new source succeeds, the current import and mappings stay in effect. Switching back to the current source before that sync cancels the change."
+    description="The center keeps its current source until both files of the new source sync and you confirm the switch from the impact preview. Choosing the current source again cancels the change."
     confirm-label="Save"
     confirm-variant="default"
     :pending="saving"
     @confirm="commit"
   />
+  <SwitchPreviewDialog v-model:open="previewOpen" :center="previewCenter" />
 </template>

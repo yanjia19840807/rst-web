@@ -16,6 +16,7 @@ import type {
   SourceSeat,
   SourceHcQuery,
   SourceTableQuery,
+  SwitchPreview,
   ReferentialCountry,
   ReferentialMapping,
   ReferentialProcess,
@@ -31,6 +32,18 @@ export const sourceDataApi = {
     apiRequest<CenterSource>(`${base}/centers/${encodeURIComponent(center)}`, {
       method: 'PUT',
       body: JSON.stringify({ mode }),
+    }),
+  switchPreview: (center: string) =>
+    apiRequest<SwitchPreview>(`${base}/centers/${encodeURIComponent(center)}/switch-preview`),
+  exportSwitchPreview: (center: string) =>
+    downloadExcel(
+      `${base}/centers/${encodeURIComponent(center)}/switch-preview/export`,
+      'source-switch-preview.xlsx',
+    ),
+  confirmSwitch: (center: string, token: string) =>
+    apiRequest<CenterSource>(`${base}/centers/${encodeURIComponent(center)}/switch`, {
+      method: 'POST',
+      body: JSON.stringify({ token }),
     }),
   sites: () => apiRequest<SiteMapping[]>(`${base}/sites`),
   saveSite: (mapping: SiteMapping) =>
@@ -62,10 +75,10 @@ export const sourceDataApi = {
   download: (id: string, fallbackName: string) =>
     downloadExcel(`${base}/snapshots/${id}/file`, fallbackName),
   sharePointStatus: () => apiRequest<{ running: boolean }>(`${base}/sharepoint`),
-  startSharePoint: (selection: { kinds: string[]; centers: string[] }) =>
+  startSharePoint: (kinds: string[]) =>
     apiRequest<{ running: boolean }>(`${base}/sharepoint`, {
       method: 'POST',
-      body: JSON.stringify(selection),
+      body: JSON.stringify({ kinds }),
     }),
   upload: async (kind: 'myhr' | 'skpi', file: File) => {
     const form = new FormData()

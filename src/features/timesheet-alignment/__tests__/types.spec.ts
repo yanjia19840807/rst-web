@@ -31,6 +31,10 @@ describe('timesheet alignment helpers', () => {
     expect(missingAlignmentLines(null)).toEqual([])
   })
 
+  it('does not blame Shared KPI lines when the Supervisor position or PL3 is gone', () => {
+    expect(missingAlignmentLines({ ...alignment, outOfScope: true })).toEqual([])
+  })
+
   it('formats a KPI line for alerts and tables', () => {
     expect(formatKpiLine(alignment.lines[1]!)).toBe('ANL / Jakarta / Indonesia')
   })

@@ -15,7 +15,12 @@ export interface TimesheetAlignmentView {
   sourceMode?: string | null
 }
 
+/**
+ * KPI lines that left the current scope. When the Supervisor position or PL3 itself is
+ * gone the API marks every line missing, so listing them would hide the real cause.
+ */
 export function missingAlignmentLines(alignment?: TimesheetAlignmentView | null) {
+  if (alignment?.outOfScope) return []
   return alignment?.lines.filter((line) => line.missing) ?? []
 }
 

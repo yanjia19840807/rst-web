@@ -50,11 +50,13 @@ const sharePointCenters = computed(() =>
           : row.center,
     })),
 )
-const defaultSyncCenters = computed(() =>
-  (sourcesQuery.data.value ?? [])
-    .filter((row) => row.mode === 'MYHR_SKPI')
-    .map((row) => row.center),
-)
+const pendingSwitchNotice = computed(() => {
+  const names = (sourcesQuery.data.value ?? [])
+    .filter((row) => row.pendingMode === 'MYHR_SKPI' && row.mode !== 'MYHR_SKPI')
+    .map((row) => row.center)
+  if (!names.length) return ''
+  return `${names.join(', ')} can switch to MyHR + SKPI once both MyHR and SKPI have synced. Review and confirm the switch in Center source.`
+})
 const queryClient = useQueryClient()
 const draft = reactive(emptyTimesheetSyncFilters())
 const applied = reactive(emptyTimesheetSyncFilters())
@@ -170,12 +172,12 @@ function openSharePointSync() {
   sharePointOpen.value = true
 }
 
-async function syncFromSharePoint(selection: { kinds: string[]; centers: string[] }) {
+async function syncFromSharePoint({ kinds }: { kinds: string[] }) {
   sharePointOpen.value = false
   if (sharePointPending.value) return
   sharePointPending.value = true
   try {
-    await sourceDataApi.startSharePoint(selection)
+    await sourceDataApi.startSharePoint(kinds)
     const deadline = Date.now() + 15 * 60 * 1000
     let finished = false
     while (Date.now() < deadline) {
@@ -253,9 +255,10 @@ async function onFile(kindName: 'myhr' | 'skpi', event: Event) {
       v-model:open="sharePointOpen"
       :options="sharePointOptions"
       :centers="sharePointCenters"
-      :default-center-ids="defaultSyncCenters"
+      fixed-centers
+      :notice="pendingSwitchNotice"
       :pending="sharePointPending"
-      description="Recompute the current ACTIVE file for the selected reports and centers. Centers already on MyHR + SKPI start checked. A center pending a switch here is listed and starts unchecked. Unchecked centers keep their current rows."
+      description="Recompute the current ACTIVE file for the selected reports. MyHR and SKPI are global files, so every center below is rebuilt."
       @confirm="syncFromSharePoint"
     />
 

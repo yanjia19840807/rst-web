@@ -32,7 +32,7 @@ import {
   emptyAssignCoverageForm,
   toAssignCoverageRequest,
 } from '../schemas/grantDelegation'
-import { delegationPeriodLabel, type Delegation } from '../types'
+import { delegablePositions, delegationPeriodLabel, type Delegation } from '../types'
 import DelegateSelect from './DelegateSelect.vue'
 
 const contextTimeZone = useContextTimeZone()
@@ -41,6 +41,7 @@ const assignDelegation = useAssignDelegation()
 const revokeDelegation = useRevokeDelegation()
 
 const positions = computed(() => assignmentsQuery.data.value ?? [])
+const selectablePositions = computed(() => delegablePositions(positions.value))
 const occupantByPosition = computed(() =>
   Object.fromEntries(positions.value.map((position) => [position.positionId, position.occupantCcgid])),
 )
@@ -62,7 +63,7 @@ const positionAvailabilityError = ref('')
 
 const loading = computed(() => assignmentsQuery.isPending.value && !assignmentsQuery.data.value)
 const positionOptions = computed(() =>
-  positions.value.map((position) => ({
+  selectablePositions.value.map((position) => ({
     id: position.positionId,
     roles: position.roles,
     occupantName: position.occupantName,
@@ -70,10 +71,10 @@ const positionOptions = computed(() =>
 )
 const coverageRows = computed(() => positions.value.flatMap((position) => position.delegations))
 const bundledPositions = computed(() => {
-  const selected = positions.value.find((position) => position.positionId === positionId.value)
+  const selected = selectablePositions.value.find((position) => position.positionId === positionId.value)
   if (!selected?.occupantCcgid) return selected ? [selected] : []
   const occupant = selected.occupantCcgid.trim().toUpperCase()
-  return positions.value.filter(
+  return selectablePositions.value.filter(
     (position) => position.occupantCcgid?.trim().toUpperCase() === occupant,
   )
 })

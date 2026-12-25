@@ -4,6 +4,38 @@ export type CenterSource = {
   center: string
   mode: CenterSourceMode
   pendingMode: CenterSourceMode | null
+  /** The new source's Daily or MyHR has synced. */
+  pendingOrgReady: boolean
+  /** The new source's Monthly or SKPI has synced. */
+  pendingKpiReady: boolean
+}
+
+export type SwitchPreviewFile = {
+  kind: string
+  syncDate: string | null
+  period: string | null
+}
+
+export type SwitchPreviewSection = {
+  key: string
+  title: string
+  note: string
+  columns: string[]
+  /** Capped by the API. `total` has the full count. */
+  rows: string[][]
+  total: number
+  attention: number
+}
+
+export type SwitchPreview = {
+  center: string
+  mode: CenterSourceMode
+  pendingMode: CenterSourceMode
+  token: string
+  currentFiles: SwitchPreviewFile[]
+  pendingFiles: SwitchPreviewFile[]
+  newPeople: number
+  sections: SwitchPreviewSection[]
 }
 
 export type SiteMapping = {

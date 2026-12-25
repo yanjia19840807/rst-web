@@ -7,6 +7,7 @@ import type { SourceHcQuery, SourceTableQuery } from './types'
 export const sourceDataQueryKeys = {
   all: ['source-data'] as const,
   centers: ['source-data', 'centers'] as const,
+  switchPreview: (center: string) => ['source-data', 'switch-preview', center] as const,
   sites: ['source-data', 'sites'] as const,
   active: ['source-data', 'active'] as const,
   current: (center: string) => ['source-data', 'current', center] as const,
@@ -25,6 +26,22 @@ export function useCenterSourcesQuery() {
   return useQuery({
     queryKey: sourceDataQueryKeys.centers,
     queryFn: () => sourceDataApi.centers(),
+  })
+}
+
+/** Always recomputed on open, so the token matches the files that are current now. */
+export function useSwitchPreviewQuery(
+  center: MaybeRefOrGetter<string>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  return useQuery({
+    queryKey: computed(() => sourceDataQueryKeys.switchPreview(toValue(center))),
+    queryFn: () => sourceDataApi.switchPreview(toValue(center)),
+    enabled: computed(() => toValue(enabled) && Boolean(toValue(center))),
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
   })
 }
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { TriangleAlert } from '@lucide/vue'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
@@ -31,6 +33,9 @@ const props = withDefaults(
     options: SharePointSyncOption[]
     centers?: SharePointSyncOption[]
     defaultCenterIds?: string[]
+    /** Lists the centers without checkboxes. Every listed center is synced. */
+    fixedCenters?: boolean
+    notice?: string
     pending?: boolean
   }>(),
   {
@@ -38,6 +43,8 @@ const props = withDefaults(
     description: 'Choose what to sync. Each selected item is recomputed, and the data sources it uses are read again.',
     centers: () => [],
     defaultCenterIds: () => [],
+    fixedCenters: false,
+    notice: '',
     pending: false,
   },
 )
@@ -49,8 +56,12 @@ const emit = defineEmits<{
 const checked = ref<string[]>([])
 const checkedCenters = ref<string[]>([])
 
+const selectedCenters = computed(() =>
+  props.fixedCenters ? props.centers.map((center) => center.id) : checkedCenters.value,
+)
+
 const canConfirm = computed(
-  () => checked.value.length > 0 && checkedCenters.value.length > 0 && !props.pending,
+  () => checked.value.length > 0 && selectedCenters.value.length > 0 && !props.pending,
 )
 
 function resetSelection() {
@@ -81,7 +92,7 @@ function toggle(list: string[], id: string, on: boolean) {
 
 function confirm() {
   if (!canConfirm.value) return
-  emit('confirm', { kinds: [...checked.value], centers: [...checkedCenters.value] })
+  emit('confirm', { kinds: [...checked.value], centers: [...selectedCenters.value] })
 }
 </script>
 
@@ -93,6 +104,10 @@ function confirm() {
         <AlertDialogDescription>{{ description }}</AlertDialogDescription>
       </AlertDialogHeader>
       <div class="grid gap-4">
+        <Alert v-if="notice" variant="warning" role="status">
+          <TriangleAlert />
+          <AlertDescription>{{ notice }}</AlertDescription>
+        </Alert>
         <div class="grid gap-2">
           <p class="text-sm font-medium">Reports</p>
           <div class="flex flex-wrap gap-x-4 gap-y-2">
@@ -114,7 +129,10 @@ function confirm() {
         </div>
         <div class="grid gap-2">
           <p class="text-sm font-medium">Centers</p>
-          <div class="flex flex-wrap gap-x-4 gap-y-2">
+          <ul v-if="fixedCenters" class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <li v-for="center in centers" :key="center.id">{{ center.label }}</li>
+          </ul>
+          <div v-else class="flex flex-wrap gap-x-4 gap-y-2">
           <label
             v-for="center in centers"
             :key="center.id"
