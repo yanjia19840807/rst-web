@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders, apiRequest } from '@/api/client'
+import { ApiError, apiHeaders, apiRequest, withErrorId } from '@/api/client'
 import { downloadExcel } from '@/api/download'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
@@ -70,7 +70,8 @@ export const timesheetSyncApi = {
     })
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null
-      throw new ApiError(body?.detail || 'Timesheet upload failed.', response.status)
+      const message = withErrorId(body?.detail || 'Timesheet upload failed.', response, body)
+      throw new ApiError(message, response.status)
     }
     return response.json() as Promise<TimesheetSyncRunHeader>
   },

@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/client'
 
 import DatabaseSettings from '../components/DatabaseSettings.vue'
-import { databaseOverviewKey } from '../queries'
 import type { BackupContent, BackupInspection, DatabaseOverview, RestoreRun } from '../types'
 
 const api = vi.hoisted(() => ({
@@ -154,20 +153,6 @@ describe('DatabaseSettings', () => {
 
     expect(wrapper.text()).toContain('The file could not be checked')
     expect(wrapper.text()).toContain('larger than the upload limit of the web server')
-  })
-
-  it('reloads when a running restore completes, not when it was already complete', async () => {
-    const { queryClient } = await render({ latest: run })
-    queryClient.setQueryData<DatabaseOverview>(
-      databaseOverviewKey,
-      (current) => current && { ...current, latest: completed },
-    )
-    await flushPromises()
-    expect(api.reload).toHaveBeenCalledOnce()
-
-    api.reload.mockClear()
-    await render({ latest: completed })
-    expect(api.reload).not.toHaveBeenCalled()
   })
 
   it('undoes a restore after confirmation', async () => {

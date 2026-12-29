@@ -14,7 +14,7 @@ npm install
 
 Copy `.env.example` to `.env.local`. The browser uses SSO.
 `?ccgid=` and `?role=` together sign in as that person when the API URL switch is on.
-`/api` goes to `rst-api`.
+`/api` and `/actuator` go to `rst-api`.
 
 ## Commands
 

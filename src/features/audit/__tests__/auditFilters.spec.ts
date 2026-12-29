@@ -40,6 +40,20 @@ function optionLabels(select: HTMLSelectElement) {
 }
 
 describe('audit filters', () => {
+  it('searches the last 30 days by default', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 29, 13, 0))
+    try {
+      const wrapper = mountLog()
+      await flushPromises()
+
+      expect(wrapper.get('[aria-label="From"]').text()).toBe('2026-11-30')
+      expect(wrapper.get('[aria-label="To"]').text()).toBe('2026-12-29')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('keeps an empty date range empty', async () => {
     const wrapper = mountLog()
     await flushPromises()
@@ -122,6 +136,8 @@ describe('audit filters', () => {
     expect(optionLabels(action!.element as HTMLSelectElement)).toEqual([
       'All',
       'Create',
+      'Update',
+      'Delete',
       'Disable',
       'Enable',
       'Pause',
@@ -134,6 +150,6 @@ describe('audit filters', () => {
       'DISABLE',
       'REVOKE',
     ])
-    expect(auditActionsFor('').map((item) => item.value)).toHaveLength(15)
+    expect(auditActionsFor('').map((item) => item.value)).toHaveLength(16)
   })
 })

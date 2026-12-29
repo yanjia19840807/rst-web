@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders, apiRequest } from '@/api/client'
+import { ApiError, apiHeaders, apiRequest, withErrorId } from '@/api/client'
 
 import type { ResultClearScope } from './resultClear'
 
@@ -74,7 +74,8 @@ async function downloadVolumeBlob(
     const type = body?.type
     const index = type?.lastIndexOf(marker) ?? -1
     const code = type && index >= 0 ? type.slice(index + marker.length) : undefined
-    throw new ApiError(body?.detail || 'Download failed.', response.status, code)
+    const message = withErrorId(body?.detail || 'Download failed.', response, body)
+    throw new ApiError(message, response.status, code)
   }
   const blob = await response.blob()
   const disposition = response.headers.get('Content-Disposition') || ''
@@ -94,7 +95,8 @@ async function uploadVolumeExcel<T>(exerciseId: string, suffix: string, file: Fi
   })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: string } | null
-    throw new ApiError(body?.detail || 'Import failed.', response.status)
+    const message = withErrorId(body?.detail || 'Import failed.', response, body)
+    throw new ApiError(message, response.status)
   }
   return response.json() as Promise<T>
 }
@@ -314,7 +316,8 @@ export const exerciseApi = {
     )
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null
-      throw new ApiError(body?.detail || 'Support file upload failed.', response.status)
+      const message = withErrorId(body?.detail || 'Support file upload failed.', response, body)
+      throw new ApiError(message, response.status)
     }
     return response.json() as Promise<CycleTimeBaselineFile>
   },

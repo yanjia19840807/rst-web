@@ -5,7 +5,8 @@ import CreatedByText from '@/components/CreatedByText.vue'
 import '@/components/ui/data-table/types'
 import { formatInstantForCenter } from '@/lib/datetime'
 
-import { auditActionLabel, auditEntityLabel, type AuditEventRow } from '../types'
+import { auditActionLabel, auditDetailLines, auditEntityLabel, type AuditEventRow } from '../types'
+import AuditDetails from './AuditDetails.vue'
 
 const columnHelper = createColumnHelper<AuditEventRow>()
 
@@ -36,5 +37,11 @@ export const auditColumns = [
     id: 'object',
     header: 'Object',
     size: 240,
+  }),
+  columnHelper.display({
+    id: 'details',
+    header: 'Details',
+    size: 380,
+    cell: ({ row }) => h(AuditDetails, { lines: auditDetailLines(row.original) }),
   }),
 ] as ColumnDef<AuditEventRow>[]

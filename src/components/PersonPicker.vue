@@ -201,7 +201,7 @@ watch(
 
 <template>
   <Popover v-model:open="open">
-    <div :class="cn(pickerTriggerWrapClass, 'w-[240px]', triggerClass)">
+    <div :class="cn(pickerTriggerWrapClass, triggerClass)">
       <PopoverTrigger as-child>
         <Button
           v-if="!multiple"
@@ -211,7 +211,7 @@ watch(
           :disabled="disabled"
           :aria-invalid="invalid || undefined"
           :data-placeholder="selected ? undefined : ''"
-          :class="cn(pickerTriggerClass, 'w-full', canClear && 'pr-8')"
+          :class="cn(pickerTriggerClass, 'min-w-0', canClear && 'pr-8', triggerClass)"
           @keydown.delete.prevent="onClearKey"
           @keydown.backspace.prevent="onClearKey"
         >
@@ -228,8 +228,9 @@ watch(
           :class="
             cn(
               pickerTriggerClass,
-              'inline-flex h-auto min-h-9 w-full cursor-pointer flex-wrap items-center justify-start gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-sm shadow-xs transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:shrink-0',
+              'inline-flex h-auto min-h-9 min-w-0 cursor-pointer flex-wrap items-center justify-start gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-sm shadow-xs transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:shrink-0',
               canClear && 'pr-8',
+              triggerClass,
               disabled && 'pointer-events-none opacity-50',
             )
           "

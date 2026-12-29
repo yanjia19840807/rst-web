@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders, apiRequest } from '@/api/client'
+import { ApiError, apiHeaders, apiRequest, withErrorId } from '@/api/client'
 import { downloadExcel } from '@/api/download'
 
 import type {
@@ -91,7 +91,8 @@ export const sourceDataApi = {
     })
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null
-      throw new ApiError(body?.detail || 'Upload failed.', response.status)
+      const message = withErrorId(body?.detail || 'Upload failed.', response, body)
+      throw new ApiError(message, response.status)
     }
     return response.json() as Promise<ImportResult>
   },

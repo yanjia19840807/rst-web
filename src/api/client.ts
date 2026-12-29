@@ -28,6 +28,18 @@ type ProblemBody = {
   title?: string
   type?: string
   sessionNo?: string
+  requestId?: string
+}
+
+/**
+ * Adds the number that finds this failure in the server log. The server puts it
+ * in the body of errors it logged; any other 5xx still carries it as a header.
+ */
+export function withErrorId(message: string, response: Response, body?: unknown) {
+  const id =
+    (body as ProblemBody | null | undefined)?.requestId ??
+    (response.status >= 500 ? response.headers?.get('X-Request-ID') : null)
+  return id ? `${message} Error ID: ${id}` : message
 }
 
 function problemCode(type?: string) {
@@ -106,7 +118,8 @@ export async function apiRequest<T>(
     }
     const detail = body?.detail || body?.title || 'The request could not be completed.'
     const sessionNo = body?.sessionNo?.trim() || undefined
-    throw new ApiError(code ? `${detail} (${code})` : detail, response.status, code, sessionNo)
+    const message = code ? `${detail} (${code})` : detail
+    throw new ApiError(withErrorId(message, response, body), response.status, code, sessionNo)
   }
 
   if (response.status === 204) {

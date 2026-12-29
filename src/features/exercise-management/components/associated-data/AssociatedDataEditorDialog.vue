@@ -82,7 +82,7 @@ const TMS_SOURCE_OPTIONS = [
   {
     value: 'manual' as const,
     label: 'Manual median input',
-    hint: 'Enter a median override; optionally upload support files as approval evidence.',
+    hint: 'Enter a median override and upload support files as approval evidence.',
   },
 ]
 
@@ -116,7 +116,7 @@ const medianSourceLabel = computed(() =>
 
 const tmsAlert = computed(() =>
   props.medianSource === 'manual'
-    ? 'Enter a median override. Optionally upload support files as approval evidence.'
+    ? 'Enter a median override and upload support files as approval evidence.'
     : TMS_PERIOD_HINT_DESCRIPTION,
 )
 

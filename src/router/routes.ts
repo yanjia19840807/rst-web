@@ -332,24 +332,38 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/admin/system',
+    component: () => import('@/pages/admin/SystemPage.vue'),
+    redirect: { name: 'admin-system-overview' },
+    meta: { title: 'System', roles: ['admin'] },
+    children: [
+      {
+        path: 'overview',
+        name: 'admin-system-overview',
+        component: () => import('@/pages/admin/SystemOverviewPage.vue'),
+        meta: { subtitle: 'Check connections and usage.' },
+      },
+      {
+        path: 'audit',
+        name: 'admin-audit',
+        component: () => import('@/pages/admin/AuditPage.vue'),
+        meta: { subtitle: 'Review who changed what.' },
+      },
+      {
+        path: 'database',
+        name: 'admin-database',
+        component: () => import('@/pages/admin/DatabasePage.vue'),
+        meta: { subtitle: 'Back up this environment or restore it from a backup file.' },
+      },
+    ],
+  },
+  {
     path: '/admin/audit',
-    name: 'admin-audit',
-    component: () => import('@/pages/admin/AuditPage.vue'),
-    meta: {
-      title: 'Audit',
-      subtitle: 'Review who changed what.',
-      roles: ['admin'],
-    },
+    redirect: { name: 'admin-audit' },
   },
   {
     path: '/admin/database',
-    name: 'admin-database',
-    component: () => import('@/pages/admin/DatabasePage.vue'),
-    meta: {
-      title: 'Database',
-      subtitle: 'Back up this environment or restore it from a backup file.',
-      roles: ['admin'],
-    },
+    redirect: { name: 'admin-database' },
   },
   {
     path: '/admin/database-backup',

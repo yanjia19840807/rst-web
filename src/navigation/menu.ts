@@ -91,14 +91,9 @@ export const menuItems: readonly MenuItem[] = [
     permission: PERMISSIONS.geoRegionManage,
   },
   {
-    label: 'Audit',
-    to: '/admin/audit',
+    label: 'System',
+    to: '/admin/system',
     permission: PERMISSIONS.auditRead,
-  },
-  {
-    label: 'Database',
-    to: '/admin/database',
-    permission: PERMISSIONS.databaseBackup,
   },
 ]
 

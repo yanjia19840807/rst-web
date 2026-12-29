@@ -107,6 +107,10 @@ async function toRequest(): Promise<ManualBaselineRequest | null> {
     if (message) toast.warning(message)
     return null
   }
+  if (!draftFiles.value.length) {
+    toast.warning('At least one support file is required.')
+    return null
+  }
   return {
     medianSeconds: Number(values.medianSeconds),
     manualReason: String(values.reason).trim(),
@@ -193,7 +197,7 @@ const readOnlyRows = computed(() => [
           <div>
             <div class="text-sm font-semibold">Support files</div>
             <p class="mt-0.5 text-xs text-muted-foreground">
-              Optional evidence for the manual median. Files are locked with the exercise on
+              Required evidence for the manual median. Files are locked with the exercise on
               submission.
             </p>
           </div>

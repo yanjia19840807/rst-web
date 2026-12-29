@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders, apiRequest } from '@/api/client'
+import { ApiError, apiHeaders, apiRequest, withErrorId } from '@/api/client'
 
 import type {
   HierarchyOption,
@@ -109,7 +109,8 @@ export const toolkitApi = {
     )
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { detail?: string } | null
-      throw new ApiError(body?.detail || 'Export failed.', response.status)
+      const message = withErrorId(body?.detail || 'Export failed.', response, body)
+      throw new ApiError(message, response.status)
     }
     const blob = await response.blob()
     const disposition = response.headers.get('Content-Disposition') || ''

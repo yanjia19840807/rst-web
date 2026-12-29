@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders } from '@/api/client'
+import { ApiError, apiHeaders, withErrorId } from '@/api/client'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
@@ -13,7 +13,8 @@ export async function downloadExcel(
   })
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: string } | null
-    throw new ApiError(body?.detail || 'Export failed.', response.status)
+    const message = withErrorId(body?.detail || 'Export failed.', response, body)
+    throw new ApiError(message, response.status)
   }
   const blob = await response.blob()
   const disposition = response.headers.get('Content-Disposition') || ''

@@ -44,8 +44,7 @@ describe('menu order', () => {
       'Source Data',
       'Support Categories',
       'Regions',
-      'Audit',
-      'Database',
+      'System',
     ])
   })
 })

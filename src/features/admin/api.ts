@@ -1,4 +1,4 @@
-import { ApiError, apiHeaders, apiRequest } from '@/api/client'
+import { ApiError, apiHeaders, apiRequest, withErrorId } from '@/api/client'
 import { triggerDownload } from '@/features/exercise-management/downloadBlob'
 
 import type { BackupContent, BackupInspection, DatabaseOverview, RestoreRun } from './types'
@@ -51,7 +51,8 @@ export async function downloadDatabaseBackup(content: BackupContent) {
     const body = (await response.json().catch(() => null)) as ProblemBody | null
     const code = problemCode(body?.type)
     const detail = body?.detail || body?.title || 'Backup failed.'
-    throw new ApiError(code ? `${detail} (${code})` : detail, response.status, code)
+    const message = code ? `${detail} (${code})` : detail
+    throw new ApiError(withErrorId(message, response, body), response.status, code)
   }
   const disposition = response.headers.get('Content-Disposition') || ''
   const match = /filename="?([^"]+)"?/.exec(disposition)

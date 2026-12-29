@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 
 import ListLoading from '@/components/ListLoading.vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
-import { reloadPage } from '../reload'
 import { useDatabaseOverviewQuery } from '../queries'
 import BackupCard from './BackupCard.vue'
 import RestoreCard from './RestoreCard.vue'
@@ -12,14 +11,6 @@ import RestoreCard from './RestoreCard.vue'
 const overviewQuery = useDatabaseOverviewQuery()
 const overview = computed(() => overviewQuery.data.value)
 const running = computed(() => overview.value?.latest?.state === 'RUNNING')
-
-// Every session from before the restore has ended, and cached pages show replaced data.
-watch(
-  () => overview.value?.latest,
-  (latest, previous) => {
-    if (previous?.state === 'RUNNING' && latest?.state === 'COMPLETED') reloadPage()
-  },
-)
 </script>
 
 <template>

@@ -33,7 +33,7 @@ function shiftDate(isoDate: string, days: number) {
 
 function defaultRange() {
   const today = localDate(new Date())
-  return { from: shiftDate(today, -6), to: today }
+  return { from: shiftDate(today, -29), to: today }
 }
 
 function startOfDay(isoDate: string) {
