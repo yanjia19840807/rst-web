@@ -73,31 +73,33 @@ function send() {
           }}
         </DialogDescription>
       </DialogHeader>
-      <form class="grid gap-4" novalidate @submit.prevent="send">
+      <form id="test-mail-form" novalidate @submit.prevent="send">
         <Field :data-invalid="Boolean(error) || undefined">
           <FieldLabel for="test-mail-recipient">Email address *</FieldLabel>
           <Input
             id="test-mail-recipient"
             v-model="address"
             type="email"
-            autocomplete="email"
+            autocomplete="off"
             :disabled="testMail.isPending.value || suggested?.redirected"
             :aria-invalid="Boolean(error) || undefined"
           />
           <FieldError :errors="fieldErrors(error)" />
         </Field>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="testMail.isPending.value"
-            @click="open = false"
-          >
-            Cancel
-          </Button>
-          <Button type="submit" :loading="testMail.isPending.value">Send</Button>
-        </DialogFooter>
       </form>
+      <DialogFooter class="mt-0">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="testMail.isPending.value"
+          @click="open = false"
+        >
+          Cancel
+        </Button>
+        <Button type="submit" form="test-mail-form" :loading="testMail.isPending.value">
+          Send
+        </Button>
+      </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>
