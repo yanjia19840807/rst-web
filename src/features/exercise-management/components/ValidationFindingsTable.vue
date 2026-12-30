@@ -21,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-import { formatTmsRatioPercent, TMS_RATIO_REASONS } from '../tmsRatio'
+import { formatTmsRatioPercent, TMS_RATIO_REASONS, TMS_RATIO_SOURCES } from '../tmsRatio'
 import type { MonthMismatch, ValidationFinding, ValidationRuleCode } from '../types'
 import { formatNumber } from './associated-data/adTypes'
 
@@ -32,7 +32,7 @@ defineProps<{
 
 const findingLabel: Record<ValidationRuleCode, string> = {
   DAILY_VS_MONTHLY: 'Daily total vs monthly total',
-  TMS_RATIO: 'TMS ratio vs Daily volume',
+  TMS_RATIO: 'TMS ratio vs period volume',
   DAILY_SIZING_OMITTED: 'Daily forecast not saved',
 }
 
@@ -47,6 +47,10 @@ const reasonLabel: Record<string, string> = {
   'incomplete-coverage': 'Daily volume is missing for some dates in the TMS period',
   'below-threshold': 'TMS ratio is below 80%',
   'daily-volume-zero': 'Daily volume in the TMS period sums to 0',
+  'monthly-volume-missing':
+    'Daily does not cover the TMS period, and monthly volume is missing',
+  'monthly-volume-zero':
+    'Daily does not cover the TMS period, and the monthly total is 0',
   'no-daily-volume':
     'No Daily Volume was entered. Daily sizing was not run. Monthly sizing was saved.',
   'daily-forecast-omitted':
@@ -81,9 +85,16 @@ function findingDetail(finding: ValidationFinding): string {
   const label = reason && reasonLabel[reason] ? reasonLabel[reason] : (reason ?? '—')
   if (finding.ruleCode !== 'TMS_RATIO' || !finding.detail) return label
   const extras: string[] = []
-  if (finding.detail.reason === TMS_RATIO_REASONS.incompleteCoverage) {
+  if (
+    finding.detail.reason === TMS_RATIO_REASONS.incompleteCoverage
+    || finding.detail.reason === TMS_RATIO_REASONS.monthlyVolumeMissing
+  ) {
     const missing = finding.detail.missingDateCount
     if (missing != null) extras.push(`${missing} day${missing === 1 ? '' : 's'} without Daily volume`)
+  }
+  if (finding.detail.denominatorSource === TMS_RATIO_SOURCES.monthlyAverage) {
+    const months = finding.detail.monthlyMonthCount ?? 0
+    extras.push(`monthly average, ${months} month${months === 1 ? '' : 's'}`)
   }
   if (finding.detail.ratio != null) extras.push(formatTmsRatioPercent(finding.detail.ratio))
   return extras.length ? `${label} (${extras.join(', ')})` : label
@@ -95,7 +106,13 @@ function mismatchesOf(finding: ValidationFinding) {
 
 function missingDatesOf(finding: ValidationFinding) {
   if (finding.ruleCode !== 'TMS_RATIO') return []
-  if (finding.detail?.reason !== TMS_RATIO_REASONS.incompleteCoverage) return []
+  const reason = finding.detail?.reason
+  if (
+    reason !== TMS_RATIO_REASONS.incompleteCoverage
+    && reason !== TMS_RATIO_REASONS.monthlyVolumeMissing
+  ) {
+    return []
+  }
   return finding.detail.missingDates ?? []
 }
 

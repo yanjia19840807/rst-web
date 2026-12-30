@@ -7,6 +7,7 @@ import { toast } from 'vue-sonner'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import DetailTable from '@/components/DetailTable.vue'
+import InfoHint from '@/components/InfoHint.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/native-select'
 import { NumberFieldControl } from '@/components/ui/number-field'
@@ -38,6 +39,7 @@ import {
 } from '../../weekendCodes'
 import { FieldUnit, withUnit } from '../../fieldUnits'
 import AdMetric from './AdMetric.vue'
+import { AD_METRIC_HINTS } from './adMetricHints'
 import { formatNumber } from './adTypes'
 
 const props = withDefaults(
@@ -247,11 +249,15 @@ const slaRows = computed(() => [
         ? formatNumber(draftWorkingHoursPerDay.value, 2)
         : '—',
   },
-  { label: withUnit('Working days / year', FieldUnit.days), value: formatNumber(workingDaysPerYear.value, 2) },
+  {
+    label: withUnit('Working days / year', FieldUnit.days),
+    value: formatNumber(workingDaysPerYear.value, 2),
+    hint: AD_METRIC_HINTS.workingDays,
+  },
 ])
 
 const capacityRows = computed(() => {
-  const rows = [
+  const rows: Array<{ label: string; value: string; hint?: string }> = [
     { label: withUnit('Paid leave / year', FieldUnit.days), value: formatNumber(values.paidLeaveDays, 2) },
     { label: withUnit('Other leave / year', FieldUnit.days), value: formatNumber(values.otherLeaveDays, 2) },
     { label: withUnit('Max daily overtime', FieldUnit.minutes), value: formatNumber(values.maxOvertimeMinutes, 2) },
@@ -261,12 +267,14 @@ const capacityRows = computed(() => {
     {
       label: withUnit('Production support', FieldUnit.fte),
       value: props.supportFte != null ? formatNumber(props.supportFte, 2) : '—',
+      hint: AD_METRIC_HINTS.productionSupportFte,
     },
   ]
   if (showExerciseContext.value) {
     rows.push({
       label: withUnit('Daily capacity / agent', FieldUnit.transactions),
       value: formatNumber(draftDailyCapacityPerAgent.value, 0),
+      hint: AD_METRIC_HINTS.dailyCapacityPerAgent,
     })
   }
   return rows
@@ -308,17 +316,18 @@ defineExpose({ toRequest })
       <AdMetric
         :label="withUnit('Production support', FieldUnit.fte)"
         :value="supportFte != null ? formatNumber(supportFte, 2) : '—'"
-        hint="FTE from support registry"
+        :hint="AD_METRIC_HINTS.productionSupportFte"
       />
       <AdMetric
         v-if="showExerciseContext"
         :label="withUnit('Daily capacity / agent', FieldUnit.transactions)"
         :value="formatNumber(draftDailyCapacityPerAgent, 0)"
+        :hint="AD_METRIC_HINTS.dailyCapacityPerAgent"
       />
       <AdMetric
         :label="withUnit('Working days', FieldUnit.days)"
         :value="formatNumber(workingDaysPerYear, 2)"
-        hint="NETWORKDAYS from weekend code (sizing year)"
+        :hint="AD_METRIC_HINTS.workingDays"
       />
     </div>
 
@@ -534,7 +543,15 @@ defineExpose({ toRequest })
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>{{ withUnit('Working days / year', FieldUnit.days) }}</TableCell>
+                <TableCell>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>{{ withUnit('Working days / year', FieldUnit.days) }}</span>
+                    <InfoHint
+                      :title="withUnit('Working days / year', FieldUnit.days)"
+                      :description="AD_METRIC_HINTS.workingDays"
+                    />
+                  </span>
+                </TableCell>
                 <TableCell>{{ formatNumber(workingDaysPerYear, 2) }}</TableCell>
               </TableRow>
             </TableBody>
@@ -611,13 +628,29 @@ defineExpose({ toRequest })
                 <TableCell>{{ formatNumber(draftMaxCapacityDays, 2) }}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>{{ withUnit('Production support', FieldUnit.fte) }}</TableCell>
+                <TableCell>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>{{ withUnit('Production support', FieldUnit.fte) }}</span>
+                    <InfoHint
+                      :title="withUnit('Production support', FieldUnit.fte)"
+                      :description="AD_METRIC_HINTS.productionSupportFte"
+                    />
+                  </span>
+                </TableCell>
                 <TableCell>
                   {{ supportFte != null ? formatNumber(supportFte, 2) : '—' }}
                 </TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>{{ withUnit('Daily capacity / agent', FieldUnit.transactions) }}</TableCell>
+                <TableCell>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>{{ withUnit('Daily capacity / agent', FieldUnit.transactions) }}</span>
+                    <InfoHint
+                      :title="withUnit('Daily capacity / agent', FieldUnit.transactions)"
+                      :description="AD_METRIC_HINTS.dailyCapacityPerAgent"
+                    />
+                  </span>
+                </TableCell>
                 <TableCell>
                   {{ formatNumber(draftDailyCapacityPerAgent, 0) }}
                 </TableCell>

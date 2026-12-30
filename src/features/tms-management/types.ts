@@ -18,6 +18,7 @@ export interface Toolkit {
   pl3Code?: string
   pl3Name: string
   combineSubtasksTime: boolean
+  referenceRequired?: boolean
   enabled?: boolean
   subtasks: Array<{ id: string; name: string; isDeleted?: boolean; enabled?: boolean }>
   sharedKpiSelections?: ToolkitSharedKpi[]

@@ -58,3 +58,28 @@ describe('createSessionSchema volume', () => {
     )
   })
 })
+
+describe('createSessionSchema reference', () => {
+  it('allows an empty Reference when it is optional', () => {
+    expect(
+      createSessionSchema(false, false).safeParse({
+        toolkitId: 'tk-1',
+        processedVolume: 1,
+        reference: '',
+        remarks: '',
+      }).success,
+    ).toBe(true)
+  })
+
+  it('rejects an empty Reference when it is required', () => {
+    const result = createSessionSchema(false, true).safeParse({
+      toolkitId: 'tk-1',
+      processedVolume: 1,
+      reference: '  ',
+      remarks: '',
+    })
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.error.issues.some((issue) => issue.path.join('.') === 'reference')).toBe(true)
+  })
+})

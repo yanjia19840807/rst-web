@@ -15,9 +15,10 @@ import {
 
 import { FieldUnit, withUnit } from '../../fieldUnits'
 import { formatTmsPeriodLabel } from '../../periodWindows'
-import { tmsRatioLabel } from '../../tmsRatio'
+import { tmsRatioDescription, tmsRatioLabel } from '../../tmsRatio'
 import type { CycleTimeBaseline, CycleTimeBaselineFile } from '../../types'
 import type { MedianSourceMode } from './adTypes'
+import { AD_METRIC_HINTS } from './adMetricHints'
 import { formatNumber } from './adTypes'
 import AdSummaryTable from './AdSummaryTable.vue'
 import CycleTimeControlChart from './CycleTimeControlChart.vue'
@@ -78,14 +79,17 @@ const systemRows = computed(() => [
   {
     label: withUnit('Median cycle time', FieldUnit.seconds),
     value: isSystemBaseline.value ? medianSecondsLabel.value : '—',
+    hint: AD_METRIC_HINTS.medianCycleTime,
   },
   {
     label: 'Accepted records',
     value: isSystemBaseline.value ? sampleCountLabel.value : '—',
   },
   {
+    key: 'tmsRatio',
     label: withUnit('TMS ratio', FieldUnit.percent),
     value: isSystemBaseline.value ? tmsRatioLabel(tmsRatio.value) : '—',
+    hint: tmsRatioDescription(tmsRatio.value),
   },
   chartRow,
 ])
@@ -99,7 +103,7 @@ function formatSize(bytes: number | null | undefined) {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex flex-col gap-4">
     <template v-if="source === 'manual'">
       <AdSummaryTable :rows="manualRows">
         <template #reason>
@@ -108,7 +112,7 @@ function formatSize(bytes: number | null | undefined) {
           </span>
         </template>
         <template #files>
-          <ul v-if="supportFiles.length" class="space-y-1">
+          <ul v-if="supportFiles.length" class="flex flex-col gap-1">
             <li
               v-for="file in supportFiles"
               :key="file.id"

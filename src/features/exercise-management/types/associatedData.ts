@@ -198,6 +198,8 @@ export interface TmsRatio {
   dailyVolumeSum: number
   missingDateCount: number
   threshold: number
+  denominatorSource?: string | null
+  monthlyMonthCount?: number | null
 }
 
 export interface CycleTimeBaseline {

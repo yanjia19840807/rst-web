@@ -10,6 +10,7 @@ import { nextColumnSort, type ColumnSort } from '@/components/ui/data-table/colu
 import { DataTable } from '@/components/ui/data-table'
 import AdMetric from '@/features/exercise-management/components/associated-data/AdMetric.vue'
 import AdTeamSetupEditor from '@/features/exercise-management/components/associated-data/AdTeamSetupEditor.vue'
+import { AD_METRIC_HINTS } from '@/features/exercise-management/components/associated-data/adMetricHints'
 import { formatNumber } from '@/features/exercise-management/components/associated-data/adTypes'
 import { sumSupportFte } from '@/features/exercise-management/components/associated-data/supportOptions'
 import { FieldUnit, withUnit } from '@/features/exercise-management/fieldUnits'
@@ -215,12 +216,12 @@ watch(
           <AdMetric
             :label="withUnit('Production support', FieldUnit.fte)"
             :value="supportFte != null ? formatNumber(supportFte, 2) : '—'"
-            hint="FTE from support registry"
+            :hint="AD_METRIC_HINTS.productionSupportFte"
           />
           <AdMetric
             :label="withUnit('Working days', FieldUnit.days)"
             value="—"
-            hint="NETWORKDAYS from weekend code (sizing year)"
+            :hint="AD_METRIC_HINTS.workingDays"
           />
         </div>
         <div
@@ -235,12 +236,12 @@ watch(
           <AdMetric
             :label="withUnit('Total support', FieldUnit.fte)"
             :value="supportFte != null ? formatNumber(supportFte, 2) : '—'"
-            hint="Summed from registry"
+            :hint="AD_METRIC_HINTS.productionSupportFte"
           />
           <AdMetric
             :label="withUnit('Annual support hours', FieldUnit.hours)"
             :value="supportAnnualHours != null ? formatNumber(supportAnnualHours, 2) : '—'"
-            hint="Sum of Hours / year"
+            :hint="AD_METRIC_HINTS.annualSupportHours"
           />
           <AdMetric
             label="Rows"
@@ -277,12 +278,12 @@ watch(
           <AdMetric
             :label="withUnit('Holiday / Weekend days', FieldUnit.days)"
             :value="formatNumber(holidayCounts.rest)"
-            hint="Rest days for volume"
+            :hint="AD_METRIC_HINTS.holidayWeekendDays"
           />
           <AdMetric
             :label="withUnit('Makeup (Normal) days', FieldUnit.days)"
             :value="formatNumber(holidayCounts.makeup)"
-            hint="Listed working days"
+            :hint="AD_METRIC_HINTS.makeupDays"
           />
           <AdMetric
             label="Listed dates"

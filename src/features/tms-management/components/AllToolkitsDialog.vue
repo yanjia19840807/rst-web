@@ -147,6 +147,8 @@ function toolkitSortValue(toolkit: Toolkit, id: string) {
       return toolkit.pl3Name
     case 'combineSubtasksTime':
       return toolkit.combineSubtasksTime
+    case 'referenceRequired':
+      return toolkit.referenceRequired === true
     case 'subtasks':
       return toolkit.subtasks.filter((item) => !item.isDeleted && item.enabled !== false).length
     case 'createdAt':

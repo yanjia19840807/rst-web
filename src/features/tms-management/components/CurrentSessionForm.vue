@@ -26,6 +26,7 @@ const props = defineProps<{
   toolkitLocked?: boolean
   pausedCount: number
   subtaskRequired?: boolean
+  referenceRequired?: boolean
   lockedSubtask?: { id: string; name: string } | null
 }>()
 
@@ -156,7 +157,10 @@ function onToolkitChange(value: unknown) {
         </Field>
 
         <Field :data-invalid="Boolean(errors.reference) || undefined">
-          <FieldLabel for="session-reference">Reference</FieldLabel>
+          <FieldLabel for="session-reference">
+            Reference
+            <span v-if="!referenceRequired" class="font-normal text-muted-foreground">(optional)</span>
+          </FieldLabel>
           <Input
             id="session-reference"
             class="text-sm"

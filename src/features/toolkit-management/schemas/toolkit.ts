@@ -33,6 +33,7 @@ export const toolkitEditorSchema = z.object({
   pl3Code: z.string().min(1, 'Select PL3.'),
   pl3Name: z.string().min(1, 'Select PL3.'),
   combineSubtasksTime: z.boolean(),
+  referenceRequired: z.boolean(),
   subtasks: z.array(toolkitSubtaskSchema),
   sharedKpiSelections: z
     .array(sharedKpiKeySchema)
@@ -54,6 +55,7 @@ export function emptyToolkitForm(center = ''): ToolkitFormValues {
     pl3Code: '',
     pl3Name: '',
     combineSubtasksTime: false,
+    referenceRequired: false,
     subtasks: [],
     sharedKpiSelections: [],
     version: undefined,

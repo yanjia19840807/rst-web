@@ -34,6 +34,7 @@ const {
   supervisorPositionId,
   pl3Code,
   combineSubtasksTime,
+  referenceRequired,
   selectedCountries,
   centers,
   domains,
@@ -139,6 +140,7 @@ const {
       <SubtaskEditorCard
         v-model:subtasks="subtasks"
         v-model:combine-subtasks-time="combineSubtasksTime"
+        v-model:reference-required="referenceRequired"
         :mode="toolkitId ? 'edit' : 'create'"
         :toolkit-id="toolkitId"
         :errors="errors"

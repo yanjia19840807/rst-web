@@ -35,6 +35,7 @@ export interface SupervisorToolkit {
   pl3Code: string
   pl3Name: string
   combineSubtasksTime: boolean
+  referenceRequired: boolean
   subtasks: ToolkitSubtask[]
   sharedKpiSelections: SharedKpiKey[]
   version: number
@@ -106,6 +107,7 @@ export interface ToolkitEditorPayload {
   pl3Code: string
   pl3Name: string
   combineSubtasksTime: boolean
+  referenceRequired: boolean
   subtasks: ToolkitSubtask[]
   sharedKpiSelections: SharedKpiKey[]
   version?: number

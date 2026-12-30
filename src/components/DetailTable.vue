@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 
+import InfoHint from '@/components/InfoHint.vue'
 import { cn } from '@/lib/utils'
 
 export type DetailRow = {
@@ -8,6 +9,7 @@ export type DetailRow = {
   label: string
   value?: string | number | null
   strong?: boolean
+  hint?: string
 }
 
 const props = withDefaults(
@@ -48,7 +50,12 @@ function slotName(row: DetailRow) {
   >
     <template v-if="props.columns === 2">
       <template v-for="row in rows" :key="slotName(row)">
-        <dt class="border-b py-2 pr-1 text-muted-foreground">{{ row.label }}</dt>
+        <dt class="border-b py-2 pr-1 text-muted-foreground">
+          <span class="inline-flex items-center gap-1.5">
+            <span>{{ row.label }}</span>
+            <InfoHint v-if="row.hint" :title="row.label" :description="row.hint" />
+          </span>
+        </dt>
         <dd
           class="min-w-0 border-b py-2"
           :class="[valueWrapClass, row.strong ? 'font-medium' : undefined]"
@@ -61,7 +68,12 @@ function slotName(row: DetailRow) {
     </template>
     <template v-else>
       <template v-for="row in rows" :key="slotName(row)">
-        <dt class="max-w-40 border-b py-2 pr-1 text-muted-foreground">{{ row.label }}</dt>
+        <dt class="max-w-40 border-b py-2 pr-1 text-muted-foreground">
+          <span class="inline-flex items-center gap-1.5">
+            <span>{{ row.label }}</span>
+            <InfoHint v-if="row.hint" :title="row.label" :description="row.hint" />
+          </span>
+        </dt>
         <dd
           class="min-w-0 border-b py-2"
           :class="[valueWrapClass, row.strong ? 'font-medium' : undefined]"

@@ -78,6 +78,8 @@ import type {
 } from '../../types'
 import { formatImportKeyList } from '../../importPreviewKeys'
 import { formatNumber, formatPercent, numOrNull, percentToRatio, ratioToPercent } from './adTypes'
+import AdMetric from './AdMetric.vue'
+import { AD_METRIC_HINTS } from './adMetricHints'
 
 type VolumeTab = 'monthly' | 'daily' | 'slot'
 type BusyAction = 'template' | 'export' | 'import' | 'save' | 'delete' | 'period' | 'clear-period'
@@ -154,6 +156,33 @@ const pendingSeriesGrain = ref<'monthly' | 'daily' | null>(null)
 const seriesImportPreview = ref<VolumeSeriesImportPreview | null>(null)
 const exportOpen = ref(false)
 const templateOpen = ref(false)
+
+function sumActualVolume(rows: ReadonlyArray<{ actualVolume: number | null }>) {
+  if (!rows.length) return null
+  return rows.reduce((sum, row) => sum + Number(row.actualVolume ?? 0), 0)
+}
+
+const volumeMetric = computed(() => {
+  if (tab.value === 'monthly') {
+    return {
+      label: withUnit('Month volume', FieldUnit.transactions),
+      value: monthDrafts.value.length ? formatNumber(sumActualVolume(monthDrafts.value), 2) : '—',
+      hint: AD_METRIC_HINTS.monthVolume,
+    }
+  }
+  if (tab.value === 'daily') {
+    return {
+      label: withUnit('Daily volume', FieldUnit.transactions),
+      value: dayDrafts.value.length ? formatNumber(sumActualVolume(dayDrafts.value), 2) : '—',
+      hint: AD_METRIC_HINTS.dailyVolume,
+    }
+  }
+  return {
+    label: withUnit('Slot volume', FieldUnit.transactions),
+    value: slotDrafts.value.length ? formatNumber(sumActualVolume(slotDrafts.value), 2) : '—',
+    hint: AD_METRIC_HINTS.slotVolume,
+  }
+})
 
 const periodSet = computed(() => Boolean(props.slotStartDate && props.slotWeeks))
 const periodReady = computed(() => Boolean(draftSlotStartDate.value && draftSlotWeeks.value))
@@ -992,6 +1021,8 @@ async function confirmSlotImport() {
         </ul>
       </AlertDescription>
     </Alert>
+
+    <AdMetric :label="volumeMetric.label" :value="volumeMetric.value" :hint="volumeMetric.hint" />
 
     <div
       v-if="tab === 'slot' && readOnly"

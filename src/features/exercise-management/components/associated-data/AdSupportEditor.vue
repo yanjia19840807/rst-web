@@ -41,6 +41,7 @@ import {
 import type { SupportItem, TeamSetup } from '../../types'
 import { FieldUnit, withUnit } from '../../fieldUnits'
 import AdMetric from './AdMetric.vue'
+import { AD_METRIC_HINTS } from './adMetricHints'
 import { formatNumber } from './adTypes'
 import {
   SUPPORT_FREQUENCIES,
@@ -330,12 +331,12 @@ async function onImportFile(event: Event) {
       <AdMetric
         :label="withUnit('Total support', FieldUnit.fte)"
         :value="totalFte != null ? formatNumber(totalFte, 2) : '—'"
-        hint="Summed from registry"
+        :hint="AD_METRIC_HINTS.productionSupportFte"
       />
       <AdMetric
         :label="withUnit('Annual support hours', FieldUnit.hours)"
         :value="totalAnnualHours != null ? formatNumber(totalAnnualHours, 2) : '—'"
-        hint="Sum of Hours / year"
+        :hint="AD_METRIC_HINTS.annualSupportHours"
       />
     </div>
 

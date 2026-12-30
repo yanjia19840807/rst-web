@@ -22,6 +22,8 @@ export interface ValidationDetail {
   missingDateCount?: number | null
   missingDates?: string[] | null
   threshold?: number | string | null
+  denominatorSource?: string | null
+  monthlyMonthCount?: number | null
 }
 
 export type ValidationRuleCode = 'DAILY_VS_MONTHLY' | 'TMS_RATIO' | 'DAILY_SIZING_OMITTED'

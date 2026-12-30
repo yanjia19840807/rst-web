@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Info } from '@lucide/vue'
 import { computed } from 'vue'
 
 import DetailTable from '@/components/DetailTable.vue'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import InfoHint from '@/components/InfoHint.vue'
 import {
   Table,
   TableBody,
@@ -16,7 +15,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import type { TimesheetAlignmentView } from '@/features/timesheet-alignment/types'
 import { distinctCommaTokens } from '@/lib/commaTokens'
 import { formatHc } from '@/lib/hcFormat'
-import { toolkitInfoHint } from '@/lib/sourceCopy'
+import { combineSubtaskTimeHint, referenceRequiredHint, toolkitInfoHint } from '@/lib/sourceCopy'
 
 import type { Exercise } from '../types'
 
@@ -201,18 +200,20 @@ const kpiMeta = computed(() => {
             Work steps timed in TMS, including Enable / Disable status.
           </p>
         </div>
-        <span class="text-xs text-muted-foreground">
-          Combine subtask time: {{ toolkit.combineSubtasksTime ? 'Yes' : 'No' }}
-        </span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            Combine subtask time: {{ toolkit.combineSubtasksTime ? 'Yes' : 'No' }}
+            <InfoHint title="Combine Subtask Time" :description="combineSubtaskTimeHint()" />
+          </span>
+          <span
+            v-if="typeof toolkit.referenceRequired === 'boolean'"
+            class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            Reference required: {{ toolkit.referenceRequired ? 'Yes' : 'No' }}
+            <InfoHint title="Reference Required" :description="referenceRequiredHint()" />
+          </span>
+        </div>
       </div>
-
-      <Alert variant="info">
-        <Info />
-        <AlertDescription>
-          Yes: SYSTEM baseline is the sum of each subtask's median.
-          No: SYSTEM baseline is the median of all included sessions.
-        </AlertDescription>
-      </Alert>
 
       <div
         v-if="!visibleSubtasks.length"

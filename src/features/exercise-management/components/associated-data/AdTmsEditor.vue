@@ -26,6 +26,7 @@ import { tmsPeriodSchema } from '../../schemas/exercisePeriods'
 import { tmsRatioDescription, tmsRatioLabel } from '../../tmsRatio'
 import type { CycleTimeBaseline, ExerciseTmsSession } from '../../types'
 import AdMetric from './AdMetric.vue'
+import { AD_METRIC_HINTS } from './adMetricHints'
 import { formatNumber } from './adTypes'
 
 const props = defineProps<{
@@ -296,7 +297,7 @@ async function clearPeriod() {
       <AdMetric
         :label="withUnit('Median cycle time', FieldUnit.seconds)"
         :value="medianLabel"
-        hint="Baseline used for simulation"
+        :hint="AD_METRIC_HINTS.medianCycleTime"
       />
       <AdMetric
         :label="withUnit('TMS ratio', FieldUnit.percent)"

@@ -117,6 +117,31 @@ describe('ValidationFindingsTable', () => {
     wrapper.unmount()
   })
 
+  it('names the monthly average denominator when Daily does not cover the TMS period', async () => {
+    const wrapper = mount(ValidationFindingsTable, {
+      props: {
+        findings: [
+          {
+            ruleCode: 'TMS_RATIO',
+            severity: 'WARNING',
+            detail: {
+              reason: 'below-threshold',
+              ratio: 0.5,
+              denominatorSource: 'monthly-average',
+              monthlyMonthCount: 3,
+            },
+          },
+        ],
+      },
+    })
+
+    expect(wrapper.text()).toContain('TMS ratio vs period volume')
+    expect(wrapper.text()).toContain('monthly average, 3 months')
+    expect(wrapper.text()).toContain('50.00%')
+    expect(wrapper.text()).not.toContain('View')
+    wrapper.unmount()
+  })
+
   it('does not show a month link when overlapping months match', async () => {
     const wrapper = mount(ValidationFindingsTable, {
       props: {

@@ -6,6 +6,14 @@ export function toolkitInfoHint() {
   return 'Center hierarchy, customer countries, and Shared KPI split.'
 }
 
+export function combineSubtaskTimeHint() {
+  return "Yes: SYSTEM baseline is the sum of each subtask's median. No: SYSTEM baseline is the median of all included sessions."
+}
+
+export function referenceRequiredHint() {
+  return 'Yes: TMS start, pause, and end require a Reference. No: Reference is optional.'
+}
+
 export function missingHierarchyTitle() {
   return 'No organization data'
 }

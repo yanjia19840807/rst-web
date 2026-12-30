@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { Info } from '@lucide/vue'
 import { computed, nextTick, ref } from 'vue'
 import { toast } from 'vue-sonner'
 
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import InfoHint from '@/components/InfoHint.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -22,12 +21,14 @@ import {
 } from '@/components/ui/table'
 
 import { randomId } from '@/lib/randomId'
+import { combineSubtaskTimeHint, referenceRequiredHint } from '@/lib/sourceCopy'
 
 import { useToolkitMutations } from '../api/mutations'
 import type { SupervisorToolkit, ToolkitSubtask } from '../types'
 
 const subtasks = defineModel<ToolkitSubtask[]>('subtasks', { required: true })
 const combineSubtasksTime = defineModel<boolean>('combineSubtasksTime', { required: true })
+const referenceRequired = defineModel<boolean>('referenceRequired', { required: true })
 
 const props = defineProps<{
   mode?: 'create' | 'edit'
@@ -205,7 +206,10 @@ function applyToolkit(toolkit: SupervisorToolkit) {
     </CardHeader>
     <CardContent class="grid gap-4">
       <Field>
-        <FieldLabel>Combine Subtask Time</FieldLabel>
+        <div class="inline-flex items-center gap-1.5">
+          <FieldLabel>Combine Subtask Time</FieldLabel>
+          <InfoHint title="Combine Subtask Time" :description="combineSubtaskTimeHint()" />
+        </div>
         <div class="flex h-9 items-center gap-4 text-sm">
           <label class="inline-flex cursor-pointer items-center gap-2">
             <input
@@ -228,13 +232,34 @@ function applyToolkit(toolkit: SupervisorToolkit) {
             Yes
           </label>
         </div>
-        <Alert variant="info">
-          <Info />
-          <AlertDescription>
-            Yes: SYSTEM baseline is the sum of each subtask's median.
-            No: SYSTEM baseline is the median of all included sessions.
-          </AlertDescription>
-        </Alert>
+      </Field>
+      <Field>
+        <div class="inline-flex items-center gap-1.5">
+          <FieldLabel>Reference Required</FieldLabel>
+          <InfoHint title="Reference Required" :description="referenceRequiredHint()" />
+        </div>
+        <div class="flex h-9 items-center gap-4 text-sm">
+          <label class="inline-flex cursor-pointer items-center gap-2">
+            <input
+              type="radio"
+              name="reference-required"
+              class="size-3.5 accent-primary"
+              :checked="referenceRequired === false"
+              @change="referenceRequired = false"
+            />
+            No
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-2">
+            <input
+              type="radio"
+              name="reference-required"
+              class="size-3.5 accent-primary"
+              :checked="referenceRequired === true"
+              @change="referenceRequired = true"
+            />
+            Yes
+          </label>
+        </div>
       </Field>
       <div class="grid gap-2">
         <div class="flex justify-end">

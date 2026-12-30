@@ -12,6 +12,7 @@ import { useExerciseWorkspace } from '../composables/useExerciseWorkspace'
 import { deriveSlotPeriodLabel } from '../periodWindows'
 import { countHolidayTypes } from '../weekendCodes'
 import { AD_TAB_LABELS, formatNumber } from './associated-data/adTypes'
+import { AD_METRIC_HINTS } from './associated-data/adMetricHints'
 import { sumSupportFte } from './associated-data/supportOptions'
 import AdSummaryTable from './associated-data/AdSummaryTable.vue'
 import AdTmsSummary from './associated-data/AdTmsSummary.vue'
@@ -77,11 +78,13 @@ const volumeSummary = computed(() => {
     {
       label: withUnit('Month volume', FieldUnit.transactions),
       value: months.length ? formatNumber(monthVolume, 2) : '—',
+      hint: AD_METRIC_HINTS.monthVolume,
     },
     { label: 'Daily period', value: dayPeriod },
     {
       label: withUnit('Daily volume', FieldUnit.transactions),
       value: days.length ? formatNumber(dayVolume, 2) : '—',
+      hint: AD_METRIC_HINTS.dailyVolume,
     },
     {
       label: 'Slot period',
@@ -93,6 +96,7 @@ const volumeSummary = computed(() => {
     {
       label: withUnit('Slot volume', FieldUnit.transactions),
       value: slot.value.length ? formatNumber(slotVolume, 2) : '—',
+      hint: AD_METRIC_HINTS.slotVolume,
     },
   ]
 })
@@ -101,10 +105,12 @@ const teamRows = computed(() => [
   {
     label: withUnit('Daily capacity / agent', FieldUnit.transactions),
     value: formatNumber(teamSetup.value?.dailyCapacityPerAgent, 0),
+    hint: AD_METRIC_HINTS.dailyCapacityPerAgent,
   },
   {
     label: withUnit('Working days', FieldUnit.days),
     value: formatNumber(teamSetup.value?.workingDaysPerYear, 2),
+    hint: AD_METRIC_HINTS.workingDays,
   },
 ])
 
@@ -112,16 +118,26 @@ const supportRows = computed(() => [
   {
     label: withUnit('Total support', FieldUnit.fte),
     value: supportFte.value != null ? formatNumber(supportFte.value, 2) : '—',
+    hint: AD_METRIC_HINTS.productionSupportFte,
   },
   {
     label: withUnit('Annual support hours', FieldUnit.hours),
     value: supportAnnualHours.value != null ? formatNumber(supportAnnualHours.value, 2) : '—',
+    hint: AD_METRIC_HINTS.annualSupportHours,
   },
 ])
 
 const calendarRows = computed(() => [
-  { label: 'Holiday / Weekend days', value: holidayCounts.value.rest },
-  { label: 'Makeup (Normal) days', value: holidayCounts.value.makeup },
+  {
+    label: 'Holiday / Weekend days',
+    value: holidayCounts.value.rest,
+    hint: AD_METRIC_HINTS.holidayWeekendDays,
+  },
+  {
+    label: 'Makeup (Normal) days',
+    value: holidayCounts.value.makeup,
+    hint: AD_METRIC_HINTS.makeupDays,
+  },
   { label: 'Listed dates', value: holidayCounts.value.total },
 ])
 

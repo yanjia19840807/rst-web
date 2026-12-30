@@ -22,6 +22,7 @@ export const TOOLKIT_SORT_COLUMNS = new Set([
   'pl2',
   'pl3',
   'combineSubtasksTime',
+  'referenceRequired',
   'subtasks',
   'createdAt',
   'enabled',
@@ -35,6 +36,7 @@ export const TOOLKIT_TEXT_SORT_COLUMNS = new Set([
   'pl2',
   'pl3',
   'combineSubtasksTime',
+  'referenceRequired',
   'enabled',
 ])
 
@@ -139,6 +141,10 @@ export function createToolkitColumns(
     columnHelper.accessor((row) => (row.combineSubtasksTime ? 'Yes' : 'No'), {
       id: 'combineSubtasksTime',
       header: header('Combine Subtask Time', 'combineSubtasksTime'),
+    }),
+    columnHelper.accessor((row) => (row.referenceRequired ? 'Yes' : 'No'), {
+      id: 'referenceRequired',
+      header: header('Reference Required', 'referenceRequired'),
     }),
     columnHelper.accessor((row) => activeSubtaskNames(row), {
       id: 'subtasks',

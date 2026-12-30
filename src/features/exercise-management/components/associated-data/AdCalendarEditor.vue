@@ -47,6 +47,7 @@ import {
   normalizeHolidayType,
 } from '../../weekendCodes'
 import AdMetric from './AdMetric.vue'
+import { AD_METRIC_HINTS } from './adMetricHints'
 import { formatNumber } from './adTypes'
 
 type BusyAction = 'template' | 'export' | 'import' | 'save' | 'delete'
@@ -329,12 +330,12 @@ async function onImportFile(event: Event) {
       <AdMetric
         :label="withUnit('Holiday / Weekend days', FieldUnit.days)"
         :value="formatNumber(holidayCounts.rest)"
-        hint="Rest days for volume"
+        :hint="AD_METRIC_HINTS.holidayWeekendDays"
       />
       <AdMetric
         :label="withUnit('Makeup (Normal) days', FieldUnit.days)"
         :value="formatNumber(holidayCounts.makeup)"
-        hint="Listed working days"
+        :hint="AD_METRIC_HINTS.makeupDays"
       />
       <AdMetric
         label="Listed dates"

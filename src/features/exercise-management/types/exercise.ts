@@ -74,7 +74,7 @@ export interface Exercise {
       | 'combineSubtasksTime'
       | 'enabled'
       | 'version'
-    >
+    > & { referenceRequired?: boolean }
     subtasks: ExerciseSubtask[] | ToolkitSubtask[]
     sharedKpis: ExerciseKpiLine[]
     timesheetSyncDate: string

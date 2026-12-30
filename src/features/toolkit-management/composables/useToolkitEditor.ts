@@ -61,6 +61,7 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
   const [supervisorPositionId] = defineField('supervisorPositionId')
   const [pl3Code] = defineField('pl3Code')
   const [combineSubtasksTime] = defineField('combineSubtasksTime')
+  const [referenceRequired] = defineField('referenceRequired')
 
   const countryCatalogQuery = useSharedKpiCandidatesQuery(
     () => values.pl3Code,
@@ -174,6 +175,7 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
           pl3Code: toolkit.pl3Code,
           pl3Name: toolkit.pl3Name,
           combineSubtasksTime: toolkit.combineSubtasksTime,
+          referenceRequired: toolkit.referenceRequired === true,
           subtasks: toolkit.subtasks.map((item) => ({
             id: item.id,
             name: item.name,
@@ -387,6 +389,7 @@ export function useToolkitEditor(toolkitId: MaybeRefOrGetter<string | undefined>
     supervisorPositionId,
     pl3Code,
     combineSubtasksTime,
+    referenceRequired,
     values,
     errors: mappingErrors,
     sharedKpiError,

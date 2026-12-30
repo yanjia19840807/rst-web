@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { computeTmsRatio, formatTmsRatioPercent, TMS_RATIO_REASONS, tmsRatioLabel } from '../tmsRatio'
-import type { DailyVolume, ExerciseTmsSession } from '../types'
+import {
+  computeTmsRatio,
+  formatTmsRatioPercent,
+  TMS_RATIO_REASONS,
+  TMS_RATIO_SOURCES,
+  tmsRatioDescription,
+  tmsRatioLabel,
+} from '../tmsRatio'
+import type { DailyVolume, ExerciseTmsSession, MonthlyVolume } from '../types'
 
 function daily(volumeDate: string, actualVolume: number | null): DailyVolume {
   return {
@@ -9,6 +16,16 @@ function daily(volumeDate: string, actualVolume: number | null): DailyVolume {
     volumeDate,
     actualVolume,
     dailyAdjustmentRatio: null,
+    sourceType: 'MANUAL',
+  }
+}
+
+function monthly(month: string, actualVolume: number | null): MonthlyVolume {
+  return {
+    id: month,
+    month,
+    actualVolume,
+    commercialRatio: null,
     sourceType: 'MANUAL',
   }
 }
@@ -33,31 +50,70 @@ function session(processedVolume: number, included = true): ExerciseTmsSession {
 }
 
 describe('computeTmsRatio', () => {
-  it('requires every TMS period date to have Daily actuals', () => {
+  it('falls back to monthly average when a TMS period date has no Daily actuals', () => {
+    const result = computeTmsRatio({
+      tmsFrom: '2026-08-01',
+      tmsTo: '2026-08-03',
+      daily: [daily('2026-08-01', 10), daily('2026-08-03', 10)],
+      monthly: [monthly('2026-08', 310)],
+      sessions: [session(15)],
+    })
+    expect(result?.reason).toBe(TMS_RATIO_REASONS.belowThreshold)
+    expect(result?.denominatorSource).toBe(TMS_RATIO_SOURCES.monthlyAverage)
+    expect(result?.monthlyMonthCount).toBe(1)
+    expect(result?.missingDateCount).toBe(1)
+    expect(result?.dailyVolumeSum).toBe(30)
+    expect(result?.ratio).toBe(0.5)
+    expect(tmsRatioLabel(result)).toBe('50.00%')
+    expect(tmsRatioDescription(result)).toContain('Using 1-month average')
+  })
+
+  it('cannot compute when Daily does not cover the period and monthly is missing', () => {
     const result = computeTmsRatio({
       tmsFrom: '2026-08-01',
       tmsTo: '2026-08-03',
       daily: [daily('2026-08-01', 10), daily('2026-08-03', 10)],
       sessions: [session(12)],
     })
-    expect(result?.reason).toBe(TMS_RATIO_REASONS.incompleteCoverage)
+    expect(result?.reason).toBe(TMS_RATIO_REASONS.monthlyVolumeMissing)
     expect(result?.ratio).toBeNull()
     expect(result?.missingDateCount).toBe(1)
     expect(tmsRatioLabel(result)).toBe('—')
   })
 
-  it('treats zero Daily actual as present data', () => {
+  it('treats zero Daily actual as present data and does not fall back', () => {
     const result = computeTmsRatio({
       tmsFrom: '2026-08-01',
       tmsTo: '2026-08-02',
       daily: [daily('2026-08-01', 20), daily('2026-08-02', 0)],
+      monthly: [monthly('2026-08', 999)],
       sessions: [session(16)],
     })
     expect(result?.reason).toBe(TMS_RATIO_REASONS.ok)
+    expect(result?.denominatorSource).toBe(TMS_RATIO_SOURCES.daily)
     expect(result?.ratio).toBe(0.8)
+    expect(tmsRatioDescription(result)).toContain('Using Daily')
   })
 
-  it('warns when the ratio is below 80%', () => {
+  it('uses at most the latest three monthly rows', () => {
+    const result = computeTmsRatio({
+      tmsFrom: '2026-08-01',
+      tmsTo: '2026-08-03',
+      daily: [],
+      monthly: [
+        monthly('2026-05', 9999),
+        monthly('2026-06', 300),
+        monthly('2026-07', 310),
+        monthly('2026-08', 310),
+      ],
+      sessions: [session(30)],
+    })
+    expect(result?.monthlyMonthCount).toBe(3)
+    expect(result?.dailyVolumeSum).toBe(30)
+    expect(result?.ratio).toBe(1)
+  })
+
+  it('warns when the Daily ratio is below 80%', () => {
     const result = computeTmsRatio({
       tmsFrom: '2026-08-01',
       tmsTo: '2026-08-01',

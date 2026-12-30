@@ -71,10 +71,13 @@ const defaultFormValues = (): SessionFormValues => ({
 })
 
 const subtaskRequired = ref(false)
+const referenceRequired = ref(false)
 
 const { defineField, errors, handleSubmit, setFieldValue, resetForm } = useForm<SessionFormValues>(
   {
-    validationSchema: computed(() => toTypedSchema(createSessionSchema(subtaskRequired.value))),
+    validationSchema: computed(() =>
+      toTypedSchema(createSessionSchema(subtaskRequired.value, referenceRequired.value)),
+    ),
     initialValues: {
       toolkitId: '',
       subtaskId: '',
@@ -248,6 +251,7 @@ watch(
     const availableSubtasks =
       selectedToolkit.value?.subtasks.filter((item) => !item.isDeleted && item.enabled !== false) ?? []
     subtaskRequired.value = availableSubtasks.length > 0
+    referenceRequired.value = selectedToolkit.value?.referenceRequired === true
     if (!toolkitsQuery.isSuccess.value) return
     if (currentSession.value) return
     if (toolkitId.value && !selectedToolkit.value) {
@@ -499,6 +503,7 @@ function endFromRecovery() {
         :disabled="!hasSelectedToolkit"
         :toolkit-locked="toolkitLocked"
         :subtask-required="subtaskRequired"
+        :reference-required="referenceRequired"
         :paused-count="summaryQuery.data.value?.pausedSessions ?? 0"
         :locked-subtask="
           currentSession?.subtaskId
