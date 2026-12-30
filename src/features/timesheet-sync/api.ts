@@ -41,12 +41,15 @@ export const timesheetSyncApi = {
     params.set('pageSize', String(query.pageSize))
     return apiRequest<TimesheetSyncOverview>(`${base}?${params.toString()}`)
   },
-  download: (id: string, fallbackName: string) =>
-    downloadExcel(`${base}/${id}/file`, fallbackName),
-  run: (query: TimesheetSyncRunIssuesQuery) =>
-    apiRequest<TimesheetSyncRunDetail>(
-      `${base}/${query.id}?page=${query.page}&pageSize=${query.pageSize}`,
-    ),
+  download: (id: string, fallbackName: string) => downloadExcel(`${base}/${id}/file`, fallbackName),
+  run: (query: TimesheetSyncRunIssuesQuery) => {
+    const params = new URLSearchParams()
+    params.set('page', String(query.page))
+    params.set('pageSize', String(query.pageSize))
+    if (query.q) params.set('q', query.q)
+    if (query.code) params.set('code', query.code)
+    return apiRequest<TimesheetSyncRunDetail>(`${base}/${query.id}?${params.toString()}`)
+  },
   alert: () => apiRequest<TimesheetSyncAlertConfig>(`${base}/alert`),
   saveAlert: (config: TimesheetSyncAlertConfig) =>
     apiRequest<TimesheetSyncAlertConfig>(`${base}/alert`, {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watchDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
@@ -6,6 +7,7 @@ import ListLoading from '@/components/ListLoading.vue'
 import TablePager from '@/components/TablePager.vue'
 import TableTextLink from '@/components/TableTextLink.vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { triggerDownload } from '@/features/exercise-management/downloadBlob'
 import {
   Dialog,
@@ -26,7 +28,14 @@ import {
 
 import { timesheetSyncApi } from '../api'
 import { useTimesheetSyncRunQuery } from '../api/queries'
-import type { TimesheetSyncIssue, TimesheetSyncRunHeader } from '../types'
+import { issueCodeLabel } from '../issueCodes'
+import type {
+  TimesheetSyncIssue,
+  TimesheetSyncIssueCodeCount,
+  TimesheetSyncRunHeader,
+} from '../types'
+
+const QUERY_DEBOUNCE_MS = 300
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -37,11 +46,20 @@ const props = defineProps<{
 
 const page = ref(1)
 const pageSize = ref(10)
+const queryInput = ref('')
+const appliedQuery = ref('')
+const selectedCode = ref('')
 const downloadPending = ref(false)
 
 const issuesQuery = computed(() =>
   open.value && props.runId
-    ? { id: props.runId, page: page.value, pageSize: pageSize.value }
+    ? {
+        id: props.runId,
+        page: page.value,
+        pageSize: pageSize.value,
+        q: appliedQuery.value || undefined,
+        code: selectedCode.value || undefined,
+      }
     : null,
 )
 
@@ -51,7 +69,12 @@ const issues = computed<TimesheetSyncIssue[]>(() => {
   const rows = detailQuery.data.value?.issues.items ?? []
   if (rows.length) return rows
   const header = detailQuery.data.value?.run ?? props.run
-  if (page.value === 1 && (header?.errorCode || header?.errorMessage)) {
+  if (
+    page.value === 1 &&
+    !appliedQuery.value &&
+    !selectedCode.value &&
+    (header?.errorCode || header?.errorMessage)
+  ) {
     return [
       {
         id: `${header.id}-run-error`,
@@ -73,9 +96,37 @@ const total = computed(() => {
   return issues.value.length
 })
 
+const queryTotal = computed(() => detailQuery.data.value?.queryTotal ?? total.value)
+const summaries = computed<TimesheetSyncIssueCodeCount[]>(
+  () => detailQuery.data.value?.summaries ?? [],
+)
+const hasActiveFilter = computed(() => Boolean(appliedQuery.value || selectedCode.value))
+const showToolbar = computed(
+  () =>
+    !detailQuery.isError.value &&
+    Boolean(detailQuery.data.value) &&
+    (queryTotal.value > 0 || hasActiveFilter.value),
+)
+const showChips = computed(() => summaries.value.length > 0 || Boolean(selectedCode.value))
 const header = computed(() => detailQuery.data.value?.run ?? props.run ?? null)
 const fileName = computed(() => header.value?.sourceFileName || '')
 const canDownload = computed(() => Boolean(header.value?.hasSourceFile && header.value?.id))
+
+watchDebounced(
+  queryInput,
+  (value) => {
+    const next = String(value ?? '').trim()
+    if (next === appliedQuery.value) return
+    appliedQuery.value = next
+    page.value = 1
+  },
+  { debounce: QUERY_DEBOUNCE_MS },
+)
+
+function selectCode(code: string) {
+  selectedCode.value = !code || selectedCode.value === code ? '' : code
+  page.value = 1
+}
 
 async function downloadFile() {
   const run = header.value
@@ -107,10 +158,17 @@ function displayIssueMessage(issue: TimesheetSyncIssue) {
   return text
 }
 
+function resetFilters() {
+  queryInput.value = ''
+  appliedQuery.value = ''
+  selectedCode.value = ''
+  page.value = 1
+}
+
 watch(
   () => [open.value, props.runId] as const,
   () => {
-    page.value = 1
+    resetFilters()
   },
 )
 
@@ -155,50 +213,85 @@ watch(
         </DialogDescription>
       </DialogHeader>
 
-      <div class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
-        <ListLoading v-if="detailQuery.isPending.value && !detailQuery.data.value" />
-        <p
-          v-else-if="!detailQuery.isError.value && !issues.length"
-          class="text-sm text-muted-foreground"
-        >
-          No issues on this run.
-        </p>
-        <div
-          v-else-if="!detailQuery.isError.value"
-          class="min-w-0 overflow-x-auto rounded-lg border bg-card"
-        >
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead class="w-20">Row</TableHead>
-                <TableHead>Error</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="issue in issues" :key="issue.id">
-                <TableCell class="align-top">{{ issue.sourceRow ?? '—' }}</TableCell>
-                <TableCell class="whitespace-normal align-top break-words">
-                  {{ displayIssueMessage(issue) }}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+      <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div class="grid gap-3">
+          <div v-if="showToolbar" class="grid gap-2">
+            <Input
+              v-model="queryInput"
+              size="sm"
+              aria-label="Filter issues"
+              placeholder="Filter by row, error, CCGID, position, or PL3"
+            />
+            <div v-if="showChips" class="flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                size="xs"
+                :variant="selectedCode ? 'outline' : 'secondary'"
+                :aria-pressed="!selectedCode"
+                @click="selectCode('')"
+              >
+                All
+                <span class="tabular-nums text-muted-foreground">{{ queryTotal }}</span>
+              </Button>
+              <Button
+                v-for="item in summaries"
+                :key="item.code"
+                type="button"
+                size="xs"
+                :variant="selectedCode === item.code ? 'secondary' : 'outline'"
+                :aria-pressed="selectedCode === item.code"
+                @click="selectCode(item.code)"
+              >
+                {{ issueCodeLabel(item.code) }}
+                <span class="tabular-nums text-muted-foreground">{{ item.count }}</span>
+              </Button>
+            </div>
+          </div>
 
-        <TablePager
-          v-if="total > 0"
-          :total="total"
-          :page="page"
-          :page-size="pageSize"
-          label="issues"
-          @update:page="page = $event"
-          @update:page-size="
-            (size) => {
-              pageSize = size
-              page = 1
-            }
-          "
-        />
+          <ListLoading v-if="detailQuery.isPending.value && !detailQuery.data.value" />
+          <p
+            v-else-if="!detailQuery.isError.value && !issues.length"
+            class="text-sm text-muted-foreground"
+          >
+            {{ hasActiveFilter ? 'No issues match this filter.' : 'No issues on this run.' }}
+          </p>
+          <div
+            v-else-if="!detailQuery.isError.value"
+            class="min-w-0 overflow-x-auto rounded-lg border bg-card"
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead class="w-20">Row</TableHead>
+                  <TableHead>Error</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow v-for="issue in issues" :key="issue.id">
+                  <TableCell class="align-top">{{ issue.sourceRow ?? '—' }}</TableCell>
+                  <TableCell class="whitespace-normal align-top break-words">
+                    {{ displayIssueMessage(issue) }}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+
+          <TablePager
+            v-if="total > 0"
+            :total="total"
+            :page="page"
+            :page-size="pageSize"
+            label="issues"
+            @update:page="page = $event"
+            @update:page-size="
+              (size) => {
+                pageSize = size
+                page = 1
+              }
+            "
+          />
+        </div>
       </div>
 
       <DialogFooter class="mx-0 mt-0 mb-0 shrink-0 rounded-none px-5 py-3">
@@ -206,5 +299,4 @@ watch(
       </DialogFooter>
     </DialogContent>
   </Dialog>
-
 </template>

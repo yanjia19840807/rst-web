@@ -60,6 +60,8 @@ export type TimesheetSyncRunIssuesQuery = {
   id: string
   page: number
   pageSize: number
+  q?: string
+  code?: string
 }
 
 export type TimesheetSyncIssuesPage = {
@@ -70,9 +72,16 @@ export type TimesheetSyncIssuesPage = {
   totalPages: number
 }
 
+export type TimesheetSyncIssueCodeCount = {
+  code: string
+  count: number
+}
+
 export type TimesheetSyncRunDetail = {
   run: TimesheetSyncRunHeader
   issues: TimesheetSyncIssuesPage
+  summaries?: TimesheetSyncIssueCodeCount[]
+  queryTotal?: number
 }
 
 export type TimesheetSyncAlertConfig = {
